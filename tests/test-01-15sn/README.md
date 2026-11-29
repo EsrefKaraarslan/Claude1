@@ -5,7 +5,11 @@
 2. Seedance 2.5 ile çok çekimli sahne
 3. Türkçe tek replik ve dudak senkronu
 
-**Nerede çalıştırılacak:** higgsfield.ai web uygulamasında, model menüsünde **Unlimited düğmesi AÇIK** olarak. MCP/API üzerinden çalıştırılırsa krediden düşüyor: 15 sn 720p video 105 kredi, görsel başına 2 kredi.
+**Nerede çalıştırılacak:** Sınırsız modun çalıştığı yerlerden birinde:
+- higgsfield.ai web sitesi, model menüsünde **Unlimited düğmesi AÇIK**
+- Higgsfield bağlantısı kurulu **claude.ai sohbeti, Claude Cowork veya ChatGPT**
+
+Claude Code'dan çalıştırılırsa krediden düşüyor: 15 sn 720p video 105 kredi, görsel başına 2 kredi. Bunu Higgsfield'ın kendi yanıtı doğruladı.
 
 **Sahne:** İstanbul'da bir apartman mutfağı, gece. Anne, oğlunun sakladığı bir mektubu bulmuş. Tek Türkçe replik var.
 

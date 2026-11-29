@@ -22,6 +22,11 @@ Higgsfield'ın kendi sayfasına göre sınırsız mod **yalnızca higgsfield.ai 
 
 → **Karar:** Argo'nun ne olduğunu netleştirmemiz gerekiyor. Bu bir API anahtarı mı, yoksa web hesabını kullanan bir otomasyon mu?
 
+> **✅ Doğrulandı (29 Kasım 2026, Higgsfield MCP'nin kendi yanıtı):** "You are using Higgsfield from Claude Code, where unlimited generations are not available. They are available in: Claude chat, Claude Cowork, ChatGPT."
+> - Seedance 2.5 ve GPT Image 2.6 sınırsız moda uygun modeller (`supports_unlim: true`).
+> - Higgsfield MCP bağlantısı **Claude Code'da her zaman kredi harcıyor.**
+> - Aynı bağlantı **claude.ai sohbetinde, Claude Cowork'te ve ChatGPT'de** sınırsız çalışıyor. higgsfield.ai web sitesinde de Unlimited düğmesi açıkken sınırsız.
+
 ### ⚠️ 2. Türkçe diyalog Seedance 2.5'te garanti değil
 - Resmî ve yarı resmî dil listelerinde Türkçe görünmüyor. Listelenen diller: İngilizce, Çince, Japonca, Korece, İspanyolca, Fransızca, Almanca, Portekizce, Rusça ve Arapça.
 - Japon bir kullanıcı yaklaşık 50 test yaptı. Raporuna göre kendi dilinde "telaffuz ve tonlama dengesiz, **diyaloğun içeriği bile sık sık değişiyor**, başarı oranı düşük."
