@@ -2,6 +2,8 @@
 
 *Araştırma tarihi: 29 Kasım 2026. Kaynaklar: Higgsfield'ın resmî rehberleri, OpenAI'nin resmî görsel prompt rehberi, BytePlus/ByteDance belgelerini aktaran üretim rehberleri, kullanıcı test raporları (Japonca, Korece, İngilizce) ve GitHub prompt kütüphaneleri. Kaynak listesi en sonda.*
 
+> **İngilizce forum bulguları (2. tur):** [`03-ingilizce-forum-bulgulari.md`](03-ingilizce-forum-bulgulari.md). Burada 10 bölümlük bir AI dizisinin hata kaydı (%26 kullanılamayan üretim), OpenAI forumundaki düzenleme ve moderasyon dersleri ve Hacker News yorumları var.
+>
 > **Forum ve kullanıcı yorumu bulguları için:** [`02-forum-yorum-bulgulari.md`](02-forum-yorum-bulgulari.md). Kullanıcılar Kasım 2026 sonunda GPT Image 2.6'da karakter tutarlılığının gerilediğini bildiriyor. Ayrıca Unlimited kuyruğunda bekleme süreleri ve Seedance'te sık görülen hatalar burada.
 
 ---
@@ -237,6 +239,9 @@ Only one spoken line in the whole clip, in Turkish. NO BGM. No music, no narrati
 - [ ] Bir çekimde tek konuşan ve kısa replik var.
 - [ ] Klip 15 saniye ya da daha kısa (deneme aşamasında).
 - [ ] Higgsfield'da Unlimited düğmesi AÇIK.
+- [ ] Kamera göz hizasına yakın. Hızlı hareket gösterilmiyor, ima ediliyor.
+- [ ] Mekânın ışık tarifi ve karakter kısıtlama kartı kelimesi kelimesine yapıştırıldı.
+- [ ] Prompt'ta `no extra cuts` ve `natural, understated acting` var.
 
 **Üretimden sonra:**
 - [ ] Klip bir kez sesli, bir kez sessiz, bir kez yarım hızda izlendi.
