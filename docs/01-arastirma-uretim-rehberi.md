@@ -2,6 +2,8 @@
 
 *Araştırma tarihi: 29 Kasım 2026. Kaynaklar: Higgsfield'ın resmî rehberleri, OpenAI'nin resmî görsel prompt rehberi, BytePlus/ByteDance belgelerini aktaran üretim rehberleri, kullanıcı test raporları (Japonca, Korece, İngilizce) ve GitHub prompt kütüphaneleri. Kaynak listesi en sonda.*
 
+> **Forum ve kullanıcı yorumu bulguları için:** [`02-forum-yorum-bulgulari.md`](02-forum-yorum-bulgulari.md). Kullanıcılar Kasım 2026 sonunda GPT Image 2.6'da karakter tutarlılığının gerilediğini bildiriyor. Ayrıca Unlimited kuyruğunda bekleme süreleri ve Seedance'te sık görülen hatalar burada.
+
 ---
 
 ## 0. Başlamadan önce 3 kritik uyarı
@@ -205,8 +207,12 @@ Shot 3 (9–13s) medium close-up on CHARACTER 2, slow push in: he looks at the l
 Shot 4 (13–15s) close-up insert: his hand slowly covers the letter.
 LIGHTING: single warm pendant lamp overhead as key, cold blue streetlight through the window as fill.
 AUDIO: quiet kitchen room tone, refrigerator hum, distant traffic, paper rustle when the letter touches the table.
-Only one spoken line in the whole clip. No music.
+Only one spoken line in the whole clip, in Turkish. NO BGM. No music, no narration, no subtitles.
 ```
+> Forumlardan çıkan notlar:
+> - Kasıtlı replikler dışında prompt'un hiçbir yerinde tırnak içinde metin olmasın. Model tırnak içindeki her şeyi seslendirebilir.
+> - Müzik yasağını parantez içine yazma, düz metinle yaz.
+> - Aksiyon ve diyalog sahnelerini ayrı üret.
 
 ---
 
@@ -217,6 +223,9 @@ Only one spoken line in the whole clip. No music.
 - [ ] Prompt'ta "no text, no logo, no watermark" var.
 - [ ] Orijinal anchor yüklendi. Önceki sahne çıktısı kullanılmadı.
 - [ ] Boyut tüm dizi boyunca sabit: örneğin hep 2048x1152.
+- [ ] Sheet'te dişleri gösteren güçlü bir ifade var: kızgın ya da geniş gülümseme.
+- [ ] Storyboard karesi sabit pozla üretildi. Yürüme anı yakalanmış kare kullanılmadı.
+- [ ] Gözler simetrik ve vücut oranları anchor ile aynı (2.6'da bildirilen gerileme).
 
 **Video üretmeden önce:**
 - [ ] Storyboard karesi onaylandı. Yüz, sağ ve sol konumu, kıyafet doğru.
@@ -233,6 +242,8 @@ Only one spoken line in the whole clip. No music.
 - [ ] Klip bir kez sesli, bir kez sessiz, bir kez yarım hızda izlendi.
 - [ ] Beğenilen klibin seed'i, prompt'u ve referans listesi kaydedildi.
 - [ ] Hata varsa **tek bir değişken değiştirilerek** yeniden denendi.
+- [ ] Prop sürekliliği (kutu, mektup, bardak) ve arka plandaki kişiler kontrol edildi.
+- [ ] Aynı hata 3 kez geldiyse tekrar denenmedi. Bu muhtemelen moderasyon reddidir, girdi değiştirildi.
 
 ---
 
