@@ -9,6 +9,8 @@ Dosyalar:
 - `seedance_test3_argo_tek_kare.mp4` — aynı sahne, Argo (gpt-image-2.6-sunburst) ile üretilmiş tek başlangıç karesiyle
 - `seedance_test5_sevinc_iki_kisi_v1.mp4` — iki kişili olumlu şaşkınlık testi (mektup → "I got in." → "No way!" → sarılma), ilk sürüm
 - `seedance_test5_sevinc_iki_kisi_v2.mp4` — aynı sahne, 31-34 numaralı kurallar uygulanarak tek seferde yeniden üretildi
+- `seedance_test4_korku_tepki_final.mp4` — korku testi, 2. çekim yeniden üretildi + son çekim renk düzeltmesi
+- `seedance_test5_sevinc_iki_kisi_final.mp4` — v2'nin kurguda onarılmış hali
 - `seedance_test4_korku_tepki.mp4` — oyunculuk testi: gece kapı çalınır, irkilme → gerilim → kapı kolu iner → telefon mesajı → rahatlama + replik
 
 ## Sonuç özeti
@@ -105,3 +107,18 @@ Doğru çıkanlar: 4 repliğin hepsi doğru kişide ve doğru sırada (0,0 / 5,7
 38. Whisper çok konuşmacılı ve gürültülü klipte kelime zamanlarını yayabiliyor (v2'de "hey" 1,4-6,8 sn göründü). Replik zamanlamasını kesme noktalarıyla ve kare kare ağız hareketiyle doğrula.
 
 **Oyunculuk özeti:** Seedance'ta saçma veya donuk tepkinin iki ana sebebi (1) promptta yazılı bir duraksama/bekleme anı ve (2) duygunun yönünü belirtmeyen nötr yüz işaretleri. Tepkiyi "neden → 0,3 sn → küçük fiziksel işaret → hemen bir sonraki eylem" zinciri olarak yazınca hem korku hem sevinç doğal çıktı.
+
+## Kalan hataların onarımı
+
+| Klip | Hata | Yöntem | Sonuç |
+|---|---|---|---|
+| Test 4 | Yakın planda ağız açık (çekimin tamamı) | Ağzı kapalı son sağlam kare (frame 45) start_image + 1 sn tutamak + yeni yakın plan; promptta "mouth stays closed, lips together" | ✓ Ağız kapalı, gözler önce kapıya, sonra baş; donma yok, renk eşleşiyor |
+| Test 4 | Son çekimde mavi-mor ten (R/B 0,88) | Kurguda `colorchannelmixer=rr=1.15:gg=1.07:bb=0.89` | ✓ Telefon ışığının hafif serinliği kaldı, mor gitti |
+| Test 4 | Kitabın "V" görünmesi | İnceleme | Hata değil: istenen "parmağı içinde kitabı kapatma" hareketi |
+| Test 5 | 3. çekimde bakış yönü ters | Çekimi kurguda yatay çevirme (`hflip`); arka plan simetrik, yazı yok | ✓ Ses ve dudak senkronu bozulmadan düzeldi, yeniden üretim gerekmedi |
+| Test 5 | 5. çekim yeniden doğramayla başlıyor | Çekimin ilk 0,33 sn'si (8 kare) kırpıldı, ses birleşmesine 13 ms fade | ✓ Çekim, bıçağı bırakıp dönmesiyle başlıyor |
+
+39. **Hatanın başladığı kareyi kare kare bul; onarım karesi onun öncesinden seçilmeli.** Ağzın açılması yakın planda değil, geniş çekimin son 4 karesinde başlamıştı. Start_image o karelerden biri olsaydı hata yeni klibe taşınırdı.
+40. **Tutamak çekimi "same framing" yazılsa bile farklı kadrajla gelebiliyor** (burada %31 yakınlaşma, ECC ölçeği 1,31). Tutamağı asla kullanılacak görüntü olarak planlama; orijinalin son sağlam karesinden doğrudan yeni çekime kes.
+41. **Yeniden üretmeden önce kurgu çözümlerini dene:** bakış yönü / ekran yönü hatasında yatay çevirme (arka planda yazı, logo veya asimetrik tanıdık bir nesne yoksa), yanlış başlangıçta birkaç kare kırpma, renk kaymasında kanal düzeltmesi. Bu yöntemler ses ve dudak senkronunu korur, kredi ve kuyruk beklemesi gerektirmez.
+42. **Değiştirilen çekimde sesi de parça parça birleştir:** orijinal ses (vuruşlar) → yeni klibin sesi (nefes) → orijinal ses (replik), her birleşmede 13-20 ms fade. Sonraki çekimlerde görüntü ve ses aynı miktarda kaydığı için dudak senkronu korunur; VAD açık transkripsiyonla doğrula.
