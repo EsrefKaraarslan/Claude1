@@ -8,6 +8,7 @@ Dosyalar:
 - `seedance_test2_tek_seferde.mp4` — tüm kurallar yazılıp tek seferde, onarımsız üretilen kontrol klibi
 - `seedance_test3_argo_tek_kare.mp4` — aynı sahne, Argo (gpt-image-2.6-sunburst) ile üretilmiş tek başlangıç karesiyle
 - `seedance_test5_sevinc_iki_kisi_v1.mp4` — iki kişili olumlu şaşkınlık testi (mektup → "I got in." → "No way!" → sarılma), ilk sürüm
+- `seedance_test5_sevinc_iki_kisi_v2.mp4` — aynı sahne, 31-34 numaralı kurallar uygulanarak tek seferde yeniden üretildi
 - `seedance_test4_korku_tepki.mp4` — oyunculuk testi: gece kapı çalınır, irkilme → gerilim → kapı kolu iner → telefon mesajı → rahatlama + replik
 
 ## Sonuç özeti
@@ -89,3 +90,18 @@ Doğru çıkanlar: 4 repliğin hepsi doğru kişide ve doğru sırada (0,0 / 5,7
 33. **Yasak listesine nesne adı yazma.** AVOID'e "an envelope" yazınca kâğıt zarfa dönüştü (kural 27'nin nesne versiyonu: modele adını verdiğin şeyi getiriyor). İstediğini olumlu tarif et: "one flat sheet of white paper".
 34. **Bakış yönünü kadraj kenarıyla yaz.** "over his shoulder" / "toward her" yetmedi; 3. ve 4.-5. çekimlerde yön ters döndü (180° kuralı bozuldu). Yaz: "she is always on the left… when he looks at her he looks toward the left edge of the frame".
 35. Çekim sınırına yakın replikler bir önceki çekime taşabiliyor ("Hey" 5,7 sn'de, kesme 6,0 sn'de) — J-cut gibi duruyor, genelde sorun değil; kesin olması gerekiyorsa repliği çekimin ortasına koy.
+
+## İki kişili test (v2) — düzeltilmiş kurallarla tek seferde
+
+| Sorun (v1) | Kural | v2 sonucu |
+|---|---|---|
+| Adam 2 sn donup ağzı açık kaldı | 31: duraksama yazma, tepkiyi sonraki eyleme bağla | ✓ Donma yok; 0,8 sn içinde döner, güler, yürür, sarılır. Çekimdeki en düşük hareket sarılma anında |
+| İyi haberde endişeli yüz | 32: duygunun yönünü belirleyen işaret + sahnenin havası | ✓ Kendini tutan gülümseme, çok doğal |
+| Kâğıt zarfa döndü | 33: yasak listesinde nesne adı yok, "one flat sheet of white paper" | ✓ Tek düz kâğıt |
+| Bakış yönü ters | 34: bakış yönünü kadraj kenarıyla yaz | Kısmen: kadının bakışı ve 5. çekimin düzeni ✓, adamın 3. çekimdeki omuz üstü bakışı hâlâ sağa |
+
+36. **"same angle as @Image1" sonraki bir çekimde başlangıç karesinin *eylemini* de geri getiriyor.** 5. çekimde adam, 3. çekimde durmuş olmasına rağmen yeniden biber doğramaya başladı. Başlangıç karesinin açısını yeniden kullanırken anlık durumu da yaz: "he is already half-turned toward her with the knife resting in his hand; he is no longer slicing".
+37. Arkası dönük birinin omuz üstü bakışında yön, kadraj kenarı yazılsa bile tutmayabiliyor. Bakış yönü kritikse yüzü kameraya dönük bir açı seç ya da çekimi start_image onarımıyla yeniden üret.
+38. Whisper çok konuşmacılı ve gürültülü klipte kelime zamanlarını yayabiliyor (v2'de "hey" 1,4-6,8 sn göründü). Replik zamanlamasını kesme noktalarıyla ve kare kare ağız hareketiyle doğrula.
+
+**Oyunculuk özeti:** Seedance'ta saçma veya donuk tepkinin iki ana sebebi (1) promptta yazılı bir duraksama/bekleme anı ve (2) duygunun yönünü belirtmeyen nötr yüz işaretleri. Tepkiyi "neden → 0,3 sn → küçük fiziksel işaret → hemen bir sonraki eylem" zinciri olarak yazınca hem korku hem sevinç doğal çıktı.
