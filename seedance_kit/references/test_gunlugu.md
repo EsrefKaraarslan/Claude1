@@ -2,7 +2,7 @@
 
 Test sahnesi: gece mutfak, 3 elmayla jonglörlük → bir elma kazara düşer, sekip kupaya yuvarlanır → replik ("Two out of three. Not bad.") → bardağa su dökme → karanlık camda yansımayla içme. 15 sn, 9:16, 720p, Higgsfield ücretsiz (unlim) mod.
 
-Dosyalar:
+Dosyalar (videolar repo kökünde; özet ve güncel kurallar için `../SKILL.md`):
 - `seedance_test1_ilk_deneme.mp4` — ilk ham deneme (yalnız yazı, t2v)
 - `seedance_test1_final.mp4` — 3 parça onarım + kurgu sonrası hatasız final
 - `seedance_test2_tek_seferde.mp4` — tüm kurallar yazılıp tek seferde, onarımsız üretilen kontrol klibi

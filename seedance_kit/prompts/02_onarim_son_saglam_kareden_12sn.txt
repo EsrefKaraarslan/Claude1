@@ -1,0 +1,29 @@
+# NOT: Test 1 onarım 1: ilk denemenin son sağlam karesi (frame 73, rengi nötrlenmiş) start_image. Kalan 12 sn yazıldı. SONUÇ: düşüş, yuvarlanma, replik, mekan doğru; tepeden çekimde 3. elma kadraj dışı, yansımada fazla bardak, birleşmede %3 kadraj kayması (ECC ile düzeltildi).
+# PARAMETRELER: {"model": "seedance_2_5", "mode": "omni_reference", "duration": 12, "resolution": "720p", "aspect_ratio": "9:16", "generate_audio": true, "use_unlim": true}  medias: ['start_image'] (değer = media_upload ile yüklenen başlangıç karesinin media_id'si)
+# ---- PROMPT (aynen gönderildi) ----
+@Image1 is the start frame: it sets the man, his clothes, the kitchen, the light and the color. The video continues directly from this exact frame.
+
+FORMAT: 12-second vertical video, 5 shots, 4 hard cuts. Real-time motion at natural speed, no slow motion.
+
+GLOBAL STYLE: photoreal short film, documentary realism, 24fps. Neutral white balance around 5000K, true-to-life natural colors: the mug reads clean white, the apples read deep natural red. Natural texture, fine film grain, no CGI look.
+
+SCENE: Night kitchen. The man juggling three red apples misses one catch; the apple falls onto the counter and rolls to the white mug. He says a short line, pours a glass of water and drinks it in front of the dark window.
+
+CHARACTER: the man from @Image1 — short curly black hair, dark green crewneck knit sweater, silver wristwatch on his LEFT wrist. Only this one person appears in the whole video.
+
+LOCATION (same in every shot): the kitchen from @Image1. Behind him: white tile wall, and to the right of him a tall black window. In front of him: light oak countertop with the white mug at the left end, the empty tall glass and the glass water jug at the right end. One white ceiling lamp above. No fridge, no other furniture appears.
+
+APPLE COUNT: there are exactly three red apples in the whole video, never more, never fewer.
+
+PERFORMANCE: calm, natural, understated acting. He never looks into the camera.
+
+Shot 1 (0-3s): same medium shot and framing as @Image1, locked-off. He keeps juggling for one more throw. Then the apple coming down toward his left hand (the hand with the silver watch) misses his fingers by a few centimeters, falls straight down in front of him and hits the countertop. He catches the other two apples, one in each hand, and stops juggling. End state: one apple in his right hand, one apple in his left hand, the third apple on the countertop. HARD CUT
+Shot 2 (3-5s): low angle at countertop level, locked-off, the white tile wall in the background. The third apple bounces once on the oak countertop, rolls to the left and stops touching the white mug. It stays there. HARD CUT
+Shot 3 (5-7.5s): medium close-up on his face, three-quarter angle, handheld with light natural shake, white tile wall behind him. He holds one apple in each hand at chest height, looks down at the apple by the mug, a small relaxed smile, and says quietly in English: "Two out of three. Not bad." HARD CUT
+Shot 4 (7.5-10s): high-angle view down at the countertop, locked-off. He puts his two apples down side by side in the middle of the counter; the third apple is still touching the white mug, so three apples are visible. His right hand lifts the glass jug and pours water into the tall glass until it is about two-thirds full, then sets the jug down. The water settles. HARD CUT
+Shot 5 (10-12s): over-the-shoulder from behind him, facing the tall black window, slow dolly-in. He lifts the glass and drinks; his reflection in the window glass copies the same movement at the same time. In the reflection the three apples are visible on the counter behind him. He lowers the glass to chest height and looks at his reflection.
+
+CONTINUITY: curly black hair, dark green sweater, silver watch on the LEFT wrist in every shot. Same kitchen in every shot. Screen direction never flips. Motion in every shot.
+LIGHTING: one white ceiling lamp above the counter, neutral, same in every shot; the window stays dark.
+AUDIO: quiet kitchen room tone. Soft taps of apples landing in his hands, one wooden knock and a short rolling sound when the apple hits the counter, a light clink against the mug, water pouring into the glass. He speaks only the one line in shot 3; nothing else is spoken. No music, no subtitles.
+AVOID: yellow or orange color cast, plastic CGI look, extra people, a fourth apple, fridge, logos, readable text, slow motion.

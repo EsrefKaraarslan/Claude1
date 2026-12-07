@@ -1,0 +1,19 @@
+# NOT: Test 4 onarımı: ağız hatası yakın planda değil, geniş çekimin son 4 karesinde başlıyordu; ağzı kapalı son kare (frame 45) start_image. Shot 1 = tutamak (1 sn) -> %31 yakınlaşmış geldi, kullanılmadı; orijinal frame 45'ten doğrudan yeni yakın plana kesildi. SONUÇ: ağız kapalı, gözler önce kapıya sonra baş, donma yok, renk eşleşti.
+# PARAMETRELER: {"model": "seedance_2_5", "mode": "omni_reference", "duration": 5, "resolution": "720p", "aspect_ratio": "9:16", "generate_audio": true, "use_unlim": true}  medias: ['start_image'] (değer = media_upload ile yüklenen başlangıç karesinin media_id'si)
+# ---- PROMPT (aynen gönderildi) ----
+@Image1 is the first frame of the video. It sets the woman, her clothes, the living room, the light and the color.
+
+FORMAT: 5-second vertical video, 2 shots, 1 hard cut. Real-time motion at natural speed, no slow motion.
+
+GLOBAL STYLE: photoreal short film, documentary realism, 24fps. Neutral white balance, true-to-life natural colors and skin tones, real unretouched skin texture, fine film grain, no CGI look.
+
+SCENE: Late at night, a woman reading on her sofa has just heard three knocks on her front door, which is behind her on the right side.
+
+PERFORMANCE: naturalistic, understated indie-film acting, about 30 percent intensity. Her mouth stays closed the whole video, lips together. She never looks into the camera. No theatrical gestures.
+
+Shot 1 (0-1s): same framing as @Image1, locked-off. She keeps holding the open book; her shoulders rise slightly and the book dips a few centimeters. HARD CUT
+Shot 2 (1-5s): close-up of her face, three-quarter angle, handheld with light natural shake, plain light grey wall behind her, warm-neutral light from the floor lamp on the left side of her face, same light as @Image1. Lips together. She inhales quickly through her nose, her eyebrows lift slightly, her eyes move toward the right edge of the frame first, then she slowly turns her head to the right toward the door, her breathing slow and controlled, her eyes keep moving.
+
+CONTINUITY: same shoulder-length dark brown hair and oversized light grey hoodie in both shots.
+AUDIO: quiet night room tone and her quick breath through the nose. Nobody speaks. No music.
+AVOID: exaggerated facial expressions, horror-movie face, wide eyes, another person, yellow, orange or blue color cast, plastic CGI look, slow motion.

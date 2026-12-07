@@ -1,0 +1,28 @@
+# NOT: Test 4: korku/irkilme/rahatlama oyunculuğu, tek başlangıç karesi (prompts/argo/03_salon_kadin_DUZELTILMIS.txt). SONUÇ: 6 çekimin 5'i iyi. HATALAR: 'lips parted a few millimeters' -> ağız belirgin açıldı (adını anma kuralı); 'soft cool light' -> son çekim mavi/mor (R/B 0.88). Çözüm: 08 numaralı onarım + renk düzeltmesi.
+# PARAMETRELER: {"model": "seedance_2_5", "mode": "omni_reference", "duration": 15, "resolution": "720p", "aspect_ratio": "9:16", "generate_audio": true, "use_unlim": true}  medias: ['start_image'] (değer = media_upload ile yüklenen başlangıç karesinin media_id'si)
+# ---- PROMPT (aynen gönderildi) ----
+@Image1 is the first frame of the video. It sets the woman, her clothes, the living room, the door, the light and the color. Keep this exact room in every shot.
+
+FORMAT: 15-second vertical video, 6 shots, 5 hard cuts. Real-time motion at natural speed, no slow motion.
+
+GLOBAL STYLE: photoreal short film, documentary realism, 24fps. Neutral white balance, true-to-life natural colors and skin tones, real unretouched skin texture, fine film grain, no CGI look.
+
+SCENE: Late at night a woman reading alone on her sofa is startled by knocks on her front door, listens tensely while the door handle moves, then a text message on her phone tells her it is only her friend, and she relaxes.
+
+CHARACTER: the woman from @Image1 — shoulder-length dark brown hair, oversized light grey hoodie, long dark grey sweatpants, white socks. Only she is visible in the whole video. The front door stays closed the whole time; nobody comes in.
+
+GEOGRAPHY: she sits on the dark blue sofa; the closed white front door with the silver lever handle is behind her on the right side of the frame; the coffee table with the face-down phone and the white mug is in front of her.
+
+PERFORMANCE: naturalistic, understated indie-film acting. Every reaction is small and realistic, about 30 percent intensity. Each reaction starts about 0.3 seconds after its cause, never at the same moment. She never freezes completely: during every reaction her breathing, eyes or fingers keep moving. She never looks into the camera. No wide eyes, no open mouth, no gasp, no scream, no jumping, no hand over the mouth, no head snap, no theatrical gestures.
+
+Shot 1 (0-2.5s): same framing as @Image1, locked-off. She reads and turns one page with her right hand. At 1.8s three firm knocks sound on the door. At 2.1s her shoulders rise slightly and the book dips a few centimeters in her hands. HARD CUT
+Shot 2 (2.5-5s): close-up of her face, three-quarter angle, handheld with light natural shake. Her eyebrows are lifted slightly and her lips are parted a few millimeters; she inhales quickly through her nose and holds her breath for a moment. Her eyes move to the right toward the door first, then she slowly turns her head toward the door. HARD CUT
+Shot 3 (5-7.5s): over-the-shoulder from behind her head, toward the closed front door, slow push-in. The silver lever handle slowly moves down, stays down for a moment, then springs back up. The door stays closed. HARD CUT
+Shot 4 (7.5-10s): medium shot from the front, locked-off, the closed door visible behind her. Still looking at the door, she slowly closes the book with one finger inside it, puts her feet down to the floor and leans forward a little. Her jaw tightens slightly and her lips press together; her chest rises and falls with slow controlled breaths. HARD CUT
+Shot 5 (10-12.5s): top-down insert of the coffee table, locked-off. The face-down phone buzzes and vibrates a few millimeters on the wood next to the white mug. Her right hand enters the frame, picks the phone up and lifts it out of the frame. HARD CUT
+Shot 6 (12.5-15s): close-up of her face, front, slight low angle, her face softly lit from below by the phone screen; the screen itself faces away from the camera. She reads; after a short beat her shoulders drop, she exhales slowly through her nose, closes her eyes for a moment, shakes her head slightly with a small closed-mouth smile of relief and says quietly in English: "Seriously, Emma..."
+
+CONTINUITY: same hair, grey hoodie, dark grey sweatpants and white socks in every shot. Same room in every shot. The book stays in her hands until shot 4, then rests closed on her lap. The front door stays closed. Screen direction never flips. Motion in every shot, no static holds.
+LIGHTING: the floor lamp with the white shade on the left is the only light, neutral, same direction in every shot; in shot 6 the phone screen adds a soft cool light from below.
+AUDIO: quiet night room tone, a page turning, three firm wooden knocks at 1.8s, her quick breath in shot 2, the metal door handle clicking down and springing back up in shot 3, the phone vibrating on wood in shot 5. She speaks only the one line in shot 6; nothing else is spoken. No music, no subtitles.
+AVOID: exaggerated facial expressions, horror-movie face, wide eyes, open mouth, the door opening, another person, yellow or orange color cast, plastic CGI look, readable text on the phone, logos, slow motion.

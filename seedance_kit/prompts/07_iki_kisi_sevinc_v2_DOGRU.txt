@@ -1,0 +1,27 @@
+# NOT: Test 5 v2 — 06'nın düzeltilmiş hali, tek seferde. SONUÇ: donma yok, olumlu gülümseme doğru, tek düz kağıt, 4 replik doğru kişide. KALAN: 5. çekimde 'same angle as @Image1' adamın doğrama EYLEMİNİ de geri getirdi (ilk 0,33 sn kırpıldı); 3. çekimde omuz üstü bakış hâlâ sağa (çekim hflip ile çevrildi).
+# PARAMETRELER: {"model": "seedance_2_5", "mode": "omni_reference", "duration": 15, "resolution": "720p", "aspect_ratio": "9:16", "generate_audio": true, "use_unlim": true}  medias: ['start_image'] (değer = media_upload ile yüklenen başlangıç karesinin media_id'si)
+# ---- PROMPT (aynen gönderildi) ----
+@Image1 is the first frame of the video. It sets both people, their clothes, the kitchen, the light and the color. Keep this exact kitchen in every shot.
+
+FORMAT: 15-second vertical video, 5 shots, 4 hard cuts. Real-time motion at natural speed, no slow motion.
+
+GLOBAL STYLE: photoreal short film, documentary realism, 24fps. Bright soft daylight, neutral white balance, true-to-life natural colors and skin tones, real unretouched skin texture, fine film grain, no CGI look.
+
+SCENE: On an ordinary morning a woman reads a letter at the kitchen table while her partner cooks. She slowly realizes it is the good news she has been hoping for. He notices her silence, she tells him, and he laughs with joy and hugs her. The mood is warm and happy.
+
+CHARACTERS: MAN — early 30s, short dark curly hair, short trimmed beard, plain navy blue t-shirt; he stands at the counter on the right side of the kitchen with a knife, a red bell pepper and a wooden cutting board. WOMAN — early 30s, long straight black hair in a low ponytail, mustard yellow cardigan over a white t-shirt; she sits at the small round white table on the left side of the kitchen with one flat sheet of white paper and one glass of water. Only these two people exist.
+
+GEOGRAPHY AND EYELINES: she is always on the left, he is always on the right. When she looks at him she looks toward the right edge of the frame. When he looks at her he looks toward the left edge of the frame.
+
+PERFORMANCE: naturalistic, understated indie-film acting, about 30 percent intensity. Every reaction starts about 0.3 seconds after its cause and flows straight into the next action. Nobody pauses or holds a pose: their hands, heads and eyes are always moving. When a person is not speaking or laughing, their mouth stays closed. Nobody looks into the camera. No theatrical gestures.
+
+Shot 1 (0-3s): same framing as @Image1, locked-off. He keeps slicing the pepper with steady short cuts and says casually without looking up, in English: "Was that the mail?" She does not answer; her eyes move left to right across the paper, reading line by line. HARD CUT
+Shot 2 (3-6s): close-up of her face, three-quarter angle, the top edge of the flat sheet of paper at the bottom of the frame, handheld with light natural shake, white cabinets behind her. Her eyes stop on one line and read it again more slowly. Her eyebrows lift slightly, the corners of her mouth start to rise in a happy smile she is trying to hold back, lips pressed together, and she lets out a short breath through her nose. Her fingers tighten on the paper. HARD CUT
+Shot 3 (6-8.5s): medium close-up of him at the counter, soft daylight on his face, white cabinets behind him. His knife slows down and he turns his head over his left shoulder, looking toward the left edge of the frame at her, with a curious half-smile, and says softly, in English: "Hey... what is it?" HARD CUT
+Shot 4 (8.5-11s): medium shot of her alone at the round white table, the window behind her on the left. She stands up, looks toward the right edge of the frame at him, holds the flat sheet of paper up toward him, and with a bright, slightly shaky smile she says, in English: "I got in." HARD CUT
+Shot 5 (11-15s): wide two-shot from the same angle as @Image1, she on the left, he on the right. Right away he sets the knife down flat on the cutting board while already turning toward her, breaks into a big joyful laugh and says, in English: "No way!" while he walks quickly to her. He hugs her tightly and lifts her slightly; she laughs against his shoulder, still holding the sheet of paper in one hand.
+
+CONTINUITY: same hair and clothes in every shot. Same kitchen, same window on the left, same white table and same counter in every shot. Exactly one flat sheet of white paper, its blank back toward the camera, no readable writing. The knife stays on the cutting board after he puts it down. The glass of water stays on the table.
+LIGHTING: soft daylight from the window on the left in every shot, neutral, same direction.
+AUDIO: quiet kitchen room tone, the knife tapping on the wooden board in shots 1 and 3, a soft paper rustle in shot 2, a chair scraping lightly when she stands in shot 4, the knife set down on wood and both of them laughing in shot 5. Only these four lines are spoken, each by the named person: "Was that the mail?", "Hey... what is it?", "I got in.", "No way!" No music, no subtitles.
+AVOID: exaggerated facial expressions, frozen faces, a third person, readable text on the paper, yellow or orange color cast, plastic CGI look, slow motion.

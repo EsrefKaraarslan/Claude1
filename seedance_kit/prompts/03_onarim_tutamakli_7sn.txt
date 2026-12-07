@@ -1,0 +1,23 @@
+# NOT: Test 1 onarım 2: onarım 1'in son sağlam karesi start_image + 1 sn 'tutamak' çekimi (Shot 1, kurguda atılır). Yansıma sadeleştirildi, tek bardak kilidi. SONUÇ: 3 elma + kupa kadrajda, yansımada fazlalık yok; küçük lamba silueti kırparak temizlendi.
+# PARAMETRELER: {"model": "seedance_2_5", "mode": "omni_reference", "duration": 7, "resolution": "720p", "aspect_ratio": "9:16", "generate_audio": true, "use_unlim": true}  medias: ['start_image'] (değer = media_upload ile yüklenen başlangıç karesinin media_id'si)
+# ---- PROMPT (aynen gönderildi) ----
+@Image1 is the start frame: it sets the man, his clothes, the kitchen, the light and the color. The video continues directly from this exact frame. He has already said his line; nobody speaks in this video.
+
+FORMAT: 7-second vertical video, 3 shots, 2 hard cuts. Real-time motion at natural speed, no slow motion.
+
+GLOBAL STYLE: photoreal short film, documentary realism, 24fps. Neutral white balance around 5000K, true-to-life natural colors: the mug reads clean white, the apples read deep natural red. Natural texture, fine film grain, no CGI look.
+
+CHARACTER: the man from @Image1 — short curly black hair, dark green crewneck knit sweater, silver wristwatch on his LEFT wrist. Only this one person appears.
+
+LOCATION: the night kitchen from @Image1: white tile wall behind him, a tall black window, a light oak countertop, one white ceiling lamp. On the counter: the white mug with the third red apple touching it, one empty tall clear glass and one glass water jug.
+
+APPLE COUNT: exactly three red apples in total: two in his hands at the start, one already on the counter touching the white mug.
+
+Shot 1 (0-1s): same medium close-up and framing as @Image1. He lowers both hands with the two apples toward the counter. HARD CUT
+Shot 2 (1-4s): camera directly above the countertop looking straight down, locked-off; he stands at the bottom edge of the frame. The frame shows the whole countertop area: on the RIGHT side the white mug with the third apple touching it; on the LEFT side the tall glass and the glass jug; the middle is free. He places his two apples side by side in the middle, so all three apples and the mug stay fully inside the frame for the whole shot. Then his right hand lifts the glass jug and pours water into the tall glass until it is two-thirds full and sets the jug back down. HARD CUT
+Shot 3 (4-7s): over-the-shoulder from behind him, facing the tall black window, slow dolly-in. He lifts the glass and drinks one sip, then lowers it to chest height and looks at his reflection. The window reflection shows only him from the chest up holding the glass, and the ceiling lamp above him; the countertop is below the window frame and is not visible in the reflection. His reflection copies his movement at the same time.
+
+CONTINUITY: curly black hair, dark green sweater, silver watch on the LEFT wrist. Exactly one tall glass exists: after he picks it up it is in his hand and nowhere else. Screen direction never flips. Motion in every shot.
+LIGHTING: one white ceiling lamp, neutral, same in every shot; the window stays dark.
+AUDIO: quiet kitchen room tone, two soft knocks as the apples are set down, water pouring into the glass, glass set down on wood. Nobody speaks. No music, no subtitles.
+AVOID: yellow or orange color cast, plastic CGI look, extra people, a fourth apple, a second glass, logos, readable text, slow motion.
