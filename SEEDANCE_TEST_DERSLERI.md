@@ -6,6 +6,8 @@ Dosyalar:
 - `seedance_test1_ilk_deneme.mp4` — ilk ham deneme (yalnız yazı, t2v)
 - `seedance_test1_final.mp4` — 3 parça onarım + kurgu sonrası hatasız final
 - `seedance_test2_tek_seferde.mp4` — tüm kurallar yazılıp tek seferde, onarımsız üretilen kontrol klibi
+- `seedance_test3_argo_tek_kare.mp4` — aynı sahne, Argo (gpt-image-2.6-sunburst) ile üretilmiş tek başlangıç karesiyle
+- `seedance_test4_korku_tepki.mp4` — oyunculuk testi: gece kapı çalınır, irkilme → gerilim → kapı kolu iner → telefon mesajı → rahatlama + replik
 
 ## Sonuç özeti
 
@@ -47,3 +49,30 @@ Dosyalar:
 18. Bir 15 sn klip ~6-10 dk sürüyor; bazen dakikalarca "waiting" sırasında bekliyor.
 19. Ses: oda sesi + sert foley çok dinamik (LRA ~18), tek geçişli loudnorm -14'e ulaşmıyor. Çözüm: `acompressor=threshold=-26dB:ratio=3` → kazanç → 192 kHz'de `alimiter` (limit ~0,7) → -13,9 LUFS, true peak -2,8 dB.
 20. GitHub'a koymadan önce videoyu crf 21-22 ile yeniden kodla (gren yüzünden crf 17 dosyası 58 MB oluyor).
+
+## Tek başlangıç karesi testi (Argo gpt-image-2.6-sunburst)
+
+21. **Video başına tek başlangıç karesi** (birden çok referans görsel değil) büyük fark yaptı: jonglörlüğün her karesinde 3 elma, mekan ve kişi sabit, düşüş/yuvarlanma/replik doğru. Tek hata: tepeden çekimde 3. elma eksikti, start_image onarımıyla düzeltilebilir. Birden çok görsel verince model her birine "ulaşmaya" çalışıp atlama yapıyor.
+22. Başlangıç karesinde çıplak bacak/ten gibi detaylar filtreyi tetikleyebiliyor; kıyafeti tam kapalı tarif et ("fully clothed, long sweatpants").
+23. Karenin rengini yüklemeden önce ölç ve nötrle (Argo kareleri genelde hafif sıcak, R/B ~1,10).
+
+## Oyunculuk / tepki testi (irkilme, korku, rahatlama)
+
+Sonuç: Tepkiler saçmalamadı ve donmadı; 6 çekimin 5'i doğrudan kullanılabilir.
+
+| Çekim | İstenen | Sonuç |
+|---|---|---|
+| 1 Geniş | Kapı çalınınca omuzlar hafif kalkar | ✓ Küçük, doğal irkilme |
+| 2 Yakın | Kaşlar hafif, gözler önce, sonra baş döner | Gözler→baş sırası ✓; **ağız fazla açık** (prompttaki "lips parted" abartıldı) |
+| 3 Kapı kolu | Kol iner, bekler, geri kalkar | ✓ (küçük bölge olduğu için hareket ölçümü düşük çıktı, karelerle doğrulandı) |
+| 4 Gerilim | Kitabı kapatır, ayakları iner, dudakları bastırır | ✓ Donmadı, sürekli küçük hareket var; kitap bir an "V" gibi katlandı |
+| 5 Telefon | Titrer, el alır | ✓ |
+| 6 Rahatlama | Nefes verir, göz kapar, gülümser, replik | ✓ Çok doğal; **güçlü mavi renk kayması** (telefon ışığı "cool" diye yazıldı) |
+
+24. **Tepkiyi duyguyla değil fiziksel mikro işaretle yaz**, ~%30 yoğunluk: "shoulders rise slightly", "the book dips a few centimeters", "eyes move first, then the head turns". Bu sıralı tarif (önce göz, sonra baş) doğal görünüyor.
+25. **Tepki nedeninden ~0,3 sn sonra başlasın** diye yaz ("starts about 0.3 seconds after its cause"); eşzamanlı tepki yapay duruyor.
+26. **Donmayı önlemek için gerilim anına sürekli bir fiziksel eylem ver** (kitabı kapatmak, ayakları yere indirmek, kontrollü nefes) + "never freezes completely: her breathing, eyes or fingers keep moving". Sadece "she listens tensely" yazarsan model donuyor.
+27. **İstemediğin yüz hareketini adıyla bile anma.** "lips parted a few millimeters" → ağız belirgin açıldı. Bunun yerine sessizken "mouth closed" yaz; yasak listesi (no wide eyes, no gasp, no open mouth, no hand over mouth, no head snap) işe yarıyor.
+28. **Ekran ışığını "cool" diye tarif etme**; tüm çekimi maviye boyuyor. "soft neutral light from the phone screen" yaz, kurguda R/B ölçüp düzelt.
+29. Küçük nesne olayları (kapı kolu) tek başına bir çekimde ve ana olay olarak yazılınca çalışıyor.
+30. Whisper, sessiz başlangıçtaki kapı vuruşlarından "I" uydurdu; VAD açıkken boş çıktı. Kural 15 geçerli.
