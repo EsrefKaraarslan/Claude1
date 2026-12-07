@@ -1,6 +1,6 @@
 # TÜM RENKLERİYLE (In Full Color) — Senaryo v1
 
-**Süre:** ~12 dk (48 klip × 15 sn) · **Format:** 9:16 dikey, 24 fps · **Diyalog:** İngilizce (altyazı kurguda)
+**Süre:** ~12 dk (48 klip × 15 sn) · **Format:** 16:9 yatay (Seedance 1280x720, başlangıç kareleri 2048x1152), 24 fps; ayrıca dikey 9:16 fragman · **Diyalog:** İngilizce (altyazı kurguda)
 **Tempo kuralı:** Her klip 6-7 çekim, ortalama ~2-2,5 sn'de bir açı/çekim boyu/mekan değişimi. Her çekimde karakter, obje veya kamera hareketi var; bekleme, sessiz duraksama, durağan çekim yok. Duygusal anlar da hareketle oynanır (bkz. SKILL.md §5).
 
 ## Logline
@@ -15,9 +15,9 @@ Ana fikir: Bize engel olduğunu sandığımız insanlar çoğu zaman bizim için
 ## Karakterler
 | Karakter | Kim | Görünüş (kartta sabit) | Rol |
 |---|---|---|---|
-| **LILA CARTER** (16) | Lise öğrencisi, ressam ruhlu | Omuz hizasında dalgalı koyu kahve saç, alt üçte biri turkuaz boyalı; hafif çil; küçük gümüş halka küpe; bol açık mavi kot ceket, düz fuşya tişört, siyah geniş paça pantolon, sarı-pembe-turkuaz boya damlalı beyaz bilekli spor ayakkabı | Ana karakter. Enerjik, esprili, sabırsız. Grinin içinde tek renk. |
-| **MARK CARTER** (46) | Baba, küçük bir araba tamirhanesi işletiyor | Şakakları kırlaşmış kısa koyu saç, kırçıl kısa sakal; düz koyu gri iş gömleği (kollar sıvalı), lacivert iş pantolonu, kahverengi iş botları, sol bilekte sade çelik saat | Sert, yorgun, az konuşan. Gençken ressamdı; babası hastalanınca sanat okulunu bırakıp tamirhaneyi devraldı. Kızını aynı hayal kırıklığından korumaya çalışıyor. |
-| **ANNA CARTER** (44) | Anne, hemşire | Çene hizasında düz açık kahve saç; lacivert hemşire forması üstünde yulaf rengi örgü hırka; beyaz spor ayakkabı | Arabulucu. Babanın sırrını bilen kişi. |
+| **LILA CARTER** (16) | Lise öğrencisi, ressam ruhlu | Omuz hizasında dalgalı koyu kahve saç, alt üçte biri evde boyanmış, düzensiz ve hafif solmuş turkuaz; hafif çil; küçük gümüş halka küpe; bol açık mavi kot ceket, düz fuşya tişört, siyah geniş paça pantolon, sarı-pembe-turkuaz boya damlalı beyaz kanvas spor ayakkabı; ellerinin üstünde hafif kurumuş boya lekeleri | Ana karakter. Enerjik, esprili, sabırsız. Grinin içinde tek renk. |
+| **MARK CARTER** (46) | Baba, küçük bir araba tamirhanesi işletiyor | Şakakları kırlaşmış kısa koyu saç, kırçıl kısa sakal; düz koyu gri iş gömleği (kollar sıvalı), kahverengi kemerli lacivert iş pantolonu, kahverengi iş botları, sol bilekte sade çelik saat | Sert, yorgun, az konuşan. Gençken ressamdı; babası hastalanınca sanat okulunu bırakıp tamirhaneyi devraldı. Kızını aynı hayal kırıklığından korumaya çalışıyor. |
+| **ANNA CARTER** (44) | Anne, hemşire | Çene hizasında, vardiya sonrası hafif dağınık açık kahve saç (kulak arkasında, yüze düşen tutamlar); lacivert hemşire forması üstünde yulaf rengi örgü hırka; beyaz spor ayakkabı | Arabulucu. Babanın sırrını bilen kişi. |
 | **MAX CARTER** (9) | Küçük kardeş | Kısa dağınık kıvırcık açık kahve saç; düz parlak kırmızı kapüşonlu, kot pantolon, yeşil spor ayakkabı | Lila'ya hayran. Garajdaki kutuyu bulan, hikâyeyi çeviren kişi. |
 | **MS. RIVERA** (36) | Resim öğretmeni | Yüksek dağınık topuz kıvırcık siyah saç, kaplumbağa kabuğu yuvarlak gözlük; beyaz gömlek üstünde hafif boyalı hardal sarısı önlük | Lila'ya inanan yetişkin. |
 
@@ -120,6 +120,7 @@ Evin mutfağı/yemek masası (gri-beyaz, düzenli: Lila'nın renkleriyle kontras
 ---
 
 ## Üretim notları
+- **Format:** Film yatay 16:9 üretilir (Seedance aspect_ratio 16:9, 720p). Kartlar `karakterler/kart_*.jpg` (2048x1152). Dikey fragman sonradan ayrı üretilir: en çarpıcı anlar dikey başlangıç kareleriyle yeniden çekilir (yatay görüntüyü kırpmak yüzleri kesebilir).
 - **Tutarlılık:** Her karakter için 3 panelli kart (önden yüz yakın çekim / önden boyundan aşağı tam boy / arkadan tam boy). Her klibin başlangıç karesi Argo'da kartlar referans verilerek üretilir; Seedance'e klip başına tek başlangıç karesi verilir (testlerde en tutarlı sonuç). Tekrar eden objeler (boya kutusu, eski defter, yarışma formu, duvar resminin 3 aşaması) için ayrı referans görseli.
 - **Duygu sahneleri** (kavga, gerçeğin öğrenilmesi, garaj konuşması) SKILL.md §5 kurallarıyla yazılır: duraksama yok, tepki → hemen eylem, duygunun yönü açık, sessizken ağız kapalı.
 - **Ses:** Seedance ortam + efekt; müzik ve karakter sesleri (sabit ses) ElevenLabs; altyazı kurguda.
