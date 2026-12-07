@@ -7,6 +7,7 @@ Dosyalar:
 - `seedance_test1_final.mp4` — 3 parça onarım + kurgu sonrası hatasız final
 - `seedance_test2_tek_seferde.mp4` — tüm kurallar yazılıp tek seferde, onarımsız üretilen kontrol klibi
 - `seedance_test3_argo_tek_kare.mp4` — aynı sahne, Argo (gpt-image-2.6-sunburst) ile üretilmiş tek başlangıç karesiyle
+- `seedance_test5_sevinc_iki_kisi_v1.mp4` — iki kişili olumlu şaşkınlık testi (mektup → "I got in." → "No way!" → sarılma), ilk sürüm
 - `seedance_test4_korku_tepki.mp4` — oyunculuk testi: gece kapı çalınır, irkilme → gerilim → kapı kolu iner → telefon mesajı → rahatlama + replik
 
 ## Sonuç özeti
@@ -76,3 +77,15 @@ Sonuç: Tepkiler saçmalamadı ve donmadı; 6 çekimin 5'i doğrudan kullanılab
 28. **Ekran ışığını "cool" diye tarif etme**; tüm çekimi maviye boyuyor. "soft neutral light from the phone screen" yaz, kurguda R/B ölçüp düzelt.
 29. Küçük nesne olayları (kapı kolu) tek başına bir çekimde ve ana olay olarak yazılınca çalışıyor.
 30. Whisper, sessiz başlangıçtaki kapı vuruşlarından "I" uydurdu; VAD açıkken boş çıktı. Kural 15 geçerli.
+
+## İki kişili olumlu şaşkınlık testi (v1)
+
+Sahne: kadın mektubu okur, iyi haber olduğunu fark eder; adam sessizliği fark eder, kadın söyler, adam inanamayıp güler ve sarılır. 4 replik, 2 kişi.
+
+Doğru çıkanlar: 4 repliğin hepsi doğru kişide ve doğru sırada (0,0 / 5,7 / 9,8 / 13,3 sn); iki kişinin kimliği sabit; sarılma doğal; bıçak tezgâhta kaldı.
+
+31. **"Yarım saniye dursun" gibi bir duraksama anı asla yazma.** "for half a second only his eyes and breathing move" → model bunu **2 saniyelik donmaya** çevirdi (hareket ölçümü 0,25, normalin ~1/20'si), üstelik ağzı yarı açık klasik "şok yüzü"yle. Modelin duraksamaları ~4 kat uzattığı ve en saçma tepkilerin buradan çıktığı görüldü. Çözüm: tepkiyi bir sonraki eyleme bağla ("right away he sets the knife down while already turning toward her, breaks into a laugh").
+32. **Duygunun yönünü (olumlu/olumsuz) belirleyen işareti mutlaka yaz.** "a small crease forms between her eyebrows" → iyi haber okuyan kadın endişeli/üzgün göründü. Olumlu şaşkınlık için: "the corners of her mouth start to rise in a smile she is trying to hold back, lips pressed together". Ayrıca SCENE satırına ortamın havasını yaz ("The mood is warm and happy").
+33. **Yasak listesine nesne adı yazma.** AVOID'e "an envelope" yazınca kâğıt zarfa dönüştü (kural 27'nin nesne versiyonu: modele adını verdiğin şeyi getiriyor). İstediğini olumlu tarif et: "one flat sheet of white paper".
+34. **Bakış yönünü kadraj kenarıyla yaz.** "over his shoulder" / "toward her" yetmedi; 3. ve 4.-5. çekimlerde yön ters döndü (180° kuralı bozuldu). Yaz: "she is always on the left… when he looks at her he looks toward the left edge of the frame".
+35. Çekim sınırına yakın replikler bir önceki çekime taşabiliyor ("Hey" 5,7 sn'de, kesme 6,0 sn'de) — J-cut gibi duruyor, genelde sorun değil; kesin olması gerekiyorsa repliği çekimin ortasına koy.
