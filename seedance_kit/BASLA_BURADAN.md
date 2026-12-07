@@ -14,6 +14,11 @@ aynı yöntemle çalışabileceği şekilde toplar: kurallar ve sebepleri, denen
 
 ## Yeni sohbete nasıl verilir
 
+### En kolayı — tek dosya
+Repo kökündeki `SEEDANCE_HEPSI_BIR_ARADA.md` dosyasını yeni sohbete ekle, "Bu dosyadaki talimatları uygula" yaz.
+İçinde rehber, tüm promptlar, betiklerin kodu ve test günlüğü var; başındaki talimatlar yeni sohbete ne yapacağını söyler.
+Senin ayrıca yapacağın tek şey, istediğinde Argo anahtarını vermek (ve Higgsfield bağlantısının açık olması).
+
 ### Yol 1 — Claude Code (bulut veya bilgisayar), bu repo bağlıyken (en iyisi)
 Yeni oturumu `esrefkaraarslan/claude1` reposu ile aç, ilk mesaj olarak aşağıdaki **hazır mesajı** yapıştır.
 Betikler doğrudan çalışır. Higgsfield bağlayıcısı (connector) o oturumda da açık olmalı.
