@@ -1,0 +1,30 @@
+@Image1 is the first frame of the video. It sets Lila's bedroom at night, Lila, her clothes, the light and the color. Keep this exact bedroom in every shot.
+@Image2 is the character card of LILA, @Image3 of MAX: take each face ONLY from the left close-up panel of the card and the outfit from its middle and right panels. Do NOT copy the grey studio background or the panel layout of the cards.
+@Image4 is the coin jar: a small clear glass jar with a metal lid, half full of mixed coins.
+@Audio1 is Max's voice saying "For paint." @Audio2 is Lila's voice saying "I'm doing it anyway." Use these exact voices, words and rhythm for these lines, with lip movement matching them.
+
+FORMAT: 15-second horizontal 16:9 video, 6 shots, 5 hard cuts. Real-time motion at natural speed, no slow motion.
+
+GLOBAL STYLE: photoreal short film, documentary realism, 24fps. Night interior lit by a white desk lamp and small string lights, dark window. Neutral white balance, true-to-life natural colors and skin tones, real unretouched skin texture, fine film grain, no CGI look.
+
+SCENE: Later the same night in Lila's bedroom. Still upset, Lila pins the contest form to her drawing wall and starts sketching fast. Her little brother Max knocks, comes in and holds out his jar of coins for her paint. Lila laughs softly, hugs him and decides she will do the contest anyway. The mood turns from angry focus to warmth.
+
+CHARACTERS: LILA (16) from @Image2 — wavy dark brown hair with the bottom third dyed uneven turquoise in two small messy space buns with a bright yellow claw clip, two thin front braids with colorful beads, silver ear piercings, hot-pink t-shirt, black jeans with paint splatters, colorful friendship bracelets on both wrists; her denim jacket hangs on the desk chair. MAX (9) from @Image3 — curly light brown hair, plain red hoodie; he comes in through the bedroom door on the left. Only these two people exist.
+
+PROPS: the contest form, a white printed sheet with lines of small printed text too small and blurred to read, pinned on the wall with a red pushpin; an open spiral sketchbook and markers on the desk; the coin jar from @Image4.
+
+GEOGRAPHY AND EYELINES: the bedroom door is on the left side of the room, the drawing wall on the right. When Lila looks at Max she looks toward the left edge of the frame; when Max looks at Lila he looks toward the right edge of the frame.
+
+PERFORMANCE: naturalistic, understated indie-film acting, about 30 percent intensity. Max is shy and sincere, not cute-acting. Lila's laugh is small and surprised, her eyes soften. Every reaction starts about 0.3 seconds after its cause and flows straight into the next action. Nobody holds a pose. When a person is not speaking or laughing, their mouth stays closed. Nobody looks into the camera.
+
+Shot 1 (0-2.5s): same framing as @Image1, locked-off. Lila presses the red pushpin firmly into the top of the form on the wall, takes one step back and looks at it for a moment, jaw set. HARD CUT
+Shot 2 (2.5-5s): top-down insert of the open sketchbook on the desk: Lila's hand with friendship bracelets sketches quick bold lines of a city street with a black marker, the marker moving fast back and forth. HARD CUT
+Shot 3 (5-7.5s): close-up of Lila sitting at the desk, the lamp lighting one side of her face, eyes down on the page, drawing fast; she hears a soft knock and her eyes lift toward the left edge of the frame. HARD CUT
+Shot 4 (7.5-10s): medium shot of the bedroom door on the left: the door opens halfway and Max steps in, holding the coin jar against his chest with both hands, looking toward the right edge of the frame. HARD CUT
+Shot 5 (10-12.5s): medium close-up of Max, the drawing-covered wall soft behind him. He holds the jar out with both arms, the coins clinking, and says quietly, in English: "For paint." HARD CUT
+Shot 6 (12.5-15s): medium shot of both: Lila gets up from the chair, gives a small surprised laugh, kneels and pulls Max into a hug with the jar between them; over his shoulder, her chin on his head, she says softly, in English: "I'm doing it anyway." End on the hug, Max smiling, eyes closed.
+
+CONTINUITY: same hair and clothes in every shot; Lila's yellow claw clip in every shot. Same bedroom, same drawing wall, same desk lamp. Exactly one coin jar, the same in every shot it is in. The form stays pinned on the wall. Screen direction never flips.
+LIGHTING: white desk lamp and small string lights, dark window, neutral and soft, consistent in every shot.
+AUDIO: quiet night room tone, a pushpin pressed into the wall in shot 1, a marker squeaking on paper in shots 2 and 3, a soft knock and the door opening in shot 3 and 4, coins clinking in the jar in shot 5, the chair moving and a small laugh in shot 6. Only these two lines are spoken, each by the named person: Max "For paint.", Lila "I'm doing it anyway." No music, no subtitles.
+AVOID: exaggerated facial expressions, crying, anyone looking into the camera, a third person, readable text on the form, grey studio background, yellow or orange color cast, golden or amber light, plastic CGI look, slow motion.
