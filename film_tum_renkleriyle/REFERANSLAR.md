@@ -5,7 +5,7 @@ Format: film 16:9 yatay. Kartlar ve mekanlar 2048x1152; objeler beyaz fonda (Arg
 ## Karakter kartları (`karakterler/`)
 | Dosya | Sabit özellikler (karttan) |
 |---|---|
-| kart_lila.jpg | dalgalı koyu kahve saç, alt üçte biri evde boyanmış düzensiz turkuaz; gümüş halka küpe; bol açık mavi kot ceket (kollar bilekte kıvrık), fuşya tişört, siyah geniş paça kot, boya damlalı beyaz kanvas ayakkabı, ellerde hafif boya lekesi |
+| kart_lila.jpg (v3, abartılı ergen) | uçları turkuaz dalgalı saç, dağınık yarım toplu iki küçük topuz + sarı mandal toka, önde boncuklu iki ince örgü; turkuaz eyeliner, elmacık kemiğinde hafif simli; kulaklarda çoklu gümüş piercing; boynunda beyaz kulaklık; çizimler ve rozetlerle dolu kot ceket (arkada büyük boyalı güneş), fuşya tişört, boya sıçramalı siyah geniş paça kot, boya damlalı beyaz bilekli kanvas ayakkabı (bir pembe, bir turkuaz bağcık), iki bilekte renkli arkadaşlık bileklikleri, çok renkli soyulmuş oje |
 | kart_mark.jpg | kırlaşmış kısa saç, kırçıl sakal; koyu gri iş gömleği (kollar sıvalı), kahverengi kemer, lacivert iş pantolonu, kahverengi bot, SOL bilekte çelik saat |
 | kart_anna.jpg | çene hizasında hafif dağınık açık kahve saç; yulaf rengi açık örgü hırka, lacivert hemşire forması, beyaz spor ayakkabı |
 | kart_max.jpg | kıvırcık açık kahve saç, hafif çil; düz kırmızı kapüşonlu, mavi kot, yeşil spor ayakkabı |
