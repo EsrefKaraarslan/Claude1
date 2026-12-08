@@ -1,0 +1,56 @@
+{
+ "model": "seedance_2_5",
+ "mode": "omni_reference",
+ "resolution": "720p",
+ "aspect_ratio": "16:9",
+ "generate_audio": true,
+ "use_unlim": true,
+ "duration": 30,
+ "medias": [
+  {
+   "value": "9bb69d69-e9f2-4464-8f93-dbc831600ab2",
+   "role": "start_image"
+  },
+  {
+   "value": "c062265d-d5bb-4790-9331-516ae43e9cfc",
+   "role": "image_references"
+  },
+  {
+   "value": "3506afee-641a-44ae-b983-db5172da7c4b",
+   "role": "image_references"
+  },
+  {
+   "value": "4c4cf709-c01f-4c36-87d8-e44320a7c7d3",
+   "role": "image_references"
+  },
+  {
+   "value": "11087a0d-95f8-448b-943f-cfab58e54f51",
+   "role": "image_references"
+  },
+  {
+   "value": "23c0e088-93bc-4fa2-8150-e8e5491e8662",
+   "role": "image_references"
+  },
+  {
+   "value": "ed9762ab-368e-4e18-bc3a-036b13faf060",
+   "role": "image_references"
+  },
+  {
+   "value": "76b1bcb7-ad58-445e-b3ed-80a6243c9c44",
+   "role": "image_references"
+  },
+  {
+   "value": "f4ece46e-e004-46d5-b3c0-4cadacfa500a",
+   "role": "audio_references"
+  },
+  {
+   "value": "11384164-366b-4692-9919-547692e3a6e3",
+   "role": "audio_references"
+  },
+  {
+   "value": "c5204a76-3a81-476b-83af-82050c10c751",
+   "role": "audio_references"
+  }
+ ],
+ "prompt": "@Image1 is the first frame of the video: Saturday late morning in the school yard, the finished mural, a small crowd, and in front the family with the art teacher. It sets the place, the finished wall, the light and the color. Keep this exact finished mural in every shot of the school yard.\n@Image2 is the character card of LILA, @Image3 of MARK, @Image4 of ANNA, @Image5 of MAX, @Image6 of MS. RIVERA: take each face ONLY from the left close-up panel of the card. Take the outfits from the cards for Lila, Mark, Max and Ms. Rivera; for ANNA take only her face \u2014 today she wears what she wears in @Image1 (oatmeal knit cardigan over a white blouse, jeans). Do NOT copy the grey studio background or the panel layout of the cards.\n@Image7 is the final image: the father's old black sketchbook lying open on the wooden garage workbench, his old pencil drawing on the left page and Lila's new colorful version on the right page. @Image8 is the garage location only.\n@Audio1 is Ms. Rivera's voice saying \"Results are next week.\" @Audio2 is Lila's voice saying \"We already won.\" @Audio3 is Mark's voice saying \"Same time next year?\" Use these exact voices, words and rhythm for these lines, with lip movement matching them.\n\nFORMAT: 30-second horizontal 16:9 video, 12 shots, 11 hard cuts, about one every 2.5 seconds. Real-time motion at natural speed, no slow motion.\n\nGLOBAL STYLE: photoreal short film, documentary realism, 24fps. School yard: soft bright overcast daylight, wet asphalt, autumn trees, brick school building. Garage (shots 11-12): quiet morning daylight from the small window, neutral. Neutral white balance; natural true-to-life skin tones (not orange), real unretouched skin texture, fine film grain, no CGI look.\n\nSCENE: The unveiling. People look at the finished mural; the art teacher tells Lila the results come next week, Lila says they already won, her father puts his paint-stained hand on her shoulder and jokes \"Same time next year?\", and she laughs. Then a quiet final image: the old sketchbook in the garage with the father's drawing and the daughter's drawing side by side. The mood: proud, warm, light.\nGEOGRAPHY: the mural runs across the background. The family stands in the front center-right, left to right: Lila, Mark, Anna, Max. Ms. Rivera stands just left of Lila. The crowd of about eight classmates and parents stands loosely to the left and behind. Screen direction never flips.\n\nCHARACTERS: LILA (16) from @Image2 \u2014 wavy dark brown hair with the bottom third dyed uneven turquoise in two small messy space buns with a bright yellow claw clip, two thin front braids with colorful beads, silver ear piercings, light-blue denim jacket with hand-painted doodles over a hot-pink t-shirt, black wide-leg jeans with paint splatters, white canvas sneakers with paint drips, colorful friendship bracelets. MARK (46) from @Image3 \u2014 short greying dark hair, salt-and-pepper beard, dark grey work shirt with rolled sleeves, navy work trousers, small dried paint marks on his hands, steel watch on his LEFT wrist. ANNA (44) \u2014 chin-length light brown hair, oatmeal knit cardigan over a white blouse, jeans. MAX (9) from @Image5 \u2014 curly light brown hair, bright red hoodie, jeans. MS. RIVERA (36) from @Image6 \u2014 curly black hair in a high messy bun, round tortoiseshell glasses, white shirt under a mustard-yellow apron with paint stains, dark grey trousers, a clipboard held against her chest. Plus the small background crowd; nobody else comes close to the family.\n\nPERFORMANCE: naturalistic, understated, about 30 percent intensity. Ms. Rivera is warm and a little playful. Lila's pride is quiet: a small smile, chin slightly up. Mark's line is a gentle joke with a small smile. Lila's laugh is short and real, eyes crinkling. Every reaction starts about 0.3 seconds after its cause. When a person is not speaking, their mouth stays closed. Nobody looks into the camera.\n\nShot 1 (0-2.5s): same framing as @Image1. The crowd looks at the mural; a classmate lowers her phone and two people clap softly. HARD CUT\nShot 2 (2.5-5s): slow sideways camera move along the finished mural: the colorful wave flowing out of the grey garage door across the wall. HARD CUT\nShot 3 (5-7.5s): insert, slow push-in on the right end of the mural: the painted father and daughter figures holding brushes. HARD CUT\nShot 4 (7.5-10s): medium shot of Ms. Rivera beside Lila, the mural behind them: she turns to Lila, holds the clipboard against her chest, smiles and says in English: \"Results are next week.\" HARD CUT\nShot 5 (10-12.5s): close-up of Lila from the front, the mural soft behind her: she looks at the wall, then at Ms. Rivera, a small proud smile, and says in English: \"We already won.\" HARD CUT\nShot 6 (12.5-15s): medium shot of Anna and Max: Anna smiles proudly at Lila; Max grins and points at the painted figures on the wall. Mouths closed except Max's grin. HARD CUT\nShot 7 (15-17.5s): close-up from behind: Mark's hand with dried paint marks and the steel watch on his left wrist comes to rest on Lila's shoulder, on the doodled denim jacket. HARD CUT\nShot 8 (17.5-20s): medium two-shot from the front, Lila frame-left, Mark frame-right, his hand on her shoulder, the mural behind: Mark leans toward her with a small smile and says in English: \"Same time next year?\" HARD CUT\nShot 9 (20-22.5s): close-up of Lila: she laughs, a short real laugh, her head tilting toward her father. HARD CUT\nShot 10 (22.5-25s): wide shot from behind the crowd: the family stands together in front of the colorful mural; Lila leans her head against her father's shoulder for a moment. HARD CUT\nShot 11 (25-27.5s): the garage, quiet morning, no people: three-quarter top-down shot of the old sketchbook from @Image7 lying open on the wooden workbench, the father's pencil drawing on the left page and Lila's colorful drawing on the right page; slow push-in. HARD CUT\nShot 12 (27.5-30s): closer on the two pages side by side; dust drifts through the window light; the camera keeps pushing in very slowly. End on the two drawings.\n\nCONTINUITY: same hair and clothes in every shot; Lila's yellow claw clip and bracelets; Mark's steel watch on his LEFT wrist and paint-marked hands; Rivera's glasses, apron and clipboard; Max's red hoodie. The mural is finished and identical to @Image1 in every school-yard shot. The sketchbook pages look exactly like @Image7.\nLIGHTING: soft bright overcast daylight in the school yard; soft window daylight in the garage; skin stays natural; consistent.\nAUDIO: outdoor school yard on a Saturday, a light murmur of the crowd, a few soft claps, phone camera clicks, birds; in the garage: near silence, faint room tone. Only these three lines are spoken, in this order: Ms. Rivera \"Results are next week.\", Lila \"We already won.\", Mark \"Same time next year?\", then Lila's short laugh. No music, no subtitles.\nAVOID: readable text anywhere (on the clipboard, phones or the sketchbook), extra people near the family, anyone looking into the camera, exaggerated facial expressions, open-mouth laughing by anyone except Lila's short laugh, hands or people in the garage shots, the mural changing, grey studio background, orange or golden cast, plastic CGI look, slow motion.\n"
+}
