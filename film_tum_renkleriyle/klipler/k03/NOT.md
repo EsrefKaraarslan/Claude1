@@ -10,3 +10,11 @@
   - @Audio3 Lila "My dad won't sign the form." (Fena): b8e53cde-644d-4aea-bc9f-ae6d7988d411
 - Prompt: k03_prompt.txt (6 çekim, 15 sn)
 - Durum: 2. klip bitince gönderilecek (aynı anda tek unlim iş).
+
+## Sonuç v1 (job 7c0258ad, 08.12 01:50 UTC) — QC GEÇTİ
+- Kesmeler: 2.42 / 4.67 / 6.88 / 9.54 / 11.88 sn → 6 çekim, plana uygun.
+- Replikler doğru kişide: Rivera "City mural contest!" (~0.5-2.0), "The winner paints the station wall." (2.48-4.24), Rivera "This one could win." (10.48-11.52), Lila "My dad won't sign the form." (13.22-14.62).
+- Görünüm: Lila v3 (iki topuz, sarı toka, boncuklu örgü, turkuaz uçlar, kulaklık, güneşli kot ceket, pembe tişört) her çekimde; Rivera gözlük + hardal önlük; sanat odası sabit.
+- Renk R/B 1.06-1.19, nötr.
+- Küçük not: eskiz "gri sokak" yerine gri tepe üstünden yükselen renkli dalga + pembe ev; anlam korunuyor, kabul.
+- k03_last.jpg = son kare → k04 start_image.
