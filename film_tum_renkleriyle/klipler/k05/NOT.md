@@ -15,3 +15,11 @@
   - k07 Max "For paint." (Valf): 7de13611-61a8-484d-94c6-9f54c3482919
   - k07 Lila "I'm doing it anyway.": 9827b614-adac-410a-84ed-c0af727cb2cf
 - Bağımsız klip (yeni sahne): sıra açılınca k03'ten sonra gönderilebilir. k06, k05'in son karesinden devam eder.
+
+## Sonuç v1 (job cd70b1c7, 08.12 04:58 UTC) — QC GEÇTİ
+- 6 çekim: geniş (form kayar) 0-1.75 → Mark YP ("No." 3.76) → Lila ("You didn't even read it!" 4.92-6.42) → Mark ("Paint doesn't pay the bills." 7.64-9.26) → Anna+Max tepki 9.54-11.67 → Lila ayakta, Mark'ın omzu üstünden ("Maybe I don't want your kind of life!" 12.03-14.27).
+- 4 replik doğru kişide ve doğru sırada. Form tek kâğıt, Mark'ın tabağının yanında.
+- Görünüm: Lila v3 (iki topuz, sarı toka, turkuaz uçlar, güneşli kot ceket, pembe tişört), Mark (gri gömlek, sol bilekte saat), Anna (hırka + lacivert forma), Max (kırmızı kapüşonlu) tutarlı.
+- Renk R/B 1.07-1.14, nötr akşam ışığı.
+- Küçük notlar: Mark yakın planlarda neredeyse kameraya bakıyor (Lila'nın bakış açısı gibi okunuyor, kabul). Lila'nın 2. repliğinde yüz ifadesi biraz güçlü ama abartılı değil.
+- k05_last.jpg = son kare → k06 start_image.
