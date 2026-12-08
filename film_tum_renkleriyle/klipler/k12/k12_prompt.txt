@@ -1,0 +1,34 @@
+@Image1 is the first frame of the video: late at night in Lila's bedroom, LILA sits on her patchwork bed hugging her knees, and MAX stands in the open doorway holding an old cardboard box and a small flashlight. It sets the light and the color.
+@Image2 is the character card of LILA, @Image3 of MAX, @Image4 of ANNA: take each face ONLY from the left close-up panel of the card and the outfit from its middle and right panels. Do NOT copy the grey studio background or the panel layout of the cards.
+@Image5 is the location only: Lila's bedroom, walls covered with her drawings, white desk, window, white door (it is NIGHT now, warm string lights and a desk lamp on). @Image6 is the old cardboard box with old black sketchbooks, rolled papers and a can of brushes. @Image7 is the old black sketchbook opened to a pencil drawing of a row of grey houses with a big flowing wave of colors across them — the father's mural design. @Image8 is the old faded photograph of a young man of about 19 with paint on his hands in front of a half-finished mural.
+@Audio1 is Anna's voice saying "He got into art school at eighteen." @Audio2 is Lila's voice saying "Dad?" @Audio3 is Anna's voice saying "Then Grandpa got sick. Someone had to keep the garage open." @Audio4 is Lila's voice saying "He never told me." @Audio5 is Anna's voice saying "He's not against your dream, Lila. He's scared of it." Use these exact voices, words and rhythm for these lines, with lip movement matching them.
+
+FORMAT: 30-second horizontal 16:9 video, 12 shots, 11 hard cuts, about one every 2.5 seconds. Real-time motion at natural speed, no slow motion.
+
+GLOBAL STYLE: photoreal short film, documentary realism, 24fps. Night interior lit by warm string lights and a small desk lamp, dark window, soft shadows. Natural true-to-life skin tones (not orange), real unretouched skin texture, fine film grain, no CGI look.
+
+SCENE: The same night, after the fight. Max brings the old box from the garage to Lila. She finds the photo and her father's old sketchbook with a mural design that looks like her own. Anna comes in, sits on the bed and quietly tells her the truth about her father. The mood: quiet, tender, a revelation.
+
+CHARACTERS: LILA (16) from @Image2 — wavy dark brown hair with the bottom third dyed uneven turquoise in two small messy space buns with a bright yellow claw clip, two thin front braids with colorful beads, silver ear piercings, light-blue denim jacket with hand-painted doodles over a hot-pink t-shirt, black jeans, colorful friendship bracelets, a small smear of red paint on her cheek, eyes slightly red from crying. MAX (9) from @Image3 — short messy curly light brown hair, bright red hoodie, jeans. ANNA (44) from @Image4 — chin-length light brown hair tucked behind her ears, oatmeal knit cardigan over navy nurse scrubs. Only these three people exist.
+
+PROPS: the old cardboard box from @Image6; the old black sketchbook from @Image7; the photograph from @Image8. Each looks exactly the same every time it appears and never disappears; after Lila takes them they stay in her hands or on the bed next to her.
+
+PERFORMANCE: naturalistic, understated indie-film acting, about 30 percent intensity. Lila's surprise is small: eyebrows lift slightly, lips part a few millimeters, she holds her breath for a moment. Her sadness: she looks down, swallows. Anna is warm and calm, speaks softly. Max is quiet and serious. Every reaction starts about 0.3 seconds after its cause. When a person is not speaking, their mouth stays closed. Nobody looks into the camera.
+
+Shot 1 (0-2.5s): same framing as @Image1. Max walks in and puts the cardboard box on the bed next to Lila; she lowers her knees and looks at it. HARD CUT
+Shot 2 (2.5-5s): medium close-up of Max sitting down on the edge of the bed: he takes the photograph out of the box and holds it out to Lila. Mouth closed. HARD CUT
+Shot 3 (5-7.5s): close-up insert: Lila's hands with the colorful bracelets take the photograph from @Image8 and hold it under the lamp light. HARD CUT
+Shot 4 (7.5-10s): top-down insert: Lila opens the old black sketchbook from @Image7 on the quilt and turns a page: the pencil houses with the flowing wave of colors. HARD CUT
+Shot 5 (10-12.5s): close-up of Lila: she looks from the sketchbook to the photo; her eyebrows lift slightly and her lips part a little. HARD CUT
+Shot 6 (12.5-15s): medium shot toward the door: Anna appears in the doorway in her cardigan and scrubs, sees the box, walks in and sits down on the bed beside Lila. Mouth closed. HARD CUT
+Shot 7 (15-17.5s): medium close-up of Anna sitting on the bed, the string lights behind her: she looks at the photo and says softly in English: "He got into art school at eighteen." HARD CUT
+Shot 8 (17.5-19.5s): close-up of Lila: she looks up at Anna and says quietly in English: "Dad?" HARD CUT
+Shot 9 (19.5-22s): close-up of Anna: she nods slightly and says in English: "Then Grandpa got sick." HARD CUT
+Shot 10 (22-24.5s): over Anna's shoulder onto Lila holding the photo, Max beside her: Anna continues: "Someone had to keep the garage open." Lila looks down at the photo. HARD CUT
+Shot 11 (24.5-27s): close-up of Lila looking at the photo, her thumb touching its edge: she says quietly in English: "He never told me." HARD CUT
+Shot 12 (27-30s): medium two-shot of Anna and Lila on the bed: Anna puts her hand on Lila's hand and says gently in English: "He's not against your dream, Lila. He's scared of it." Lila looks at her; end on Lila's face.
+
+CONTINUITY: same hair and clothes in every shot; Lila's yellow claw clip, bracelets and the red paint smear on her cheek; Anna's cardigan over scrubs; Max's red hoodie. Max stays sitting at the foot of the bed after shot 2. The box, sketchbook and photo look like @Image6, @Image7 and @Image8 every time. Night in every shot. Screen direction never flips.
+LIGHTING: warm string lights and the desk lamp, dark blue window; skin stays natural; consistent.
+AUDIO: quiet night room tone, cardboard set down on the bed, paper rustling, the old sketchbook page turning, the bed creaking as Anna sits. Only these five lines are spoken, in this order: Anna "He got into art school at eighteen.", Lila "Dad?", Anna "Then Grandpa got sick. Someone had to keep the garage open.", Lila "He never told me.", Anna "He's not against your dream, Lila. He's scared of it." Max does not speak. No music, no subtitles.
+AVOID: crying loudly, exaggerated facial expressions, open-mouth shock, anyone looking into the camera, extra people, readable text anywhere, objects appearing or disappearing, grey studio background, orange skin or heavy yellow cast, plastic CGI look, slow motion.
