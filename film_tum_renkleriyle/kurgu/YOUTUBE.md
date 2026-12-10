@@ -46,3 +46,8 @@ short film, family short film, father daughter, emotional short film, dreams, ar
 
 ## Yükleme notu
 YouTube Studio'da "Altered or synthetic content" (değiştirilmiş veya yapay içerik) kutusunu "Evet" işaretle: gerçekçi yapay görüntü ve ses içeriyor.
+
+## Kapak görseli
+- kapak/kapak_1280x720.jpg — YouTube'a yüklenecek dosya (1280x720, ~330 KB). Yazı: "DAD'S SECRET" (beyaz + sarı, Inter Display Black, siyah kontur). Başlık seçeneği 1 ile birlikte kullan.
+- kapak/kapak_yazisiz_2048.jpg — yazısız ana görsel (Argo, referans: kart_lila, kart_mark, obj_photo, loc_wall_c). Sol yarı gri (Mark, elinde gençlik fotoğrafı — gri taraftaki tek renk), sağ yarı renkli (Lila), aradan çapraz boya darbesi.
+- Başka yazıyla yeniden üretmek için: python3 kapak/compose.py kapak_yazisiz_2048.jpg yeni.jpg "SATIR1" "SATIR2"
