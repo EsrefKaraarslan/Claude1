@@ -7,3 +7,8 @@
 - Efektler: S1 whoosh (sahne geçişleri), S2 boom (başlık, kavga başlangıcı, fotoğraf bulunuşu, THE END), S3 riser (başlığa), S4 hit (açılış kesmeleri), S5 reverse swell (k09 ve k15 öncesi).
 - QC: açılış ve garaj replikleri müzik altında transkriptle doğrulandı.
 - Açık notlar: açılıştaki k08 anı (Rivera boş duvar önünde) ve k11 anı (boş kutu) zayıf; v2'de daha dinamik anlarla değiştirilebilir. Replikler henüz ElevenLabs dosyalarıyla değiştirilmedi (Seedance sesi kullanılıyor).
+
+## v1.1 — ağız/ses senkron düzeltmesi
+- Hata: segmentler -c copy ile birleştirilirken her parçada ses görüntüden 20-100 ms kısa kalıyordu; kayma birikip film sonunda 1,2 sn'ye çıkıyordu (ses önde).
+- Düzeltme (build_video.py cut()): başlangıç kare ızgarasına yuvarlanıyor, görüntü tam kare sayısıyla (-frames:v), ses apad+atrim ile tam aynı süreye sabitleniyor. Ölçüm: toplam birikim 8 ms.
+- Doğrulama: "Help me finish it" beklenen 289.63 / ölçülen 289.68; "Same time next year" beklenen 338.60 / ölçülen 338.54.

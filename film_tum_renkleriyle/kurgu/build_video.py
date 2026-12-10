@@ -58,8 +58,12 @@ segs = []  # (dosya, süre)
 def cut(n, a, b, flash=False, name=None):
     f = os.path.join(SEG, name or f'k{n:02d}_{a:.2f}.mp4')
     vf = VF + color(n) + (',fade=t=in:st=0:d=0.10:color=white' if flash else '')
-    run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', f'{a}', '-to', f'{b}', '-i', clip(n), '-vf', vf + ',format=yuv420p',
-         '-af', AF, '-c:v', 'libx264', '-crf', '17', '-preset', 'fast', '-c:a', 'pcm_s16le', '-f', 'mov', f + '.mov'])
+    # Görüntü tam kare sayısına, ses de tam o süreye (apad + -t) sabitlenir: birleştirmede kayma birikmesin.
+    a = round(a * 24) / 24  # başlangıç kare ızgarasında: ses ile ilk kare aynı anda başlar
+    nfr = round((b - a) * 24); X = nfr / 24
+    run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', f'{a}', '-i', clip(n), '-vf', vf + ',format=yuv420p',
+         '-af', AF + f',apad,atrim=0:{X:.6f}', '-frames:v', str(nfr), '-t', f'{X:.6f}',
+         '-c:v', 'libx264', '-crf', '17', '-preset', 'fast', '-c:a', 'pcm_s16le', '-f', 'mov', f + '.mov'])
     segs.append((f + '.mov', dur(f + '.mov')))
 
 def still(img, seconds, name, audio_from=None, zoom=True, vf_extra=''):
