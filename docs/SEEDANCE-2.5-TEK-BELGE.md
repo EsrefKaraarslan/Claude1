@@ -1,11 +1,11 @@
 # SEEDANCE 2.5 İLE VİDEO VE MİNİ DİZİ ÜRETİMİ: TEK BELGE
 
-**Sürüm: 11 Aralık 2026.** Bu belge, depodaki altı belgenin tek dosyada birleşmiş hâlidir. İçerikten hiçbir şey çıkarılmadı. Belgeler arası atıflar "Kısım" atıflarına çevrildi ve bilinen bir hata düzeltildi (aşağıda).
+**Sürüm: 11 Aralık 2026.** Bu belge, depodaki altı belgenin tek dosyada birleşmiş hâlidir. İçerikten hiçbir şey çıkarılmadı. Belgeler arası atıflar "Kısım" atıflarına çevrildi.
 
 ## KULLANICI İÇİN
 1. Bu dosyanın tamamını yapay zekâ sohbetine **dosya olarak yükle**. Belge uzun, yapıştırınca kesilebilir.
 2. İlk mesajına şunu yaz: *"Bu belgeyi baştan sona oku. 'Yapay zekâ için okuma kuralları' bölümüne ve Kısım 1, Bölüm 1'deki talimatlara göre çalış. Ne üretmek istediğimi sor."*
-3. Belge yaklaşık 35.000 kelime. Kısa bağlamlı bir sohbet belgenin sonunu okumayabilir. Öyle olursa yalnız Kısım 1'i, Higgsfield ile mini dizi üretiyorsan Kısım 1 ve 2'yi ver.
+3. Belge yaklaşık 36.000 kelime. Kısa bağlamlı bir sohbet belgenin sonunu okumayabilir. Öyle olursa yalnız Kısım 1'i, Higgsfield ile mini dizi üretiyorsan Kısım 1 ve 2'yi ver.
 
 ## YAPAY ZEKÂ İÇİN: OKUMA KURALLARI
 - **Öncelik sırası:** Kısım 1 > Kısım 2 > Kısım 3 > Kısım 4–6. İki kısım çelişirse önce gelen geçerlidir.
@@ -14,7 +14,7 @@
 - **Kısım 3 (11 Aralık 2026):** Topluluk ve forum taraması. Kısım 1'deki **[TOPLULUK]** notlarının kanıtları, çelişkiler ve kaynaklar burada.
 - **Kısım 4–6 (29 Kasım 2026):** İlk araştırma rehberi ve forum notları. Arka plan bilgisidir.
 - **Atıflar:** "Bölüm 6.6", "B2", "F4" gibi numaralar içinde geçtikleri kısma aittir. Başka bir kısma yapılan atıf "Kısım n, Bölüm x" diye yazılmıştır.
-- **Birleştirmede yapılan düzeltme:** Kısım 2 (B2 ve Bölüm H) ile Kısım 5'te "referanslar türüne göre değil yükleme sırasına göre numaralanır" yazıyordu. Bu, resmî kuralla çelişiyordu. Resmî kural: görsel, video ve ses **ayrı ayrı** sayılır (@Image1, @Video1, @Audio1) ve her türün içinde yükleme sırası numarayı belirler (Kısım 1, Bölüm 5.1). Üç yer buna göre düzeltildi.
+- **11 Aralık 2026 düzeltmesi:** Kısım 2 (B2 ve Bölüm H) ile Kısım 5'te "referanslar türüne göre değil yükleme sırasına göre numaralanır" yazıyordu. Bu, resmî kuralla çelişiyordu. Resmî kural: görsel, video ve ses **ayrı ayrı** sayılır (@Image1, @Video1, @Audio1) ve her türün içinde yükleme sırası numarayı belirler (Kısım 1, Bölüm 5.1). Üç yer düzeltildi. Kısım 2'deki Higgsfield tablosu da 11 Aralık kataloğuna göre güncellendi.
 
 ## İÇİNDEKİLER
 **Kısım 1: SEEDANCE 2.5 EKSİKSİZ ÜRETİM REHBERİ** (11 Aralık 2026)
@@ -337,7 +337,7 @@ Seedance 2.5 aynı model, ama her platform alanlara farklı ad veriyor. **Prompt
 | Oran | `ratio` (adaptive dahil) | `aspect_ratio` (auto dahil) | `aspect_ratio` (auto dahil) | Arayüz |
 | Süre | `duration` (4–30, -1) | `duration` ("4"–"30", "auto") | `duration` (4–30) | Arayüz |
 | Uzatma yönü | Prompt'ta yazılır (forward/backward) | Prompt'ta | `extension_mode`: forward/backward (zorunlu) | Prompt'ta |
-| Taslak | `draft: true`, sonra `draft_task.id` | `draft: true` → `draft_id` (14 gün) | 480p seçmek taslak üretir, sonra `draft_job_id` (7 gün) | Arayüz |
+| Taslak | `draft: true`, sonra `draft_task.id` | `draft: true` → `draft_id` (14 gün) | 480p seçmek her zaman taslak üretir, sonra `draft_job_id` ile 1080p ya da 4K (7 gün) | Arayüz |
 | Bit hızı | — | `bitrate_mode`: standard/high | `bitrate_mode`: standard/high | — |
 
 **Platform notları:**
@@ -347,7 +347,7 @@ Seedance 2.5 aynı model, ama her platform alanlara farklı ad veriyor. **Prompt
 - **vidIQ [PLATFORM]:** 720p ve en fazla 9 görsel referans.
 - **Platform sınırları çok farklı [TOPLULUK]. Başlamadan kontrol et:**
   - **Together AI:** Seedance 2.5'te çıktı **720p ile sınırlı**, ses **her zaman açık** (kapatma yok), oran, genişlik ve yükseklik parametresi yok.
-  - **Higgsfield:** Bir yapımcının ölçümüne göre 2.5 için en fazla 1080p sunuluyor (resmî API 4K'yı destekliyor). 480p taslak modu 22 Eylül 2026'da eklendi.
+  - **Higgsfield (katalog, MCP ile 11 Aralık 2026'da kontrol edildi) [PLATFORM]:** Çözünürlük 480p, 720p, 1080p ve 4K. Varsayılanlar 720p ve 5 sn. **480p seçmek her zaman taslak üretir.** Taslak 7 gün içinde `draft_job_id` ile 1080p'ye, 4K seçilirse 4K'ya çevrilir. Çevirmede taslağın tam süresi faturalanır, `duration` yok sayılır. Görsel referans sınırı `image_references`, `start_image` ve `end_image` **toplamı** 30. Video ve ses referansı en fazla 10'ar. Eylül sonunda bir yapımcı 1080p tavan ölçmüştü, Aralık kataloğunda 4K var. Sınırsız ve deneme kapsamı 480p–720p.
   - **Higgsfield "Sınırsız" (Unlimited) ve MCP gerçekleri [TOPLULUK, Reddit, Kasım–Aralık 2026, çok kaynaklı]:**
     - Sınırsız işler öncelikli olmayan **normal kuyrukta** çalışıyor, kredili işler önce işleniyor. Kasım ve Aralık'ta pek çok kullanıcı iş başına **3 saat ve üzeri** bekleme bildirdi. Biri, ilk ~100 görselden sonra her işin başlamasının tam 3 saat sürdüğünü ve günde 3–5 klip alabildiğini yazdı. Bir ajans, makineyi sabah 9'dan ertesi sabah 5'e kadar çalıştırıp 12 adet 30 sn'lik video alabildi.
     - **Aynı anda yalnız 1 iş** çalışıyor ("max 1 concurrent job"). Takılan tek bir iş bütün hesabı bekletiyor.
@@ -357,6 +357,8 @@ Seedance 2.5 aynı model, ama her platform alanlara farklı ad veriyor. **Prompt
     - Kampanya koşulları sık değişiyor. Bir dönem sınırsız Seedance bireysel planlardan kalktı, sonra 480p/720p'lik süreli paketlerle geri geldi. Satın almadan önce teklif sayfasındaki ince yazıyı oku.
     - Aralık 2026 geri ödeme (cashback) kampanyasında kazanılan krediler Draft, Flash, Edit, Extend, 4K ya da sınırsız kapsamındaki videolarda harcanamıyor. MCP'de de aynı kural geçerli.
     - **Pratik sonuç:** Teslim tarihli işte sınırsızı ana hat yapma. Taslak ve deneme için kullan, kesinleşen çekimleri kredili üret. Üretim takviminde tek iş ve saatlerce bekleme olasılığını hesaba kat.
+  - **Higgsfield Genjutsu:** Hareket aktarımı aracı. Bir videonun hareketini koruyup kişiyi, mekânı ya da nesneyi değiştirir. Higgsfield MCP'de ayrı model kimlikleriyle çalışıyor: hareket için `hf_mult_motion_control`, öge değiştirme için `hf_mult_replace_object`. Daha ucuz bir "Lite" sürümü var. Birkaç kullanıcıya göre Genjutsu, Seedance 2.5 düzenleme modunun hazır bir iş akışı ve orijinal ses ile ağız hareketini koruyor. Bu, doğrulanmamış bir topluluk iddiası. Yeni bir video üreteceksen normal Seedance 2.5'i kullan.
+  - **Diğer platformlar:** Atlas Cloud (Seedance 2.5 API'sini ilk sunanlardan), Replicate (saniye başına ücret; bir ölçümde video girdisi olmayan 5 sn'lik 720p klip yaklaşık 224 sn sürdü) ve kie.ai (kredi sistemi) Seedance 2.5 sunuyor. Kullanıcı paylaşımlarında Runway ve Luma'da da Seedance 2.5 kullanıldığı geçiyor, bu doğrulanamadı. Parametre adları, çözünürlük tavanı, ses ve referans desteği sitelere göre değişir. Başlamadan o sitenin belgesine bak.
   - **Dreamina:** "Extend" düğmesi yalnız 30 sn ve altındaki videolarda çıkıyor. İç içe uzatma ile en fazla 60 sn'ye ulaşılıyor. Ayrı bir "Long Video" modu tek seferde 30–180 sn üretiyor. Çıkışta Dreamina'da 720p sınırı vardı.
   - **Vidney (Flash):** Yalnız görsel referans var, video ve ses referansı yok.
   - **WaveSpeed:** "Seedance 2.5 Talking Avatar" adıyla ayrı bir uç nokta var: tek portre + ses kaydı → konuşan video, 480p/720p, sesin ilk 120 sn'si. ByteDance'in resmî duyurusunda bu ad bulunamadı. Bölüm 7.10, Plan E.
@@ -476,6 +478,8 @@ Do not copy [the person / clothing / objects / setting] from @Video1.
   - Model–karakter eşlemesi kur: `Map the man in @Image1 to the red model in @Video1.`
   - Kaba model genelde ince modelden daha iyi çalışır. Görüntüde yörünge çizgisi, koordinat ekseni ya da kamera konisi olmasın.
   - Dreamina'nın Maya ve Blender için resmî bir eklentisi var. Kamera yolunu orada kurup beyaz model videosunu doğrudan Dreamina'ya gönderiyor. Kollu, kanatlı modellerde hareket dizisini eksiksiz yaz, yoksa katı kalıyor **[RESMÎ, Dreamina kılavuzu]**.
+
+- **[TOPLULUK, Reddit] Videodaki kişiyi kendi karakterinle değiştirmek:** Düzenleme modu orijinal pikselleri korur, yüz çoğu zaman eski kalır. Referans modunu kullan ve rolleri yaz: `@Video1 is only the reference for motion, camera movement, framing and timing. The person in @Video1 is fully replaced by the character from @Image1. Nothing of the original person's face remains.` Karakter görselinde yüz paneli büyük olsun. Küçük yüzlü kolajlarda model saçı ve kıyafeti alıp kimliği almıyor. Referans videodaki kişi gerçek biriyse yüz kuralları (2.7) geçerlidir.
 
 ## 5.8 Storyboard ve anahtar kare [RESMÎ]
 - **Çok panelli storyboard** (tek görselde birden fazla kare): yalnız kaba olay ve kurgu rehberidir. Kareler birebir uygulanmaz. Basit çizgi ya da çöp adam çizimleri kullan, üzerine yazı ekleme, ≤15 panel.
@@ -684,6 +688,7 @@ Sessiz sahnede sessizlik de bir sestir: sakin bir oda sakin duyulmalı. Ambiyans
 - **Birleştirmeden önce tüm parçaların sesini aynı biçime getir:** aynı örnekleme hızı, aynı kanal sayısı, video uzunluğuna eşit ses. Mono bir dizide tek bir stereo parça, filmin geri kalanını yarım hızda çaldırabilir. Seedance çıktısı stereodur, TTS dosyaları çoğu zaman mono. Bitmiş dosyada senkronu üç noktada kontrol et.
 - **Ortam sesi sabit, sessiz ve koyu olsun.** Tıkırtı, damla ve cıvıltı en çok dikkat dağıtan sesler, üreticiler bunları istenmeden ekliyor.
 - Bir test ekibine göre en kullanışlı yerel ses **ortam ve mekanik efektler** oldu. Müzik ve diyaloğu sonradan kontrol etmek daha kolaydı.
+- **[TOPLULUK, Reddit] Sessiz klibe sonradan ses tasarımı:** Higgsfield'da Seed Audio 1.5 ile klibin üzerine zaman kodlu tek bir ses prompt'u yazılabiliyor. Her olayı kesmeye göre saniyesiyle yaz (`0:03 rusted door groans`, `0:07 radio crackles`). Bir kullanıcı bununla Seedance'in yerel sesinden daha dolu foley elde etti. Bazı yapımcılar yerel sesi hiç kullanmıyor, efektleri kendileri kaydedip kurguda katmanlıyor.
 
 ---
 
@@ -1518,7 +1523,7 @@ DEĞİŞMEZ KURALLAR
 
 ## BÖLÜM B: HIGGSFIELD BAĞLANTISININ TEKNİK KULLANIMI
 
-### B1. Doğrulanmış model bilgileri (Higgsfield kataloğu, 29 Kasım 2026)
+### B1. Doğrulanmış model bilgileri (Higgsfield kataloğu, 29 Kasım 2026; Seedance 2.5 tablosu 11 Aralık 2026'da yeniden kontrol edildi)
 
 **GPT Image 2.6 Sunburst** (`gpt_image_2_6`)
 | Parametre | Değerler | Bizim ayarımız |
@@ -1539,12 +1544,12 @@ DEĞİŞMEZ KURALLAR
 |---|---|---|
 | `mode` | `t2v` (yalnız metin), `omni_reference` (görsel/video/ses referanslı), `video_edit`, `video_extension` | sahnelerde **omni_reference** |
 | `duration` | 4–30 sn (tam sayı) | **15**. Dram için en güvenli süre. |
-| `resolution` | 480p, 720p, 1080p, 4k | **720p** (sınırsız tavan) |
+| `resolution` | 480p, 720p, 1080p, 4k. **480p her zaman taslak üretir.** | **720p** (sınırsız tavan) |
 | `aspect_ratio` | auto, 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 | YouTube **16:9**, Shorts **9:16** |
 | `generate_audio` | true/false (varsayılan true) | true |
 | `bitrate_mode` | standard / high | high (sınırsız kapsıyorsa) |
-| `draft` | true → 480p taslak, 7 gün içinde finalize edilebilir | deneme için kullanışlı |
-| medias rolleri | `start_image`, `end_image` (yalnız omni_reference), `image_references` (≤30), `video_references` (≤10), `audio_references` (≤10) | |
+| `draft` / `draft_job_id` | true → 480p taslak. 7 gün içinde `draft_job_id` ile 1080p'ye, 4K seçilirse 4K'ya çevrilir. Taslağın tam süresi faturalanır. | deneme için kullanışlı |
+| medias rolleri | `start_image`, `end_image` (yalnız omni_reference), `image_references` (`start_image` ve `end_image` ile birlikte toplam ≤30), `video_references` (≤10), `audio_references` (≤10) | |
 | `use_unlim` | true / false | **true** |
 
 - `t2v` modu **hiç referans almaz.** Referans varsa mod `omni_reference` olmalı.
@@ -1554,7 +1559,7 @@ DEĞİŞMEZ KURALLAR
 ### B2. Referans verme
 - `medias[].value` alanına **media_id** (yüklenen dosya) ya da **önceki bir üretimin job_id'si** yazılır. URL yazılmaz.
 - Böylece GPT Image ile üretilen anchor'ın job_id'si doğrudan Seedance'e referans olarak verilebilir. İndirip yeniden yüklemek gerekmez.
-- **Referanslar her tür içinde yükleme sırasına göre numaralanır.** Görseller @Image1, @Image2…, videolar @Video1…, sesler @Audio1… **ayrı ayrı** sayılır (Kısım 1, Bölüm 5.1). Her türün medias sırası prompt'taki numaralarla birebir aynı olmalı. *(Birleştirmede düzeltildi: eski metin "türüne göre değil yükleme sırasına göre" diyordu.)*
+- **Referanslar her tür içinde yükleme sırasına göre numaralanır.** Görseller @Image1, @Image2…, videolar @Video1…, sesler @Audio1… **ayrı ayrı** sayılır (Kısım 1, Bölüm 5.1). Her türün medias sırası prompt'taki numaralarla birebir aynı olmalı. *(11 Aralık 2026'da düzeltildi. Eski metin "türüne göre değil yükleme sırasına göre" diyordu.)*
 - **En önemli kimlik referansı ilk sıraya** konur. Model öndeki referanslara daha çok ağırlık veriyor.
 
 ### B3. İş akışı komutları
@@ -1747,6 +1752,7 @@ AUDIO             → ortam sesi, efektler, TEK replik, yasaklar
 - **Dudak senkronunu bozan durumlar:** uzun cümle, küçük ya da dönen yüz, ağzı kapatan el, iki konuşan, çok eylem, arka planda müzik.
 - **Türkçe riskli.** Resmî dil listelerinde Türkçe yok. Japonca testlerde ilk kelime değişti ("へい" yerine "はい"). **Her repliği kelimesi kelimesine kontrol et.**
 - **B planı:** Sesi önce ayrı üret (Higgsfield `generate_audio`, ElevenLabs ya da Higgsfield `video-redub` iş akışı). Ardından `audio_references` olarak ver ya da videoyu sessiz üretip sesi kurguda ekle. Ses dosyası için: WAV, 44.1/48 kHz, mono, tepe seviyesi -6 ile -3 dBFS arası, yankısız ve müziksiz.
+- **Birebir kayıt gerekiyorsa ses referansına güvenme.** Model sesi dinleyip yeniden üretir, kelimeler ve zamanlama değişebilir. Kaydı siyah ekranlı bir videonun sesi olarak ver (siyah video taşıyıcı, Kısım 1, Bölüm 6.6). Ses referansı bazen ret de tetikleyebiliyor (Kısım 1, Bölüm 2.7). *(11 Aralık 2026'da eklendi.)*
 - 10 bölümlük örnek dizinin ekibi sesleri önce kaydetmiş ve dudak senkronunu bu kayda göre üretmiş. Bunu daha iyi bulmuşlar.
 
 ### F5. Video şablonu (15 sn, 2 karakter, 1 Türkçe replik)
@@ -2025,7 +2031,7 @@ Bu belge taramanın raporudur. Bulguların uygulanabilir hâli Kısım 1 içine 
 9. **Uzatmada görünüşü yeniden tarif etme.** Kostüm değişikliği gibi okunuyor. Son iki saniyeyi tarif et, bitiş durumunu ve ses kilidini yaz. *(Çok kaynaklı: seedance2prompts, Artflo, Dreamina kılavuzu.)*
 10. **Referans videodaki kişi de kopyalanır.** Video referanslarının sesini de kapat, yoksa eski konuşma sızıyor. *(HN'deki trend sitesi ve Wireflow.)*
 11. **Filtrede bisect yap.** Referansları tek tek test et, aynı dosyayı tekrar gönderme, ünlüye kaymış yüzü ayırt edici özelliklerle yeniden üret. *(Çok kaynaklı: movie-gen, 8frame, OceanToken.)*
-12. **Platform sınırları çok farklı.** Together AI'da 720p tavanı var ve ses kapatılamıyor. Higgsfield'da 2.5 en fazla 1080p. Dreamina'da Extend düğmesi yalnız 30 sn ve altındaki videolarda çıkıyor. Vidney Flash'ta video ve ses referansı yok. Higgsfield'da sınırsız üretim yalnız web arayüzünde geçerli, MCP kredi harcıyor. *(Platform belgeleri ve uygulayıcı ölçümleri.)*
+12. **Platform sınırları çok farklı.** Together AI'da 720p tavanı var ve ses kapatılamıyor. Higgsfield'da Eylül'de 1080p tavan ölçülmüştü, Aralık kataloğunda 4K var ve 480p her zaman taslak üretiyor. Dreamina'da Extend düğmesi yalnız 30 sn ve altındaki videolarda çıkıyor. Vidney Flash'ta video ve ses referansı yok. Higgsfield'da sınırsız üretim yalnız web arayüzünde geçerli, MCP kredi harcıyor. *(Platform belgeleri ve uygulayıcı ölçümleri.)*
 
 ---
 
@@ -2129,7 +2135,7 @@ Bu depodaki iş akışı Higgsfield ve Claude MCP üzerine kurulu olduğu için 
 | Replik uzunluğu | "5 kelimeyi geçme" | "Saniyede 2–3 kelime" | Kendi dilinle 5–8 sn'lik testte belirle. Türkçede alt sınıra yakın kal. |
 | Kaç dil? | Resmî: 11 | Bazı siteler: 15, 20 ya da farklı bir 11 liste | Resmî liste esas. |
 | Karakter sayfası tek görselde mi? | Resmî: açıları ayrı görsellere böl | Topluluk: 4 panelli tek sayfa iyi çalıştı | Resmî yol varsayılan. Tek sayfa bir seçenek, ikiz çıkarsa ayrı görsellere dön. |
-| 2.5 çözünürlük tavanı | Resmî API: 4K'ya kadar | Together: 720p; Higgsfield: 1080p; Dreamina çıkışta 720p | Platforma göre değişir, başlamadan kontrol et. |
+| 2.5 çözünürlük tavanı | Resmî API: 4K'ya kadar | Together: 720p; Higgsfield: Eylül'de 1080p ölçüldü, 11 Aralık kataloğunda 4K var; Dreamina çıkışta 720p | Platforma göre değişir, başlamadan kontrol et. |
 | Taslak kimliği süresi | BytePlus ve fal: 14 gün | Higgsfield: 7 gün | Platformun süresi geçerli. |
 | 480p klip son kurguda kullanılır mı? | Bir kullanıcı: 1080p çekimlerin yanında hemen fark ediliyor | Başkaları: 480p üretip iyi çekimleri upscale ediyor | Kendi kurgunda bir kez karşılaştır. Upscale ayrıca kredi ya da yerel donanım ister. |
 | Tek seferde 30 sn mi, bölmek mi? | Diyaloglu sahnelerde 30 sn yeniden üretimi azalttı (MindStudio) | Aksiyon ve kalabalıkta risk yüksek (ByteDance'in kendi notu) | Sakin ve diyaloglu sahnede 30 sn, aksiyonda böl. |
@@ -2663,7 +2669,7 @@ Only one spoken line in the whole clip, in Turkish. NO BGM. No music, no narrati
 | Belirti | Sınıf | Doğru tepki |
 |---|---|---|
 | Çıktı referansı tamamen görmezden geldi | **Bağlantı hatası** (parametre adı yanlış ya da referans prompt'ta etiketlenmemiş) | Prompt'u değil API alanlarını kontrol et. Bazı API'ler bilinmeyen alanları sessizce yok sayar ve istek T2V'ye düşer. |
-| Yanlış referans kullanıldı (mekân karakter oldu) | **Numaralama hatası** | Referanslar **her tür içinde yükleme sırasına** göre numaralanır, görsel, video ve ses ayrı sayılır (Kısım 1, Bölüm 5.1). *(Birleştirmede düzeltildi.)* Sırayı ve etiketleri yeniden kontrol et. |
+| Yanlış referans kullanıldı (mekân karakter oldu) | **Numaralama hatası** | Referanslar **her tür içinde yükleme sırasına** göre numaralanır, görsel, video ve ses ayrı sayılır (Kısım 1, Bölüm 5.1). *(11 Aralık 2026'da düzeltildi.)* Sırayı ve etiketleri yeniden kontrol et. |
 | Aynı "Internal Error" 3 kez hızlıca geldi | **Gizli moderasyon reddi** | **Tekrar deneme.** Girdiyi değiştir ya da başka model kullan. |
 | Hareket bulanık ya da çarpık | "fast" gibi kelimeler | Hız kelimesini çıkar, yavaş ve net bir eylem yaz. |
 | Ortası aceleye gelmiş | Vuruş yapısı yok | Zaman aralıklarıyla vuruşları yaz. |

@@ -40,7 +40,7 @@ Bu belge taramanın raporudur. Bulguların uygulanabilir hâli `docs/04-SEEDANCE
 9. **Uzatmada görünüşü yeniden tarif etme.** Kostüm değişikliği gibi okunuyor. Son iki saniyeyi tarif et, bitiş durumunu ve ses kilidini yaz. *(Çok kaynaklı: seedance2prompts, Artflo, Dreamina kılavuzu.)*
 10. **Referans videodaki kişi de kopyalanır.** Video referanslarının sesini de kapat, yoksa eski konuşma sızıyor. *(HN'deki trend sitesi ve Wireflow.)*
 11. **Filtrede bisect yap.** Referansları tek tek test et, aynı dosyayı tekrar gönderme, ünlüye kaymış yüzü ayırt edici özelliklerle yeniden üret. *(Çok kaynaklı: movie-gen, 8frame, OceanToken.)*
-12. **Platform sınırları çok farklı.** Together AI'da 720p tavanı var ve ses kapatılamıyor. Higgsfield'da 2.5 en fazla 1080p. Dreamina'da Extend düğmesi yalnız 30 sn ve altındaki videolarda çıkıyor. Vidney Flash'ta video ve ses referansı yok. Higgsfield'da sınırsız üretim yalnız web arayüzünde geçerli, MCP kredi harcıyor. *(Platform belgeleri ve uygulayıcı ölçümleri.)*
+12. **Platform sınırları çok farklı.** Together AI'da 720p tavanı var ve ses kapatılamıyor. Higgsfield'da Eylül'de 1080p tavan ölçülmüştü, Aralık kataloğunda 4K var ve 480p her zaman taslak üretiyor. Dreamina'da Extend düğmesi yalnız 30 sn ve altındaki videolarda çıkıyor. Vidney Flash'ta video ve ses referansı yok. Higgsfield'da sınırsız üretim yalnız web arayüzünde geçerli, MCP kredi harcıyor. *(Platform belgeleri ve uygulayıcı ölçümleri.)*
 
 ---
 
@@ -144,7 +144,7 @@ Bu depodaki iş akışı Higgsfield ve Claude MCP üzerine kurulu olduğu için 
 | Replik uzunluğu | "5 kelimeyi geçme" | "Saniyede 2–3 kelime" | Kendi dilinle 5–8 sn'lik testte belirle. Türkçede alt sınıra yakın kal. |
 | Kaç dil? | Resmî: 11 | Bazı siteler: 15, 20 ya da farklı bir 11 liste | Resmî liste esas. |
 | Karakter sayfası tek görselde mi? | Resmî: açıları ayrı görsellere böl | Topluluk: 4 panelli tek sayfa iyi çalıştı | Resmî yol varsayılan. Tek sayfa bir seçenek, ikiz çıkarsa ayrı görsellere dön. |
-| 2.5 çözünürlük tavanı | Resmî API: 4K'ya kadar | Together: 720p; Higgsfield: 1080p; Dreamina çıkışta 720p | Platforma göre değişir, başlamadan kontrol et. |
+| 2.5 çözünürlük tavanı | Resmî API: 4K'ya kadar | Together: 720p; Higgsfield: Eylül'de 1080p ölçüldü, 11 Aralık kataloğunda 4K var; Dreamina çıkışta 720p | Platforma göre değişir, başlamadan kontrol et. |
 | Taslak kimliği süresi | BytePlus ve fal: 14 gün | Higgsfield: 7 gün | Platformun süresi geçerli. |
 | 480p klip son kurguda kullanılır mı? | Bir kullanıcı: 1080p çekimlerin yanında hemen fark ediliyor | Başkaları: 480p üretip iyi çekimleri upscale ediyor | Kendi kurgunda bir kez karşılaştır. Upscale ayrıca kredi ya da yerel donanım ister. |
 | Tek seferde 30 sn mi, bölmek mi? | Diyaloglu sahnelerde 30 sn yeniden üretimi azalttı (MindStudio) | Aksiyon ve kalabalıkta risk yüksek (ByteDance'in kendi notu) | Sakin ve diyaloglu sahnede 30 sn, aksiyonda böl. |

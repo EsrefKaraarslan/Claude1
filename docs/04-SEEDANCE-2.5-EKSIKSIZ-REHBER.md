@@ -245,7 +245,7 @@ Seedance 2.5 aynı model, ama her platform alanlara farklı ad veriyor. **Prompt
 | Oran | `ratio` (adaptive dahil) | `aspect_ratio` (auto dahil) | `aspect_ratio` (auto dahil) | Arayüz |
 | Süre | `duration` (4–30, -1) | `duration` ("4"–"30", "auto") | `duration` (4–30) | Arayüz |
 | Uzatma yönü | Prompt'ta yazılır (forward/backward) | Prompt'ta | `extension_mode`: forward/backward (zorunlu) | Prompt'ta |
-| Taslak | `draft: true`, sonra `draft_task.id` | `draft: true` → `draft_id` (14 gün) | 480p seçmek taslak üretir, sonra `draft_job_id` (7 gün) | Arayüz |
+| Taslak | `draft: true`, sonra `draft_task.id` | `draft: true` → `draft_id` (14 gün) | 480p seçmek her zaman taslak üretir, sonra `draft_job_id` ile 1080p ya da 4K (7 gün) | Arayüz |
 | Bit hızı | — | `bitrate_mode`: standard/high | `bitrate_mode`: standard/high | — |
 
 **Platform notları:**
@@ -255,7 +255,7 @@ Seedance 2.5 aynı model, ama her platform alanlara farklı ad veriyor. **Prompt
 - **vidIQ [PLATFORM]:** 720p ve en fazla 9 görsel referans.
 - **Platform sınırları çok farklı [TOPLULUK]. Başlamadan kontrol et:**
   - **Together AI:** Seedance 2.5'te çıktı **720p ile sınırlı**, ses **her zaman açık** (kapatma yok), oran, genişlik ve yükseklik parametresi yok.
-  - **Higgsfield:** Bir yapımcının ölçümüne göre 2.5 için en fazla 1080p sunuluyor (resmî API 4K'yı destekliyor). 480p taslak modu 22 Eylül 2026'da eklendi.
+  - **Higgsfield (katalog, MCP ile 11 Aralık 2026'da kontrol edildi) [PLATFORM]:** Çözünürlük 480p, 720p, 1080p ve 4K. Varsayılanlar 720p ve 5 sn. **480p seçmek her zaman taslak üretir.** Taslak 7 gün içinde `draft_job_id` ile 1080p'ye, 4K seçilirse 4K'ya çevrilir. Çevirmede taslağın tam süresi faturalanır, `duration` yok sayılır. Görsel referans sınırı `image_references`, `start_image` ve `end_image` **toplamı** 30. Video ve ses referansı en fazla 10'ar. Eylül sonunda bir yapımcı 1080p tavan ölçmüştü, Aralık kataloğunda 4K var. Sınırsız ve deneme kapsamı 480p–720p.
   - **Higgsfield "Sınırsız" (Unlimited) ve MCP gerçekleri [TOPLULUK, Reddit, Kasım–Aralık 2026, çok kaynaklı]:**
     - Sınırsız işler öncelikli olmayan **normal kuyrukta** çalışıyor, kredili işler önce işleniyor. Kasım ve Aralık'ta pek çok kullanıcı iş başına **3 saat ve üzeri** bekleme bildirdi. Biri, ilk ~100 görselden sonra her işin başlamasının tam 3 saat sürdüğünü ve günde 3–5 klip alabildiğini yazdı. Bir ajans, makineyi sabah 9'dan ertesi sabah 5'e kadar çalıştırıp 12 adet 30 sn'lik video alabildi.
     - **Aynı anda yalnız 1 iş** çalışıyor ("max 1 concurrent job"). Takılan tek bir iş bütün hesabı bekletiyor.
@@ -265,6 +265,8 @@ Seedance 2.5 aynı model, ama her platform alanlara farklı ad veriyor. **Prompt
     - Kampanya koşulları sık değişiyor. Bir dönem sınırsız Seedance bireysel planlardan kalktı, sonra 480p/720p'lik süreli paketlerle geri geldi. Satın almadan önce teklif sayfasındaki ince yazıyı oku.
     - Aralık 2026 geri ödeme (cashback) kampanyasında kazanılan krediler Draft, Flash, Edit, Extend, 4K ya da sınırsız kapsamındaki videolarda harcanamıyor. MCP'de de aynı kural geçerli.
     - **Pratik sonuç:** Teslim tarihli işte sınırsızı ana hat yapma. Taslak ve deneme için kullan, kesinleşen çekimleri kredili üret. Üretim takviminde tek iş ve saatlerce bekleme olasılığını hesaba kat.
+  - **Higgsfield Genjutsu:** Hareket aktarımı aracı. Bir videonun hareketini koruyup kişiyi, mekânı ya da nesneyi değiştirir. Higgsfield MCP'de ayrı model kimlikleriyle çalışıyor: hareket için `hf_mult_motion_control`, öge değiştirme için `hf_mult_replace_object`. Daha ucuz bir "Lite" sürümü var. Birkaç kullanıcıya göre Genjutsu, Seedance 2.5 düzenleme modunun hazır bir iş akışı ve orijinal ses ile ağız hareketini koruyor. Bu, doğrulanmamış bir topluluk iddiası. Yeni bir video üreteceksen normal Seedance 2.5'i kullan.
+  - **Diğer platformlar:** Atlas Cloud (Seedance 2.5 API'sini ilk sunanlardan), Replicate (saniye başına ücret; bir ölçümde video girdisi olmayan 5 sn'lik 720p klip yaklaşık 224 sn sürdü) ve kie.ai (kredi sistemi) Seedance 2.5 sunuyor. Kullanıcı paylaşımlarında Runway ve Luma'da da Seedance 2.5 kullanıldığı geçiyor, bu doğrulanamadı. Parametre adları, çözünürlük tavanı, ses ve referans desteği sitelere göre değişir. Başlamadan o sitenin belgesine bak.
   - **Dreamina:** "Extend" düğmesi yalnız 30 sn ve altındaki videolarda çıkıyor. İç içe uzatma ile en fazla 60 sn'ye ulaşılıyor. Ayrı bir "Long Video" modu tek seferde 30–180 sn üretiyor. Çıkışta Dreamina'da 720p sınırı vardı.
   - **Vidney (Flash):** Yalnız görsel referans var, video ve ses referansı yok.
   - **WaveSpeed:** "Seedance 2.5 Talking Avatar" adıyla ayrı bir uç nokta var: tek portre + ses kaydı → konuşan video, 480p/720p, sesin ilk 120 sn'si. ByteDance'in resmî duyurusunda bu ad bulunamadı. Bölüm 7.10, Plan E.
@@ -384,6 +386,8 @@ Do not copy [the person / clothing / objects / setting] from @Video1.
   - Model–karakter eşlemesi kur: `Map the man in @Image1 to the red model in @Video1.`
   - Kaba model genelde ince modelden daha iyi çalışır. Görüntüde yörünge çizgisi, koordinat ekseni ya da kamera konisi olmasın.
   - Dreamina'nın Maya ve Blender için resmî bir eklentisi var. Kamera yolunu orada kurup beyaz model videosunu doğrudan Dreamina'ya gönderiyor. Kollu, kanatlı modellerde hareket dizisini eksiksiz yaz, yoksa katı kalıyor **[RESMÎ, Dreamina kılavuzu]**.
+
+- **[TOPLULUK, Reddit] Videodaki kişiyi kendi karakterinle değiştirmek:** Düzenleme modu orijinal pikselleri korur, yüz çoğu zaman eski kalır. Referans modunu kullan ve rolleri yaz: `@Video1 is only the reference for motion, camera movement, framing and timing. The person in @Video1 is fully replaced by the character from @Image1. Nothing of the original person's face remains.` Karakter görselinde yüz paneli büyük olsun. Küçük yüzlü kolajlarda model saçı ve kıyafeti alıp kimliği almıyor. Referans videodaki kişi gerçek biriyse yüz kuralları (2.7) geçerlidir.
 
 ## 5.8 Storyboard ve anahtar kare [RESMÎ]
 - **Çok panelli storyboard** (tek görselde birden fazla kare): yalnız kaba olay ve kurgu rehberidir. Kareler birebir uygulanmaz. Basit çizgi ya da çöp adam çizimleri kullan, üzerine yazı ekleme, ≤15 panel.
@@ -592,6 +596,7 @@ Sessiz sahnede sessizlik de bir sestir: sakin bir oda sakin duyulmalı. Ambiyans
 - **Birleştirmeden önce tüm parçaların sesini aynı biçime getir:** aynı örnekleme hızı, aynı kanal sayısı, video uzunluğuna eşit ses. Mono bir dizide tek bir stereo parça, filmin geri kalanını yarım hızda çaldırabilir. Seedance çıktısı stereodur, TTS dosyaları çoğu zaman mono. Bitmiş dosyada senkronu üç noktada kontrol et.
 - **Ortam sesi sabit, sessiz ve koyu olsun.** Tıkırtı, damla ve cıvıltı en çok dikkat dağıtan sesler, üreticiler bunları istenmeden ekliyor.
 - Bir test ekibine göre en kullanışlı yerel ses **ortam ve mekanik efektler** oldu. Müzik ve diyaloğu sonradan kontrol etmek daha kolaydı.
+- **[TOPLULUK, Reddit] Sessiz klibe sonradan ses tasarımı:** Higgsfield'da Seed Audio 1.5 ile klibin üzerine zaman kodlu tek bir ses prompt'u yazılabiliyor. Her olayı kesmeye göre saniyesiyle yaz (`0:03 rusted door groans`, `0:07 radio crackles`). Bir kullanıcı bununla Seedance'in yerel sesinden daha dolu foley elde etti. Bazı yapımcılar yerel sesi hiç kullanmıyor, efektleri kendileri kaydedip kurguda katmanlıyor.
 
 ---
 

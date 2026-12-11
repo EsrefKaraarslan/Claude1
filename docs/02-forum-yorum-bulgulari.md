@@ -104,7 +104,7 @@
 | Belirti | Sınıf | Doğru tepki |
 |---|---|---|
 | Çıktı referansı tamamen görmezden geldi | **Bağlantı hatası** (parametre adı yanlış ya da referans prompt'ta etiketlenmemiş) | Prompt'u değil API alanlarını kontrol et. Bazı API'ler bilinmeyen alanları sessizce yok sayar ve istek T2V'ye düşer. |
-| Yanlış referans kullanıldı (mekân karakter oldu) | **Numaralama hatası** | Referanslar türüne göre değil **yükleme sırasına** göre numaralanır. Sırayı ve etiketleri yeniden kontrol et. |
+| Yanlış referans kullanıldı (mekân karakter oldu) | **Numaralama hatası** | Referanslar **her tür içinde yükleme sırasına** göre numaralanır, görsel, video ve ses ayrı sayılır (`docs/04`, Bölüm 5.1). *(11 Aralık 2026'da düzeltildi.)* Sırayı ve etiketleri yeniden kontrol et. |
 | Aynı "Internal Error" 3 kez hızlıca geldi | **Gizli moderasyon reddi** | **Tekrar deneme.** Girdiyi değiştir ya da başka model kullan. |
 | Hareket bulanık ya da çarpık | "fast" gibi kelimeler | Hız kelimesini çıkar, yavaş ve net bir eylem yaz. |
 | Ortası aceleye gelmiş | Vuruş yapısı yok | Zaman aralıklarıyla vuruşları yaz. |

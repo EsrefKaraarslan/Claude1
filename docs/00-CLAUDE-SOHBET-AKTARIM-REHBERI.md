@@ -58,7 +58,7 @@ DEĞİŞMEZ KURALLAR
 
 ## BÖLÜM B: HIGGSFIELD BAĞLANTISININ TEKNİK KULLANIMI
 
-### B1. Doğrulanmış model bilgileri (Higgsfield kataloğu, 29 Kasım 2026)
+### B1. Doğrulanmış model bilgileri (Higgsfield kataloğu, 29 Kasım 2026; Seedance 2.5 tablosu 11 Aralık 2026'da yeniden kontrol edildi)
 
 **GPT Image 2.6 Sunburst** (`gpt_image_2_6`)
 | Parametre | Değerler | Bizim ayarımız |
@@ -79,12 +79,12 @@ DEĞİŞMEZ KURALLAR
 |---|---|---|
 | `mode` | `t2v` (yalnız metin), `omni_reference` (görsel/video/ses referanslı), `video_edit`, `video_extension` | sahnelerde **omni_reference** |
 | `duration` | 4–30 sn (tam sayı) | **15**. Dram için en güvenli süre. |
-| `resolution` | 480p, 720p, 1080p, 4k | **720p** (sınırsız tavan) |
+| `resolution` | 480p, 720p, 1080p, 4k. **480p her zaman taslak üretir.** | **720p** (sınırsız tavan) |
 | `aspect_ratio` | auto, 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 | YouTube **16:9**, Shorts **9:16** |
 | `generate_audio` | true/false (varsayılan true) | true |
 | `bitrate_mode` | standard / high | high (sınırsız kapsıyorsa) |
-| `draft` | true → 480p taslak, 7 gün içinde finalize edilebilir | deneme için kullanışlı |
-| medias rolleri | `start_image`, `end_image` (yalnız omni_reference), `image_references` (≤30), `video_references` (≤10), `audio_references` (≤10) | |
+| `draft` / `draft_job_id` | true → 480p taslak. 7 gün içinde `draft_job_id` ile 1080p'ye, 4K seçilirse 4K'ya çevrilir. Taslağın tam süresi faturalanır. | deneme için kullanışlı |
+| medias rolleri | `start_image`, `end_image` (yalnız omni_reference), `image_references` (`start_image` ve `end_image` ile birlikte toplam ≤30), `video_references` (≤10), `audio_references` (≤10) | |
 | `use_unlim` | true / false | **true** |
 
 - `t2v` modu **hiç referans almaz.** Referans varsa mod `omni_reference` olmalı.
@@ -94,7 +94,7 @@ DEĞİŞMEZ KURALLAR
 ### B2. Referans verme
 - `medias[].value` alanına **media_id** (yüklenen dosya) ya da **önceki bir üretimin job_id'si** yazılır. URL yazılmaz.
 - Böylece GPT Image ile üretilen anchor'ın job_id'si doğrudan Seedance'e referans olarak verilebilir. İndirip yeniden yüklemek gerekmez.
-- **Referanslar türüne göre değil yükleme sırasına göre numaralanır** (@Image1, @Image2...). medias dizisinin sırası prompt'taki numaralarla birebir aynı olmalı.
+- **Referanslar her tür içinde yükleme sırasına göre numaralanır.** Görseller @Image1, @Image2…, videolar @Video1…, sesler @Audio1… **ayrı ayrı** sayılır (`docs/04`, Bölüm 5.1). Her türün medias sırası prompt'taki numaralarla birebir aynı olmalı. *(11 Aralık 2026'da düzeltildi. Eski metin "türüne göre değil yükleme sırasına göre" diyordu.)*
 - **En önemli kimlik referansı ilk sıraya** konur. Model öndeki referanslara daha çok ağırlık veriyor.
 
 ### B3. İş akışı komutları
@@ -287,6 +287,7 @@ AUDIO             → ortam sesi, efektler, TEK replik, yasaklar
 - **Dudak senkronunu bozan durumlar:** uzun cümle, küçük ya da dönen yüz, ağzı kapatan el, iki konuşan, çok eylem, arka planda müzik.
 - **Türkçe riskli.** Resmî dil listelerinde Türkçe yok. Japonca testlerde ilk kelime değişti ("へい" yerine "はい"). **Her repliği kelimesi kelimesine kontrol et.**
 - **B planı:** Sesi önce ayrı üret (Higgsfield `generate_audio`, ElevenLabs ya da Higgsfield `video-redub` iş akışı). Ardından `audio_references` olarak ver ya da videoyu sessiz üretip sesi kurguda ekle. Ses dosyası için: WAV, 44.1/48 kHz, mono, tepe seviyesi -6 ile -3 dBFS arası, yankısız ve müziksiz.
+- **Birebir kayıt gerekiyorsa ses referansına güvenme.** Model sesi dinleyip yeniden üretir, kelimeler ve zamanlama değişebilir. Kaydı siyah ekranlı bir videonun sesi olarak ver (siyah video taşıyıcı, `docs/04`, Bölüm 6.6). Ses referansı bazen ret de tetikleyebiliyor (`docs/04`, Bölüm 2.7). *(11 Aralık 2026'da eklendi.)*
 - 10 bölümlük örnek dizinin ekibi sesleri önce kaydetmiş ve dudak senkronunu bu kayda göre üretmiş. Bunu daha iyi bulmuşlar.
 
 ### F5. Video şablonu (15 sn, 2 karakter, 1 Türkçe replik)
@@ -363,7 +364,7 @@ That is the only spoken line in the whole clip. NO BGM. No music, no narration.
 | Belirti | Neden | İlk çözüm |
 |---|---|---|
 | Çıktı referansı tamamen görmezden geldi | Bağlantı hatası: mod `t2v` kalmış, rol yanlış ya da prompt'ta @Image etiketi yok | `mode: omni_reference`, medias rolleri ve etiket numaralarını kontrol et |
-| Yanlış referans kullanıldı (mekân karakter oldu) | Numaralar yükleme sırasına göre veriliyor | medias sırasını prompt'taki numaralarla eşleştir |
+| Yanlış referans kullanıldı (mekân karakter oldu) | Numara ile yükleme sırası eşleşmiyor (görsel, video ve ses ayrı sayılır) | Her türün medias sırasını prompt'taki numaralarla eşleştir (`docs/04`, Bölüm 5.1) |
 | Yüz çekimler arasında değişiyor | Referans az ya da çok fazla, kimlik kilidi tekrarlanmamış, uç kamera açısı | Sheet'i öne al, referansları 8–12'ye indir, kamerayı göz hizasına getir |
 | Karakterler yer değiştiriyor | Başlangıç konumları (blocking) yok | "always screen-left, never swap sides" ekle |
 | Mekânlar birbirine eriyor | Geçiş belirsiz | "Hard cut." ve yeni mekânın adını yaz |
