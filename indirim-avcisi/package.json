@@ -1,0 +1,15 @@
+{
+  "name": "indirim-avcisi-dev",
+  "private": true,
+  "version": "1.0.0",
+  "description": "İndirim Avcısı tarayıcı eklentisi için test ve paketleme araçları (eklentinin kendisi extension/ klasöründedir).",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "e2e": "node test/e2e/smoke.mjs",
+    "zip": "node tools/zip.mjs"
+  },
+  "devDependencies": {
+    "linkedom": "^0.18.0"
+  }
+}

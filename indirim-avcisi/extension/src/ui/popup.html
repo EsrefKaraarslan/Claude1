@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>İndirim Avcısı</title>
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="popup.css">
+  <script src="../shared/price.js"></script>
+  <script src="../shared/extract.js"></script>
+  <script type="module" src="popup.js"></script>
+</head>
+<body>
+  <header class="ph">
+    <div class="brand"><img src="../../icons/icon48.png" alt="">İndirim Avcısı</div>
+    <a href="options.html" target="_blank" class="gear" title="Ayarlar" aria-label="Ayarlar">⚙︎</a>
+  </header>
+
+  <section id="product" class="card prod hidden">
+    <div class="prow">
+      <img id="p-img" alt="">
+      <div class="pinfo">
+        <div class="lbl">Bu sayfadaki ürün</div>
+        <div id="p-name" class="pname"></div>
+        <div id="p-price" class="pprice"></div>
+      </div>
+    </div>
+    <button id="p-search" class="btn primary block">En ucuzunu ve indirimleri bul</button>
+  </section>
+
+  <form id="sform" class="sform" autocomplete="off">
+    <input id="sq" class="input" type="search" placeholder="Başka bir ürün ara…">
+    <button class="btn" type="submit">Ara</button>
+  </form>
+
+  <section id="site" class="card site">
+    <div class="shead">
+      <div>
+        <div class="lbl">Bu site için indirim kodları</div>
+        <div id="s-name" class="sname"></div>
+      </div>
+      <button id="s-scan" class="btn small">Kodları tara</button>
+    </div>
+    <div id="s-field" class="note hidden">Bu sayfada kupon alanı bulundu: kodların yanındaki <strong>Uygula</strong> ile doğrudan deneyebilirsiniz.</div>
+    <div id="s-codes" class="scodes"></div>
+    <div id="s-status" class="muted small"></div>
+  </section>
+
+  <section id="pcamp" class="card pcamp hidden">
+    <div class="lbl">Sayfada görülen kampanyalar</div>
+    <ul id="pc-list"></ul>
+  </section>
+
+  <footer class="pf">
+    <div id="hist" class="hist"></div>
+  </footer>
+  <div class="toast" id="toast"></div>
+</body>
+</html>

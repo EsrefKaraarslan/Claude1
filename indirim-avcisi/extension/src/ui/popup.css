@@ -1,0 +1,32 @@
+body { width: 380px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.ph { display: flex; align-items: center; justify-content: space-between; }
+.ph .brand { font-size: 15px; }
+.gear { font-size: 18px; color: var(--muted); text-decoration: none !important; padding: 2px 6px; border-radius: 6px; }
+.gear:hover { background: var(--surface-2); }
+.lbl { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.prod { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.prow { display: flex; gap: 10px; align-items: center; }
+#p-img { width: 56px; height: 56px; object-fit: contain; border-radius: 6px; background: #fff; border: 1px solid var(--line); flex: 0 0 56px; }
+#p-img[src=""], #p-img:not([src]) { display: none; }
+.pinfo { min-width: 0; }
+.pname { font-weight: 700; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pprice { font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+.block { width: 100%; height: 38px; }
+.sform { display: flex; gap: 6px; }
+.sform .input { flex: 1; height: 34px; }
+.site { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.shead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.sname { font-weight: 700; }
+.scodes { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow: auto; }
+.crow { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; }
+.crow .code { font-size: 12.5px; padding: 2px 8px; }
+.crow .d { flex: 1; min-width: 0; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crow .btn { height: 26px; padding: 0 8px; font-size: 12px; }
+.note { font-size: 12px; color: var(--muted); background: var(--surface-2); border-radius: 6px; padding: 6px 8px; }
+.pcamp { padding: 12px; }
+.pcamp ul { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; }
+.pcamp li { margin: 2px 0; }
+.hist { display: flex; flex-wrap: wrap; gap: 6px; }
+.hist button { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
+.hist button:hover { border-color: var(--accent); color: var(--accent); }
+.small { font-size: 12px; }

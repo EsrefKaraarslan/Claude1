@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>İndirim Avcısı</title>
+  <link rel="icon" href="../../icons/icon32.png">
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="results.css">
+  <script src="../shared/price.js"></script>
+  <script src="../shared/extract.js"></script>
+  <script type="module" src="results.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="#" id="home"><img src="../../icons/icon48.png" alt="">İndirim Avcısı</a>
+      <form id="qform" class="qform" autocomplete="off">
+        <input id="q" class="input" type="search" placeholder="Ürün adı, model veya barkod (ör. iPhone 16 128 GB)" required>
+        <button class="btn primary" type="submit">Ara</button>
+        <button class="btn hidden" type="button" id="stop">Durdur</button>
+      </form>
+      <nav class="top-links">
+        <a href="options.html" target="_blank">Ayarlar</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="empty" class="empty card">
+      <h1>Ne arıyorsunuz?</h1>
+      <p class="muted">Ürün adını yazın; İndirim Avcısı Türkiye ve yurt dışındaki mağazaları, fiyat karşılaştırma sitelerini, kupon sitelerini ve fırsat forumlarını tarayıp en ucuzdan pahalıya sıralar.</p>
+      <div id="history" class="chips"></div>
+    </section>
+
+    <section id="ctx" class="ctx card hidden"></section>
+
+    <section id="summary" class="summary hidden">
+      <div class="stat card" id="st-best"><div class="lbl">En ucuz</div><div class="val">—</div><div class="sub"></div></div>
+      <div class="stat card" id="st-tr"><div class="lbl">🇹🇷 Türkiye'de en ucuz</div><div class="val">—</div><div class="sub"></div></div>
+      <div class="stat card" id="st-foreign"><div class="lbl">🌐 Yurt dışında en ucuz</div><div class="val">—</div><div class="sub"></div></div>
+      <div class="stat card" id="st-deals"><div class="lbl">Kod ve kampanya</div><div class="val">—</div><div class="sub"></div></div>
+    </section>
+
+    <section id="progress" class="progress card hidden">
+      <div class="progress-head">
+        <div><strong id="pg-title">Taranıyor…</strong> <span class="muted" id="pg-sub"></span></div>
+        <div class="bar"><div id="pg-bar"></div></div>
+      </div>
+      <div id="store-chips" class="store-chips"></div>
+      <p id="deep-note" class="note hidden">Bazı siteler doğrudan erişimi engellediği için küçültülmüş bir pencerede gerçek sekmeyle açılıp okunuyor. Bu pencere iş bitince kendiliğinden kapanır.</p>
+    </section>
+
+    <nav id="tabs" class="tabs hidden" role="tablist">
+      <button role="tab" data-tab="prices" aria-selected="true">Fiyatlar <span class="count" id="c-prices">0</span></button>
+      <button role="tab" data-tab="codes" aria-selected="false">İndirim kodları <span class="count" id="c-codes">0</span></button>
+      <button role="tab" data-tab="campaigns" aria-selected="false">Kampanyalar <span class="count" id="c-campaigns">0</span></button>
+      <button role="tab" data-tab="links" aria-selected="false">Mağaza linkleri</button>
+    </nav>
+
+    <section id="tab-prices" class="tabpanel hidden">
+      <div class="toolbar">
+        <div class="seg" id="scope" role="group" aria-label="Kapsam">
+          <button data-v="all" aria-pressed="true">Hepsi</button>
+          <button data-v="tr" aria-pressed="false">🇹🇷 Türkiye</button>
+          <button data-v="foreign" aria-pressed="false">🌐 Yurt dışı</button>
+        </div>
+        <label class="ctl">Sırala
+          <select id="sort" class="input small">
+            <option value="price">En ucuz önce</option>
+            <option value="discount">En çok indirim</option>
+            <option value="score">En iyi eşleşme</option>
+            <option value="store">Mağazaya göre</option>
+          </select>
+        </label>
+        <label class="ctl">Eşleşme
+          <select id="minScore" class="input small">
+            <option value="0.8">Sadece tam eşleşme</option>
+            <option value="0.55">Tam + yakın</option>
+            <option value="0">Hepsi</option>
+          </select>
+        </label>
+        <label class="chk"><input type="checkbox" id="hideAcc"> Aksesuar ve şüphelileri gizle</label>
+        <label class="chk"><input type="checkbox" id="hideUsed"> İkinci eli gizle</label>
+        <input id="filter" class="input small grow" type="search" placeholder="Sonuçlarda filtrele…">
+      </div>
+      <div class="table-wrap card">
+        <table class="results" id="results">
+          <thead>
+            <tr>
+              <th class="c-rank">#</th>
+              <th class="c-prod">Ürün</th>
+              <th class="c-store">Mağaza</th>
+              <th class="c-price">Fiyat</th>
+              <th class="c-disc">İndirim</th>
+              <th class="c-match">Eşleşme</th>
+              <th class="c-go"></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div id="no-results" class="no-results hidden"></div>
+      </div>
+      <p class="foot muted" id="price-foot"></p>
+    </section>
+
+    <section id="tab-codes" class="tabpanel hidden">
+      <p class="note">Kodlar arama motorları, kupon siteleri, fırsat forumları, Slickdeals ve Reddit taranarak bulunur. <strong>Güven</strong> puanı kodun kaç farklı kaynakta görüldüğüne göre hesaplanır; süresi dolmuş kodlar da çıkabilir. Ödeme sayfasındayken eklenti simgesine tıklayıp kodu doğrudan sayfaya uygulayabilirsiniz.</p>
+      <div id="codes" class="codes"></div>
+      <h3 class="sec">Kupon siteleri <span class="muted small">(kodu görmek için siteyi açın)</span></h3>
+      <div id="coupon-sites" class="list"></div>
+      <details class="log"><summary>Tarama günlüğü</summary><div id="coupon-log"></div></details>
+    </section>
+
+    <section id="tab-campaigns" class="tabpanel hidden">
+      <div id="campaigns"></div>
+    </section>
+
+    <section id="tab-links" class="tabpanel hidden">
+      <p class="note">Bir mağaza sonuç vermediyse aşağıdan doğrudan o mağazanın arama sayfasını açabilirsiniz.</p>
+      <div id="links" class="links"></div>
+    </section>
+  </main>
+  <div class="toast" id="toast"></div>
+</body>
+</html>

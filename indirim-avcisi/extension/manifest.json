@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "İndirim Avcısı",
+  "short_name": "İndirim Avcısı",
+  "version": "1.0.0",
+  "description": "Bir ürünün en ucuz fiyatını yerli ve yabancı mağazalarda bulur; indirim kodlarını, kuponları ve kampanyaları tarar.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "İndirim Avcısı",
+    "default_popup": "src/ui/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "options_page": "src/ui/options.html",
+  "permissions": [
+    "storage",
+    "contextMenus",
+    "scripting",
+    "activeTab",
+    "tabs"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "src/shared/price.js",
+        "src/shared/extract.js",
+        "src/content/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "omnibox": {
+    "keyword": "ind"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+I"
+      }
+    }
+  }
+}

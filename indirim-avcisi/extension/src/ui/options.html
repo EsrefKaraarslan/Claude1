@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>İndirim Avcısı — Ayarlar</title>
+  <link rel="icon" href="../../icons/icon32.png">
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="options.css">
+  <script src="../shared/price.js"></script>
+  <script type="module" src="options.js"></script>
+</head>
+<body>
+  <main class="opt">
+    <header class="ohead">
+      <div class="brand"><img src="../../icons/icon48.png" alt="">İndirim Avcısı — Ayarlar</div>
+      <span id="saved" class="tag good hidden">Kaydedildi</span>
+    </header>
+
+    <section id="welcome" class="card welcome hidden">
+      <h2>Kurulum tamam 🎉</h2>
+      <p>Kullanmanın üç yolu var:</p>
+      <ol>
+        <li>Bir ürün sayfasındayken araç çubuğundaki <strong>İndirim Avcısı</strong> simgesine tıklayın (ürün algılanınca simgede <strong>₺</strong> rozeti çıkar) ya da <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd>'ya basın.</li>
+        <li>Herhangi bir sayfada ürün adını seçip sağ tıklayın → <em>“… için en ucuzunu ve indirimleri bul”</em>.</li>
+        <li>Adres çubuğuna <kbd>ind</kbd> yazıp boşluk bırakın, ürün adını yazıp Enter'a basın.</li>
+      </ol>
+      <p class="muted">İpucu: Araç çubuğundaki yapboz simgesinden İndirim Avcısı'nı sabitlerseniz hep görünür olur.</p>
+    </section>
+
+    <section class="card block">
+      <h2>Genel</h2>
+      <div class="grid">
+        <label>Fiyatları şu para birimine çevir
+          <select id="baseCurrency" class="input">
+            <option value="TRY">Türk lirası (₺)</option>
+            <option value="USD">ABD doları ($)</option>
+            <option value="EUR">Euro (€)</option>
+            <option value="GBP">İngiliz sterlini (£)</option>
+          </select>
+        </label>
+        <label>Yurt dışı ürünlere tahmini gümrük + kargo ekle (%)
+          <input id="foreignExtraPct" class="input" type="number" min="0" max="300" step="1">
+          <span class="hint">0 bırakırsanız yurt dışı fiyatları olduğu gibi gösterilir. Gümrük vergisi ve kargo ürüne ve tutara göre değişir; kendi tahmininizi girin.</span>
+        </label>
+        <label>Mağaza başına en fazla sonuç
+          <input id="maxPerStore" class="input" type="number" min="5" max="100" step="5">
+        </label>
+        <label>İstek zaman aşımı (saniye)
+          <input id="timeoutSec" class="input" type="number" min="5" max="60" step="1">
+        </label>
+      </div>
+      <label class="chk"><input type="checkbox" id="includeForeign"> Yurt dışı mağazaları ve fırsat sitelerini de tara</label>
+      <label class="chk"><input type="checkbox" id="deepScan"> Engelleyen ya da sonucu geç yükleyen siteleri küçültülmüş pencerede gerçek sekmeyle aç (önerilir)</label>
+      <label class="chk"><input type="checkbox" id="hideAccessories"> Aksesuar ve şüpheli fiyatları varsayılan olarak gizle</label>
+      <label class="chk"><input type="checkbox" id="hideUsed"> İkinci el / yenilenmiş ürünleri varsayılan olarak gizle</label>
+    </section>
+
+    <section class="card block">
+      <h2>Kupon ve kampanya kaynakları</h2>
+      <label class="chk"><input type="checkbox" id="c-bing"> Bing araması</label>
+      <label class="chk"><input type="checkbox" id="c-duckduckgo"> DuckDuckGo araması (Bing sonuç vermezse)</label>
+      <label class="chk"><input type="checkbox" id="c-slickdeals"> Slickdeals (ABD fırsatları ve kodları)</label>
+      <label class="chk"><input type="checkbox" id="c-reddit"> Reddit fırsat paylaşımları</label>
+      <label class="chk"><input type="checkbox" id="c-fetchPages"> Bulunan kupon sitesi ve forum sayfalarının içini de oku</label>
+      <label>Ürün başına en fazla arama sorgusu
+        <input id="maxCouponQueries" class="input narrow" type="number" min="2" max="30" step="1">
+      </label>
+    </section>
+
+    <section class="card block">
+      <h2>Mağazalar</h2>
+      <p class="muted">Taranacak mağazaları seçin. Kapalı olanlara “Mağaza linkleri” sekmesinden yine tek tıkla gidebilirsiniz.</p>
+      <div id="stores" class="stores"></div>
+    </section>
+
+    <section class="card block">
+      <h2>Kendi mağazanı ekle</h2>
+      <p class="muted">Listede olmayan bir sitenin arama adresini yazın; aranan kelimenin geleceği yere <code>{q}</code> koyun. Örnek: <code>https://www.ornekmagaza.com/arama?q={q}</code></p>
+      <div id="custom" class="custom"></div>
+      <form id="addCustom" class="addrow">
+        <input id="cName" class="input" placeholder="Mağaza adı" required>
+        <input id="cUrl" class="input grow" placeholder="https://…{q}…" required>
+        <select id="cCur" class="input">
+          <option>TRY</option><option>USD</option><option>EUR</option><option>GBP</option>
+        </select>
+        <select id="cCountry" class="input">
+          <option value="TR">🇹🇷 Türkiye</option><option value="US">🇺🇸 ABD</option><option value="DE">🇩🇪 Almanya</option><option value="GB">🇬🇧 İngiltere</option><option value="CN">🇨🇳 Çin</option><option value="XX">🌐 Diğer</option>
+        </select>
+        <button class="btn primary" type="submit">Ekle</button>
+      </form>
+    </section>
+
+    <section class="card block">
+      <h2>Veriler</h2>
+      <p class="muted">Eklenti hiçbir sunucuya veri göndermez; aramalar doğrudan sizin tarayıcınızdan mağazalara yapılır. Ayarlar ve son aramalar yalnızca bu tarayıcıda saklanır.</p>
+      <button id="clearHistory" class="btn" type="button">Arama geçmişini temizle</button>
+      <button id="reset" class="btn" type="button">Ayarları sıfırla</button>
+    </section>
+  </main>
+  <div class="toast" id="toast"></div>
+</body>
+</html>

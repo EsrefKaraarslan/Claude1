@@ -1,0 +1,29 @@
+.opt { max-width: 860px; margin: 0 auto; padding: 24px 20px 60px; display: flex; flex-direction: column; gap: 14px; }
+.ohead { display: flex; align-items: center; justify-content: space-between; }
+.ohead .brand { font-size: 18px; }
+.block { padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+.block h2 { font-size: 16px; }
+.block p { margin: 0; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; }
+.grid label, .block > label:not(.chk) { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 13px; }
+.hint { font-weight: 400; font-size: 12px; color: var(--muted); }
+.chk { display: flex; align-items: center; gap: 8px; font-size: 13.5px; cursor: pointer; }
+.narrow { width: 120px; }
+.welcome { padding: 18px 20px; border-color: var(--accent); }
+.welcome h2 { font-size: 18px; margin-bottom: 6px; }
+.welcome ol { margin: 6px 0; padding-left: 20px; }
+.welcome li { margin: 4px 0; }
+kbd { font-family: var(--mono); font-size: 12px; padding: 1px 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; background: var(--surface-2); }
+code { font-family: var(--mono); font-size: 12.5px; background: var(--surface-2); padding: 1px 4px; border-radius: 4px; }
+.stores { display: flex; flex-direction: column; gap: 14px; }
+.sgroup h3 { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+.sgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 14px; }
+.sgrid label { display: flex; gap: 8px; align-items: center; font-size: 13.5px; cursor: pointer; }
+.sgrid .k { color: var(--faint); font-size: 12px; }
+.custom { display: flex; flex-direction: column; gap: 6px; }
+.crow { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
+.crow .u { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-family: var(--mono); font-size: 12px; }
+.addrow { display: flex; gap: 6px; flex-wrap: wrap; }
+.addrow .grow { flex: 1; min-width: 220px; }
+#saved { transition: opacity .3s; }
+@media (max-width: 700px) { .grid, .sgrid { grid-template-columns: 1fr; } }
