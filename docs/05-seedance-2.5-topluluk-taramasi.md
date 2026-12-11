@@ -17,7 +17,7 @@ Bu belge taramanın raporudur. Bulguların uygulanabilir hâli `docs/04-SEEDANCE
 | **Türkçe kaynaklar** | Tarandı | Bağımsız bir Türkçe konuşma testi bulunamadı. Bulunanlar Dreamina'nın Türkçe sayfaları, Morphic Türkçe rehber, dijikocum ve satış sayfaları. "Seedance 2.5 Nasıl Kullanılır? Türkçe Video, Fiyatlar ve Gerçek Testler" adlı bir YouTube videosu var, ama içeriği okunamadı (aşağıda). Önceki Bilhaber testi (`docs/04`, 7.10) hâlâ tek somut Türkçe test. |
 | **Şikâyet ve yorum siteleri** | Arama özetleriyle | Trustpilot'ta Dreamina yorumları: kredi kaybı, açıklamasız ret, destek ve iade sorunları. Doğrulanmamış kullanıcı yorumlarıdır. |
 | **X (Twitter)** | Yalnız arama özetleri | Doğrudan erişilemedi. Özetlerde uygulanabilir yeni bir kural çıkmadı. |
-| **Reddit** | **Taranamadı** | reddit.com ve old.reddit.com 403 verdi. Bir Reddit arşiv servisi denemesi oturumun otomatik izin denetimince engellendi. Reddit içeriği yalnız başka yazılarda alıntılandığı kadarıyla var (ör. movie-gen'in r/aivideo paylaşımı). |
+| **Reddit** | Arşiv üzerinden tarandı | reddit.com doğrudan 403 verdi. Onayınızla Arctic Shift arşivi kullanıldı: 20 Haziran 2026 sonrası r/HiggsfieldAI, r/aivideo, r/SeedanceAI, r/singularity'de "seedance" geçen 220 gönderi ve yaklaşık 200 yorum okundu. r/singularity yorumları ve r/aivideo'nun metin içi araması arşivde zaman aşımına düştü. Bulgular Bölüm 3.9'da. |
 | **YouTube yorumları ve transkriptleri** | **Taranamadı** | YouTube sayfası 429 (çok fazla istek) verdi. vidIQ bağlantısında kredi kalmadığı için transkript ve yorum araçları çalışmadı. Hiçbir ücret alınmadı. |
 
 **Güvenilirlik notu:** Uygulayıcı yazılarının çoğu Seedance'i satan ya da barındıran sitelere ait. Bu yüzden şu üç türü ayırdık:
@@ -116,6 +116,23 @@ Bu depodaki yapım hattına (`docs/00`) en yakın kaynak budur: Higgsfield CLI, 
 - Ses: LUFS ile seviye; müzik konuşmanın yaklaşık 15 dB altında; sidechain kısma; birleştirmeden önce örnekleme hızı ve kanal sayısını eşitle (mono/stereo karışıklığı yarım hız hatası yapıyor).
 - Ses kontrolü: iki yönlü Whisper, −45 dBFS altını at, isimleri fonetik yaz, rakamları yazıyla yaz.
 
+### 3.9 Reddit (r/HiggsfieldAI, r/aivideo, r/SeedanceAI, r/singularity)
+Bu depodaki iş akışı Higgsfield ve Claude MCP üzerine kurulu olduğu için r/HiggsfieldAI bulguları doğrudan işe yarıyor.
+- **Higgsfield Sınırsız ve MCP (çok kaynaklı, Kasım–Aralık 2026):**
+  - Sınırsız işler normal kuyrukta çalışıyor. Çok sayıda kullanıcı iş başına 3 saat ve üzeri bekleme yazdı. Biri ilk ~100 görselden sonra her işin tam 3 saat sonra başladığını, günde 3–5 klip alabildiğini ölçtü.
+  - Aynı anda yalnız 1 iş çalışıyor. MCP denemesinde takılan video işi için iptal aracı olmadığı, işin web sitesinde de görünmediği bildirildi.
+  - Bir MCP deneme kullanıcısı 35 planlı çekimden bir buçuk günde 19 kullanılabilir klip aldı.
+  - Kampanya koşulları sık değişiyor. Aralık cashback kredileri Draft, Flash, Edit, Extend, 4K ve sınırsız videolarda harcanamıyor.
+- **Ses referansı ret tetikledi:** Kendi şarkısıyla yapılan bir bar sahnesi tekrar tekrar "NSFW" reddi aldı, sessiz hâli geçti. Şarkı yalnız lip-sync referansı olarak verilip ses üretimi kapatılınca geçti. OceanToken'ın "ret ses izinden gelebilir" notunu destekliyor. Aynı kullanıcıda Seedance bazı kliplerde şarkıyı yok sayıp kendi sesini üretti. Bu da "ses referansı bir tariftir" bulgusunu destekliyor.
+- **Seedance 2.5 ile elle kurulmuş çizgi film reklam (42 sn, 4 klip):** Başlangıç karesi yok, yalnız 3 karakter sayfası, 3 mekân plakası ve 1 nesne sayfası. Sayfalar önce, plakalar sonra. Prompt sırası sabit: stil cümlesi, karakter başına bir cümle, nesneler, mekân (hangi plaka hangi yön, kim nerede), sahnenin bütün kliplerinde aynı ışık cümlesi, zamanlı çekimler, karakter başına bir ses tarifi, ses listesi. Her replik eylemiyle birlikte saniyeli bir pencerede yazıldı ve kelimesi kelimesine söylendi. Marka adı ancak her prompt'a `Paidly is pronounced PAYD-lee` eklenince doğru çıktı. Sorunlar: telefon ekranı bembeyaz çıktı, yakın planlarda arka plan kayboldu.
+- **"Yalnız izinli sesler" listesi:** Her sesi adıyla say, `No other sounds occur: no music, no soundtrack. Audio plays at normal real-time speed.` ile kapat. Müzik yalnız kurguda.
+- **Bir ayın dersleri (günlük kullanıcı):** 15 sn taslak 480p 45 kredi, 1080p son hâli 240. Upscale 32–38 kredi. 480p klip son kurguda fark ediliyor. `static camera` neredeyse donuk kare veriyor, hedefi olan yavaş hareket yazılmalı.
+- **Tutarlılık:** Çok görünümlü sayfalar kolaj ve çift yüz üretti, "bir kişi, bir açı" çözdü. Kilitli metin tarifi her prompt'a aynen yapıştırıldı. Kare zinciri 20–30 çekimde kaymayı biriktiriyor, her üretimi 2–3 ana referansa bağla. 3 kişilik sahnede 2 konuşmacılı ses çalıştı (tek kullanıcı). Bir kullanıcı ailesi için GPT Image ile tek karakter sayfası üretip her kareye ekledi ve kareleri animasyondan önce denetledi.
+- **Müzik klibi:** Kare hızı uyuşmazlığı (24/30) sonlara doğru senkronu bozuyor. Dudak çekimleri 3–5 sn, araya dudak görünmeyen çekimler.
+- **Zayıf yönler:** Yoğun ve bağımsız hareketli kalabalık 2.5'te donuyor (Cokau ikilisi). Yeni bir kullanıcı sahte yağmur, yansıma karışıklığı, tek planın ikiye bölünmesi ve eriyen binalar bildirdi. Bir kullanıcıya göre referans görselle belirli bir çizim stili tutmadı, metinden üretimde tuttu.
+- **Alternatifler ve fiyat:** Birçok kullanıcı taslakları daha ucuz modellerle (MAGI-2, Happy Wan, Kling) yapıp kesinleşen çekimi Seedance 2.5'e bırakıyor. İki kullanıcı ByteDance API'sine doğrudan bağlanınca 30 sn 1080p'nin ~17 $, Higgsfield'da ~30–32 $ olduğunu yazdı. Fiyatlar haftalık değişiyor.
+- **Doğrulanmamış iddia:** Bazı kullanıcılar sınırsız modda kalitenin düştüğünü öne sürdü. Kanıt yok, karşılaştırmalı test yapılmadı.
+
 ---
 
 ## 4. Çelişkiler ve nasıl çözüldü
@@ -129,6 +146,7 @@ Bu depodaki yapım hattına (`docs/00`) en yakın kaynak budur: Higgsfield CLI, 
 | Karakter sayfası tek görselde mi? | Resmî: açıları ayrı görsellere böl | Topluluk: 4 panelli tek sayfa iyi çalıştı | Resmî yol varsayılan. Tek sayfa bir seçenek, ikiz çıkarsa ayrı görsellere dön. |
 | 2.5 çözünürlük tavanı | Resmî API: 4K'ya kadar | Together: 720p; Higgsfield: 1080p; Dreamina çıkışta 720p | Platforma göre değişir, başlamadan kontrol et. |
 | Taslak kimliği süresi | BytePlus ve fal: 14 gün | Higgsfield: 7 gün | Platformun süresi geçerli. |
+| 480p klip son kurguda kullanılır mı? | Bir kullanıcı: 1080p çekimlerin yanında hemen fark ediliyor | Başkaları: 480p üretip iyi çekimleri upscale ediyor | Kendi kurgunda bir kez karşılaştır. Upscale ayrıca kredi ya da yerel donanım ister. |
 | Tek seferde 30 sn mi, bölmek mi? | Diyaloglu sahnelerde 30 sn yeniden üretimi azalttı (MindStudio) | Aksiyon ve kalabalıkta risk yüksek (ByteDance'in kendi notu) | Sakin ve diyaloglu sahnede 30 sn, aksiyonda böl. |
 
 ---
@@ -155,13 +173,14 @@ Bu depodaki yapım hattına (`docs/00`) en yakın kaynak budur: Higgsfield CLI, 
 - **Bölüm 12:** 23 yeni hata satırı.
 - **Bölüm 14:** 25 kural 35 oldu. Kural 20 ve 21 güncellendi.
 - **Bölüm 15:** Topluluk kaynakları eklendi.
+- **Reddit turu:** 2.7'ye ses referansının ret tetiklemesi ve filtre değişkenliği; 2.9'a Higgsfield kredi ölçümleri; Bölüm 3'e Higgsfield Sınırsız ve MCP gerçekleri; 5.5'e paket düzeni; 6.8'e "yalnız izinli sesler" kalıbı; 6.11'e kare hızı ve kısa dudak çekimleri; 7.7'ye yakın planda arka plan, ekranlar, `static camera`, kare zinciri, zamanlı replik penceresi ve deneme defteri; 7.10'a telaffuz cümlesi; Bölüm 12'ye 6 satır.
 
 ---
 
 ## 6. Açık kalanlar
 
 - **Türkçe:** Bağımsız bir Türkçe konuşma testi hâlâ yok. En değerli sonraki adım: `docs/04` T15 ile 480p, 8 sn'lik bir Türkçe deneme ve iki yönlü Whisper kontrolü.
-- **Reddit ve YouTube yorumları** bu oturumda okunamadı (Bölüm 1). vidIQ kredisi yenilenirse ya da Reddit arşivine erişim onaylanırsa tarama tamamlanabilir.
+- **YouTube yorumları ve transkriptleri** okunamadı. vidIQ kredisi yenilenirse tamamlanabilir. Reddit'te r/singularity yorumları arşivde zaman aşımına düştü.
 - **Resmî `sd25-pe` prompt optimizasyon skill'i** hâlâ incelenmedi.
 - "Seedance 2.5 Talking Avatar" adı yalnız WaveSpeed'de görüldü. ByteDance'in resmî bir ürünü olup olmadığı doğrulanamadı.
 
@@ -213,6 +232,14 @@ Bu depodaki yapım hattına (`docs/00`) en yakın kaynak budur: Higgsfield CLI, 
 - [AutoHustle: fal'da Seedance 2.5 ve yüz kuralı](https://autohustle.me/blog/seedance-2-5-guide)
 - [Together AI: Seedance 2.5 hızlı başlangıç](https://docs.together.ai/docs/seedance2.5-quickstart)
 - [Trustpilot: Dreamina yorumları](https://uk.trustpilot.com/review/dreamina.com)
+
+**Reddit (Arctic Shift arşivi üzerinden)**
+- [Higgsfield MCP denemesi: tek iş, 3 saatlik kuyruk, ses referansıyla ret](https://www.reddit.com/r/HiggsfieldAI/comments/1ybvvjn/)
+- [Seedance 2.5 ile elle kurulmuş çizgi film reklam](https://www.reddit.com/r/HiggsfieldAI/comments/1yd0uom/)
+- [Higgsfield'da bir ayın dersleri](https://www.reddit.com/r/HiggsfieldAI/comments/1ydwsy7/)
+- [Sınırsız modda her iş 3 saat](https://www.reddit.com/r/HiggsfieldAI/comments/1yglzi3/)
+- [Higgsfield MCP + Claude ile aile tutarlılığı](https://www.reddit.com/r/HiggsfieldAI/comments/1yc7t2h/)
+- [Sınırsız plan şikâyetleri](https://www.reddit.com/r/HiggsfieldAI/comments/1xwq1rz/)
 
 **Açık oyun kitapları (GitHub)**
 - [dawndrain/movie-gen](https://github.com/dawndrain/movie-gen): MOVIE_LESSONS.md, playbook_detail/voices.md, filters.md, sound.md

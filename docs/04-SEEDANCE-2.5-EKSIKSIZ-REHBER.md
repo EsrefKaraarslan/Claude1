@@ -1,7 +1,7 @@
 # SEEDANCE 2.5 EKSİKSİZ ÜRETİM REHBERİ
 **Yapay zekâ sohbetine verilmek üzere hazırlanmış tam kılavuz (görsel, video ve ses referansları dahil)**
 
-Sürüm: 11 Aralık 2026. Temel kaynak ByteDance'in resmî BytePlus ModelArk dokümanları (Seedance 2.5 eğitimi, Seedance 2.5 prompt rehberi, API referansı, portre kuralları). Bunlara fal.ai, Higgsfield ve Dreamina belgeleri ile topluluk testleri eklendi. **11 Aralık 2026'da kapsamlı bir forum ve uygulayıcı taraması yapıldı.** Hacker News, uygulayıcı test yazıları, Çince, Japonca ve Türkçe kaynaklar ile açık bir film yapım oyun kitabı tarandı. Bulgular ilgili bölümlere **[TOPLULUK]** etiketiyle işlendi. Taramanın tamamı ve kaynakları: `docs/05-seedance-2.5-topluluk-taramasi.md`. Kaynak listesi en sonda.
+Sürüm: 11 Aralık 2026. Temel kaynak ByteDance'in resmî BytePlus ModelArk dokümanları (Seedance 2.5 eğitimi, Seedance 2.5 prompt rehberi, API referansı, portre kuralları). Bunlara fal.ai, Higgsfield ve Dreamina belgeleri ile topluluk testleri eklendi. **11 Aralık 2026'da kapsamlı bir forum ve uygulayıcı taraması yapıldı.** Hacker News, uygulayıcı test yazıları, Çince, Japonca ve Türkçe kaynaklar ile açık bir film yapım oyun kitabı tarandı. Reddit ise bir arşiv servisi üzerinden (r/HiggsfieldAI, r/aivideo, r/SeedanceAI, r/singularity) tarandı. Bulgular ilgili bölümlere **[TOPLULUK]** etiketiyle işlendi. Taramanın tamamı ve kaynakları: `docs/05-seedance-2.5-topluluk-taramasi.md`. Kaynak listesi en sonda.
 
 > **Etiketler:** **[RESMÎ]** ByteDance/BytePlus belgesi. **[PLATFORM]** belirli bir sitenin kendi kuralı. **[TOPLULUK]** kullanıcı testleri. Etiketsiz kurallar birden fazla kaynakta tutarlı çıkan uygulamalardır.
 
@@ -206,6 +206,9 @@ Seedance 2.5 görev tipini **girdilerden ve prompt'taki niyetten** kendisi anlar
 - **Ucuz sınır testi:** Bir karenin geçip geçmediğini 480p taslak, sessiz, 5 sn'lik bir işle sına. Bütün çekim listesini o kareye kurmadan önce yap.
 - **Önceden kendini sansürleme.** Bir ekip filtreye takılacağını varsaydığı sahneleri değiştirdi, oysa asıl hâlleri de geçiyordu. Şüphedeysen test et. Şiddet, cinsel içerik ve bazı tekil kelimeler ise anında reddediliyor.
 - Bazı platformlar reddedilen üretimin kredisini otomatik iade ediyor (fal ve 8frame gibi). Dreamina hakkında "kredi gitti, iade yok" şikâyetleri var. Platformun iade kuralını önceden öğren.
+- **[TOPLULUK, iki kaynak] Ses referansı da ret tetikleyebilir.** Bir müzisyen, kendi şarkısını ses referansı olarak verdiği bar sahnesinin defalarca "NSFW" diye reddedildiğini yazdı. Kadehi ve ikinci kişiyi çıkarmak, sesi yeniden kesmek işe yaramadı. **Sessiz hâli geçti.** Sonunda şarkıyı yalnız dudak senkronu referansı olarak verip **ses üretimini kapatınca** (`generate_audio: false`) geçti, şarkı kurguda kondu. Reddedilen bir işi bir kez sessiz dene. Geçerse sorun ses referansındadır. Bu çözüm tek kullanıcının deneyimi.
+- **[TOPLULUK, Reddit] Hata mesajı ipucu vermiyor.** Higgsfield'da ret çoğu zaman yalnız "Something went wrong. Please try again, or change your input files or prompt." diye geliyor, ayrıca kuyruk ve üretim süresinin sonunda geliyor (deneme başına 15–40 dakika). Girdileri tek tek ayıklamaktan başka yol yok.
+- **[TOPLULUK, Reddit] Filtre sıkılığı zamanla ve platformla değişiyor.** Kasım 2026'da birkaç kullanıcı, iki hafta önce geçen korku ve şiddet sahnelerinin artık reddedildiğini yazdı. AI ile üretilmiş gerçekçi karakter sayfaları bir platformda neredeyse hep reddedilirken başka platformlarda geçti. Büyük bir plana bağlanmadan önce kendi karakter sayfanla tek bir ucuz test yap.
 
 ## 2.8 Saklama süreleri ve hız sınırları [RESMÎ]
 - **Çıktı video URL'si 24 saat geçerlidir** (en fazla 100 indirme). Hemen indir.
@@ -223,6 +226,8 @@ Seedance 2.5 görev tipini **girdilerden ve prompt'taki niyetten** kendisi anlar
 - **[TOPLULUK] Dreamina, çıkış dönemi:** 30 sn'lik bir üretim yaklaşık 1440 kredi (yaklaşık 15 $). BytePlus kurumsal fiyatı 2.0'dan yaklaşık %50 fazla.
 - **[TOPLULUK] Bekleme süresi:** Flash ile 4 sn'lik klip ortanca ~102 sn sürdü (89–149 sn). Talking Avatar türü işler ~4 dakika.
 - **[TOPLULUK] Japon bir dizi yapımcısı:** 15 klipten 3'ü replik bozulduğu için yeniden üretildi (%20). Diyaloglu işlerde bütçeye bu payı ekle.
+- **[TOPLULUK, Reddit] Higgsfield kullanıcı ölçümleri (Kasım–Aralık 2026):** 5 sn'lik 2.5 klibi 480p'de ≈ 15, 720p'de ≈ 35, 1080p'de ≈ 80 kredi (yüksek bit hızı). Bir kullanıcının kredi geçmişi: 15 sn taslak 480p 45 kredi, aynı işin 1080p son hâli 240; 10 sn'de 30'a karşı 160. ByteDance video upscale klip başına 32–38 kredi. Kaba ölçü: 1080p'de saniyesi yaklaşık 1 $. İki kullanıcı, ByteDance API'sine doğrudan bağlanınca 30 sn 1080p'nin yaklaşık 17 $ tuttuğunu, Higgsfield'da 30–32 $ olduğunu yazdı.
+- **[TOPLULUK, Reddit] Önce ucuz, sonra pahalı:** Akışı 480p taslakla kur, sürekliliği ve kurguyu kontrol et, yalnız kesinleşen çekimi 1080p'ye çıkar. 1080p'de deneme yapan birkaç kullanıcı kredisini hızla bitirdi. Bir kullanıcıya göre 480p klip son kurguda 1080p çekimlerin yanında hemen fark ediliyor. Başkaları her şeyi 480p üretip iyi çekimleri upscale ediyor. Kendi kurgunda bir kez karşılaştırıp karar ver.
 
 ---
 
@@ -251,6 +256,15 @@ Seedance 2.5 aynı model, ama her platform alanlara farklı ad veriyor. **Prompt
 - **Platform sınırları çok farklı [TOPLULUK]. Başlamadan kontrol et:**
   - **Together AI:** Seedance 2.5'te çıktı **720p ile sınırlı**, ses **her zaman açık** (kapatma yok), oran, genişlik ve yükseklik parametresi yok.
   - **Higgsfield:** Bir yapımcının ölçümüne göre 2.5 için en fazla 1080p sunuluyor (resmî API 4K'yı destekliyor). 480p taslak modu 22 Eylül 2026'da eklendi.
+  - **Higgsfield "Sınırsız" (Unlimited) ve MCP gerçekleri [TOPLULUK, Reddit, Kasım–Aralık 2026, çok kaynaklı]:**
+    - Sınırsız işler öncelikli olmayan **normal kuyrukta** çalışıyor, kredili işler önce işleniyor. Kasım ve Aralık'ta pek çok kullanıcı iş başına **3 saat ve üzeri** bekleme bildirdi. Biri, ilk ~100 görselden sonra her işin başlamasının tam 3 saat sürdüğünü ve günde 3–5 klip alabildiğini yazdı. Bir ajans, makineyi sabah 9'dan ertesi sabah 5'e kadar çalıştırıp 12 adet 30 sn'lik video alabildi.
+    - **Aynı anda yalnız 1 iş** çalışıyor ("max 1 concurrent job"). Takılan tek bir iş bütün hesabı bekletiyor.
+    - Bir kullanıcıya göre MCP'de takılan **video işini iptal edecek bir araç yok** ve iş web sitesinde de görünmedi. Kendi MCP araç listende video iptali olup olmadığına bak. Bekleyen işi aynı istekle yeniden gönderme, önce durumunu sorgula.
+    - Bir kullanıcının Aralık başındaki MCP deneme listesi: 2.5 için yalnız 480p ve 720p, en fazla 30 sn. GPT Image yalnız low/medium. Lip-sync modelleri (sync.so) kapsam dışı ve kredili.
+    - Bazı kullanıcılar sınırsız modda kalitenin düştüğünü iddia etti. Doğrulanmadı. Aynı prompt'u kredili modla karşılaştırmadan sonuç çıkarma.
+    - Kampanya koşulları sık değişiyor. Bir dönem sınırsız Seedance bireysel planlardan kalktı, sonra 480p/720p'lik süreli paketlerle geri geldi. Satın almadan önce teklif sayfasındaki ince yazıyı oku.
+    - Aralık 2026 geri ödeme (cashback) kampanyasında kazanılan krediler Draft, Flash, Edit, Extend, 4K ya da sınırsız kapsamındaki videolarda harcanamıyor. MCP'de de aynı kural geçerli.
+    - **Pratik sonuç:** Teslim tarihli işte sınırsızı ana hat yapma. Taslak ve deneme için kullan, kesinleşen çekimleri kredili üret. Üretim takviminde tek iş ve saatlerce bekleme olasılığını hesaba kat.
   - **Dreamina:** "Extend" düğmesi yalnız 30 sn ve altındaki videolarda çıkıyor. İç içe uzatma ile en fazla 60 sn'ye ulaşılıyor. Ayrı bir "Long Video" modu tek seferde 30–180 sn üretiyor. Çıkışta Dreamina'da 720p sınırı vardı.
   - **Vidney (Flash):** Yalnız görsel referans var, video ve ses referansı yok.
   - **WaveSpeed:** "Seedance 2.5 Talking Avatar" adıyla ayrı bir uç nokta var: tek portre + ses kaydı → konuşan video, 480p/720p, sesin ilk 120 sn'si. ByteDance'in resmî duyurusunda bu ad bulunamadı. Bölüm 7.10, Plan E.
@@ -344,6 +358,9 @@ Do not copy [the person / clothing / objects / setting] from @Video1.
 - **İkiz (kopya karakter) çıkıyorsa:** çok açılı görsel yerine tek kişilik görsel kullan ve global kısıt cümlesini ekle (Bölüm 7.8).
 - **Diş ve ağız yapısı [TOPLULUK]:** Konuşacak karakterin setine dişleri gösteren bir ifade (geniş gülümseme) ekle. Aksi hâlde model ilk replikte ağzı kendisi uydurur.
 - **Sabit poz [TOPLULUK]:** Yürürken çekilmiş gibi duran kaynak görseller daha çok kayıyor. Referansları sabit pozlu üret.
+
+- **[TOPLULUK, Reddit] Uygulayıcılardan paket düzeni:** Karakter sayfaları önce, mekân plakaları sonra yüklendi. Çekim yapılan her mekân yönü için ayrı bir plaka hazırlandı, böylece ters açılar tuttu. Her karakterin kelimesi kelimesine aynı kilitli metin tarifi her prompt'a yapıştırıldı. Çok görünümlü sayfalar kolaj ve çift yüz üretti, "bir kişi, bir açı, bir görsel" düzeni bunu çözdü. Her görsel prompt'ta "yalnız görünüş için, kadraj ve ışık için değil" diye etiketlendi.
+- **[TOPLULUK, Reddit] Kareyi animasyondan önce denetle:** eller, kim nereye bakıyor ve kare hikâyede olanı gerçekten gösteriyor mu. Bir kareyi düzeltmek ~2 kredi, animasyonlu klibi düzeltmek bunun katları.
 
 ## 5.6 Görsel kalite tuzakları [RESMÎ]
 - **Parmak izi ya da ayak izi benzeri doku:** Çok yüksek çözünürlüklü AI görseli referans verilince çim ve yaprak gibi yoğun dokularda çıkabiliyor. Görseli **çıktı çözünürlüğünü aşmayacak şekilde küçült.** Sorun 1080p'de 720p'den daha az görülüyor.
@@ -515,6 +532,13 @@ Audio policy (applies to all shots): The soundtrack contains only the specified 
 
 Yine de müzik gelirse kurguda vokal ayırma (stem separation) ile müziği temizle. Bu yöntem efektleri de götürür.
 
+**[TOPLULUK, Reddit] "Yalnız izinli sesler" listesi.** Bir uygulayıcı sesi videoyla birlikte ürettiriyor, çünkü ayak sesi, çarpma ve ağız hareketi böylece tam karesine oturuyor. Her sesi adıyla sayıp listeyi kapatıyor. Müzik yalnız kurguda ekleniyor:
+
+```
+Allowed sounds only: [ambience of the place: room tone / street / wind]; [footsteps on the right floor: wood / wet asphalt / snow]; [fabric movement]; [one small real-world sound in the background]; [the dialogue line and the moment it is spoken]. No other sounds occur: no music, no soundtrack. Audio plays at normal real-time speed.
+```
+Sessiz sahnede sessizlik de bir sestir: sakin bir oda sakin duyulmalı. Ambiyans ince çıkarsa kurguda gerçek bir oda tonu ekle.
+
 ## 6.9 Ses sorunları [RESMÎ]
 - **Kabarcık, yankı ya da ıslık gibi dalgalı ses bozulmaları:** Prompt'tan su, dalga ve yankı ile ilgili ifadeleri çıkar.
 - **Videonun sonunda tık ya da kesilme sesi** (özellikle anlatımlı videolarda): Yeniden üret ya da kurguda son 0,3–0,5 sn'ye ses azaltma (fade-out) uygula.
@@ -546,6 +570,8 @@ Yine de müzik gelirse kurguda vokal ayırma (stem separation) ile müziği temi
 - **Şarkı için negatif satır:** `mouth moving during the instrumental break, chewing motion, flapping lips on held notes, invented lyrics, added music, background characters singing along, anyone but the lead singing`.
 - **Gerçek şarkı sözü kullanma.** Telifli, model de zaten doğru söyleyemiyor. Kendi sözünü yaz.
 - Bir şarkı bozuk çıkarsa yalnız o 2 sn'lik çekimi yeniden üretirsin, bütün klibi değil.
+
+- **[TOPLULUK, Reddit] Şarkının sonuna doğru senkron kayıyorsa:** üretilen kliplerle kurgu zaman çizelgesinin kare hızını eşitle (24 ile 30 karışmasın). Tek bir dudak senkronlu çekimi uzun tutma. Vokali 3–5 sn'lik cümlelere böl, araya dudağın görünmediği çekimler (geniş plan, mekân, tepki) koy ve her vokal girişinde senkronu yeniden yakala. Bir yapımcı her çekim için vokal izinin ilgili parçasını kesip referans olarak verdi.
 
 ## 6.12 Diyalog kalite kontrolü [TOPLULUK]
 1. **Her klibi Whisper ile metne dök ve senaryoyla iki yönlü karşılaştır:** eksik kelimeler **ve** senaryoda olmayan fazladan kelimeler. Tek yönlü kontrol, uydurma bir satırı %100 geçer sayabilir. Bir film bu yüzden anlamsız bir replikle yayımlandı.
@@ -670,6 +696,13 @@ CONSTRAINTS: Single continuous take inside each shot, no extra cuts. No duplicat
 - **Kıyafet kilidi:** Her klipte aynı kıyafet cümlesini kullan.
 - **Abartılı mimiğe ve fazladan kesmeye karşı:** `Natural, understated acting, no exaggerated expressions.` ve `Single continuous take inside each shot, no extra cuts.`
 
+- **[TOPLULUK, Reddit] Yakın planda mekân kaybolur.** Kişinin arkasında ne olduğunu adıyla yaz: `behind her, the blue kitchen shelves from @Image3`.
+- **[TOPLULUK, Reddit] Ekranlar kendiliğinden değişmez.** Telefon ya da monitör ne gösteriyorsa yaz. Değişecekse bir neden ver (dokunma, bildirim) ya da ekranı kurguda insert olarak ekle. Bir testte telefon ekranı bembeyaz çıktı.
+- **[TOPLULUK, Reddit] "static camera" neredeyse donmuş bir kare verir.** Canlı bir his için hedefi olan yavaş bir hareket yaz: `slow push in toward her face`, `slow slide left to the window`.
+- **[TOPLULUK, Reddit] Kare zinciri kayma biriktirir.** Bir çekimin son karesini bir sonrakine başlangıç yapmak 20–30 çekimde ışık, yüz ve kıyafet kaymasını büyütür. Her yeni üretimi 2–3 kilitli ana referansa (yakın plan, bel plan, tam kıyafet) bağla.
+- **[TOPLULUK, Reddit] Sahnede her repliği eylemiyle birlikte bir zaman penceresine koy:** `Maya points the pencil at Martin at 3.0s while she says, starting at 2.6s, in a quick, defensive tone, "Three clients still owe me." finishing at 4.5s; hard cut at 4.8s.` Bunu yapan bir yapımcıda Seedance bütün replikleri kelimesi kelimesine söyledi.
+- **[TOPLULUK, Reddit] Deneme defteri tut.** Her denemede tek değişken değiştir, neyin işe yarayıp neyin yaramadığını kaydet. Bir yapımcı altı ay boyunca bu kaydı Claude'a tutturdu.
+
 ## 7.8 Negatif kontrol [RESMÎ]
 Genelde olumlu tarif tercih edilir. Şu durumlarda olumsuz kısıt **işe yarar**:
 - **Altyazı:** `No subtitles.` / `Keep it subtitle-free; avoid generating any text or subtitles.`
@@ -724,6 +757,7 @@ Bir Japon yapımcı, 15 kliplik bir dizide 3 klibi replik bozulduğu için yenid
 - **Bozulmayı ölç:** Whisper `small` ve `medium` farklı kelime veriyorsa ses bozuktur (Bölüm 6.12).
 - **Önce kısa test:** 480p, 5–10 sn, bir iki Türkçe replik. Transkripti senaryoyla karşılaştır. Böylece hem replik başarısını hem kredi tüketimini öğrenirsin.
 - 2.0'da 4 heceli bir Japonca replik üç denemenin üçünde bozuldu, 2.5'te aynı tür replikler tuttu. Türkçe 2.0 testi bozuksa 2.5'i ayrıca dene.
+- **[TOPLULUK, Reddit] Telaffuz cümlesi.** Bir yapımcı uydurma bir marka adını her prompt'a `Paidly is pronounced PAYD-lee` cümlesini ekleyerek her seferinde doğru söyletti. Türkçe isimler için aynı kalıbı dene: `Ece is pronounced EH-jeh.`, `Çağrı is pronounced CHAH-ruh.` Türkçede test edilmedi. Önce 480p kısa testle dene.
 
 ---
 
@@ -1145,6 +1179,12 @@ Avoid: mouth moving during the instrumental break, chewing motion, flapping lips
 | Boş mekâna istenmeyen insan geldi | Prompt'taki kişi kelimeleri birini çağırıyor | `completely alone, no other people anywhere in frame` (Bölüm 9) **[TOPLULUK]** |
 | Birleştirilmiş filmin bir kısmı yarım hızda | Mono ve stereo parçalar karışık | Birleştirmeden önce tüm sesleri aynı biçime getir (6.13) **[TOPLULUK]** |
 | Hızlı aksiyonda vücut ve yüz eriyor ("morphing") | 2.5'te hızlı aksiyon hâlâ zayıf | Aksiyonu yavaşlat ya da kesmelerle ima et. Upscale bunu düzeltmez. **[TOPLULUK]** |
+| Sahne ses referansıyla "NSFW" reddi aldı, sessiz hâli geçti | Ses referansı filtreyi tetikliyor | Sesi yalnız lip-sync referansı olarak ver, ses üretimini kapat, sesi kurguda koy (2.7) **[TOPLULUK]** |
+| Uydurma ad ya da marka yanlış okunuyor | Model adı tahmin ediyor | Her prompt'a `X is pronounced ...` cümlesi ekle (7.10) **[TOPLULUK]** |
+| Yakın planda arka plan başka bir yere dönüştü | Arka plan adlandırılmamış | Kişinin arkasında ne olduğunu yaz (7.7) **[TOPLULUK]** |
+| Kalabalık donup tek tipleşti | Yoğun, bağımsız hareketli kalabalık 2.5'te zayıf | Kişi sayısını azalt, kalabalığı arka planda ve kesmelerle ima et **[TOPLULUK]** |
+| Tek plan istendi, iki plan geldi | Model kesme ekledi | `one continuous take, no cuts` yaz, süreyi kısalt **[TOPLULUK]** |
+| Sınırsız modda iş saatlerdir bekliyor | Normal kuyruk, tek eşzamanlı iş | Aynı isteği yeniden gönderme, durumu sorgula. Teslim tarihli çekimi kredili üret (Bölüm 3) **[TOPLULUK]** |
 
 **Beklenti [TOPLULUK]:** 10 bölümlük bir AI dizisinde üretimlerin yaklaşık %26'sı kullanılamadı. Başlıca nedenler: hızlı hareket, el–nesne etkileşimi, uç kamera açısı ve rastgele hatalar.
 
@@ -1309,6 +1349,7 @@ Metinden video için: `bytedance/seedance-2.5/text-to-video`. Flash için: `byte
 - [Wireflow: Gerçek sesi Seedance 2.5 videosuna koymak (yakın plan kuralı)](https://www.wireflow.ai/blog/real-voice-seedance-2-5)
 - [Zoya Anywhere: Karaktere şarkı söyletmek (vokal stem, kısa çekim)](https://zoyanywhere.com/guides/lip-sync-music-video-seedance.html)
 - [movie-gen: Higgsfield ile 10 film yapan ekibin açık oyun kitabı](https://github.com/dawndrain/movie-gen) (MOVIE_LESSONS.md ve playbook_detail)
+- Reddit (Arctic Shift arşivi üzerinden): [Higgsfield MCP denemesi: tek iş, 3 saatlik kuyruk, ses referansıyla ret](https://www.reddit.com/r/HiggsfieldAI/comments/1ybvvjn/) · [Seedance 2.5 ile elle kurulmuş çizgi film reklam](https://www.reddit.com/r/HiggsfieldAI/comments/1yd0uom/) · [Higgsfield'da bir ayın dersleri](https://www.reddit.com/r/HiggsfieldAI/comments/1ydwsy7/) · [Sınırsız modda her iş 3 saat](https://www.reddit.com/r/HiggsfieldAI/comments/1yglzi3/) · [Higgsfield MCP + Claude ile aile tutarlılığı](https://www.reddit.com/r/HiggsfieldAI/comments/1yc7t2h/) · [Sınırsız plan şikâyetleri](https://www.reddit.com/r/HiggsfieldAI/comments/1xwq1rz/)
 - [Suggesco: Japonca repliğin bozulduğu 4 tip ve çözümleri (15 kliplik dizi)](https://suggesco.com/seedance-2-5/)
 - [MindStudio: 30 sn'lik çekimler, ses seçimi ve morphing hataları](https://www.mindstudio.ai/blog/seedance-2-5-review-guide)
 - [Vidney: Seedance 2.5 Flash ile 7 ilk deneme](https://vidney.ai/blog/seedance-2-5-flash-review)
