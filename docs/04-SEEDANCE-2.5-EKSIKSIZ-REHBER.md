@@ -1,7 +1,7 @@
 # SEEDANCE 2.5 EKSİKSİZ ÜRETİM REHBERİ
 **Yapay zekâ sohbetine verilmek üzere hazırlanmış tam kılavuz (görsel, video ve ses referansları dahil)**
 
-Sürüm: 11 Aralık 2026. Temel kaynak ByteDance'in resmî BytePlus ModelArk dokümanları (Seedance 2.5 eğitimi, Seedance 2.5 prompt rehberi, API referansı, portre kuralları). Bunlara fal.ai, Higgsfield ve Dreamina belgeleri ile topluluk testleri eklendi. Kaynak listesi en sonda.
+Sürüm: 11 Aralık 2026. Temel kaynak ByteDance'in resmî BytePlus ModelArk dokümanları (Seedance 2.5 eğitimi, Seedance 2.5 prompt rehberi, API referansı, portre kuralları). Bunlara fal.ai, Higgsfield ve Dreamina belgeleri ile topluluk testleri eklendi. **11 Aralık 2026'da kapsamlı bir forum ve uygulayıcı taraması yapıldı.** Hacker News, uygulayıcı test yazıları, Çince, Japonca ve Türkçe kaynaklar ile açık bir film yapım oyun kitabı tarandı. Bulgular ilgili bölümlere **[TOPLULUK]** etiketiyle işlendi. Taramanın tamamı ve kaynakları: `docs/05-seedance-2.5-topluluk-taramasi.md`. Kaynak listesi en sonda.
 
 > **Etiketler:** **[RESMÎ]** ByteDance/BytePlus belgesi. **[PLATFORM]** belirli bir sitenin kendi kuralı. **[TOPLULUK]** kullanıcı testleri. Etiketsiz kurallar birden fazla kaynakta tutarlı çıkan uygulamalardır.
 
@@ -36,6 +36,8 @@ Sen bir **Seedance 2.5 video yönetmeni ve prompt mühendisisin.** Kullanıcın�
    - Maliyeti kullanıcıya söyle.
    - Zaman aşımında **aynı isteği tekrar gönderme.** Önce dönen iş kimliğinin (job/task id) durumunu sorgula.
    - Uzun ya da pahalı işlerde (1080p, 4K, 30 sn) kullanıcıdan onay al.
+9. **Birebir ses gerekiyorsa** (belirli bir kayıt, şarkı, Türkçe replik) ses dosyasını doğrudan `@Audio` olarak vermenin zamanlamayı garanti etmediğini söyle. Bölüm 6.6'daki **siyah video taşıyıcı** yöntemini öner.
+10. **Diyalog içeren her pakette** "İZLERKEN KONTROL ET" kısmına Bölüm 6.12'deki iki yönlü replik kontrolünü ekle.
 
 ## 1.3 Çalışma akışı
 **Adım 1: Brief.** Eksik bilgileri **tek mesajda**, en fazla 8 soruyla sor. Kullanıcı yanıtlamazsa varsayılanları kullan ve hangilerini seçtiğini yaz.
@@ -182,6 +184,7 @@ Seedance 2.5 görev tipini **girdilerden ve prompt'taki niyetten** kendisi anlar
 ## 2.6 Dil desteği [RESMÎ]
 - **Yerel konuşma ve prompt dilleri (11):** Çince, İngilizce, İspanyolca, Endonezce, Malayca, Tayca, Arapça, Portekizce, Vietnamca, Japonca, Korece.
 - **Türkçe resmî listede yok.** Türkçe konuşma için Bölüm 7.10'daki stratejiyi uygula.
+- **[TOPLULUK] Dil listelerine dikkat:** Bazı siteler "15 dil" ya da "20 dil" yazıyor, bazıları da Fransızca, Almanca, İtalyanca ve Rusça içeren farklı bir 11 dil listesi veriyor. Resmî liste yukarıdakidir. Listede olmayan bir dili her zaman kısa bir testle dene.
 
 ## 2.7 Gerçek insan yüzü kuralı [RESMÎ]
 - BytePlus API'si **gerçek insan yüzü içeren görsel ve video yüklemelerini kabul etmez.** Kontrol, yüklemeyi yapanın kim olduğuna değil, görüntüdeki yüze bakar.
@@ -192,6 +195,17 @@ Seedance 2.5 görev tipini **girdilerden ve prompt'taki niyetten** kendisi anlar
 - **Asset ID'yi prompt'ta isim gibi kullanma.** Prompt'ta yine "Image 1" gibi tür+sıra numarası yazılır **[RESMÎ]**.
 - **[PLATFORM]** Dreamina, Higgsfield ve fal gibi sitelerin yüz ve içerik kuralları farklıdır. Ünlü ve telifli karakter içeren istekler 2.5'te daha sık engelleniyor.
 - Pratik çözüm: karakterleri bir görsel modeliyle **özgün, uydurma yüzler** olarak tasarla ve referans ver.
+
+**Reddedilince ne yapmalı [TOPLULUK]:**
+- **Hata türünü oku.** `E005` / "flagged as sensitive" ya da `PrivacyInformation` genelde referanstaki bir yüzden gelir. "may be related to copyright restrictions" ise **ayrı bir kontroldür**: çıktı korunan bir esere benziyor. Bunun için marka, karakter ve film adlarını, filmden alınmış kareleri çıkar.
+- **Aynı dosyayı tekrar tekrar gönderme.** Bir film ekibi, defalarca reddedilen birebir aynı dosyanın otomatik reddedilmeye başladığını bildirdi. Önce hangi girdinin sorun çıkardığını bul.
+- **Referansları tek tek test et.** Bir kez **referanssız** dene. Geçerse sorun referanstadır. Tekrarlayan çıplak "failed" durumunda da önce referansları ayıkla, prompt'u sonra değiştir.
+- **Uydurma yüz ünlüye kayabilir.** Bir ekipte üretilen bir karakter yüzü tanınmış bir oyuncuya benzedi ve o görseli taşıyan her iş reddedildi. Yüzü **ayırt edici özelliklerle** (yüz şekli, ten, sakal, kırık burun) yeniden üret.
+- **Uydurma karakterin yanlışlıkla reddedilmesi:** Bir test ekibinde referanstaki **yakın plan yüz** her denemede reddedildi, stilize 3D yakın plan da reddedildi. Aynı uydurma karakterin **belden yukarı** (yüz kare yüksekliğinin yaklaşık dörtte biri) görseli geçti. Yakın planı referansta değil prompt'ta iste. Bu tek kaynaklı bir gözlemdir. **Gerçek kişiler için tek doğru yol yukarıdaki resmî yollardır.**
+- **Siyah zeminde yalnız bir figür** bir testte ünlü sanıldı (`ip_detected`). Arka plan ekle.
+- **Ucuz sınır testi:** Bir karenin geçip geçmediğini 480p taslak, sessiz, 5 sn'lik bir işle sına. Bütün çekim listesini o kareye kurmadan önce yap.
+- **Önceden kendini sansürleme.** Bir ekip filtreye takılacağını varsaydığı sahneleri değiştirdi, oysa asıl hâlleri de geçiyordu. Şüphedeysen test et. Şiddet, cinsel içerik ve bazı tekil kelimeler ise anında reddediliyor.
+- Bazı platformlar reddedilen üretimin kredisini otomatik iade ediyor (fal ve 8frame gibi). Dreamina hakkında "kredi gitti, iade yok" şikâyetleri var. Platformun iade kuralını önceden öğren.
 
 ## 2.8 Saklama süreleri ve hız sınırları [RESMÎ]
 - **Çıktı video URL'si 24 saat geçerlidir** (en fazla 100 indirme). Hemen indir.
@@ -205,6 +219,10 @@ Seedance 2.5 görev tipini **girdilerden ve prompt'taki niyetten** kendisi anlar
 - **Referans video maliyeti artırır.** Token hesabı yaklaşık genişlik × yükseklik × (girdi video süresi + çıktı süresi) × 24 / 1024. Referans videolarını yalnız gerektiği kadar uzun tut.
 - **Taslak modu:** 480p taslak, normal 480p fiyatındadır. Son hâli ayrıca faturalanır.
 - **[TOPLULUK]** Kullanılamayan üretim oranı karmaşık sahnelerde yaklaşık %25. Bütçeyi klip başına yaklaşık 1,3–1,5 üretim olarak planla.
+- **[TOPLULUK] Higgsfield (30 Eylül 2026 ölçümü):** 480p ≈ 3, 720p ≈ 7, 1080p ≈ 12 kredi/sn (1080p indirimli fiyat, liste fiyatı 16). **Sınırsız ya da ücretsiz üretim yalnız higgsfield.ai web arayüzünde geçerli. MCP ya da CLI ile yapılan üretimler kredi harcar.**
+- **[TOPLULUK] Dreamina, çıkış dönemi:** 30 sn'lik bir üretim yaklaşık 1440 kredi (yaklaşık 15 $). BytePlus kurumsal fiyatı 2.0'dan yaklaşık %50 fazla.
+- **[TOPLULUK] Bekleme süresi:** Flash ile 4 sn'lik klip ortanca ~102 sn sürdü (89–149 sn). Talking Avatar türü işler ~4 dakika.
+- **[TOPLULUK] Japon bir dizi yapımcısı:** 15 klipten 3'ü replik bozulduğu için yeniden üretildi (%20). Diyaloglu işlerde bütçeye bu payı ekle.
 
 ---
 
@@ -230,6 +248,13 @@ Seedance 2.5 aynı model, ama her platform alanlara farklı ad veriyor. **Prompt
 - **Higgsfield [PLATFORM]:** `video_edit` modu kaynak videonun süresi kadar faturalanır. `duration` ve `aspect_ratio` bu modda yok sayılır. Referans olarak yüklenmiş dosyanın kimliği ya da önceki bir üretimin iş kimliği verilir.
 - **ElevenLabs [PLATFORM]:** Model kimlikleri `bytedance-seedance-v2.5`, `-edit`, `-extend`. "@image1" etiketini elle yazma; referans parçasını prompt'ta ilgili yere yerleştir, etiketi sistem ekler. Ses referansı bağlıysa ses üretimi açık olmalı. Kapalıysa ses referansı atılır.
 - **vidIQ [PLATFORM]:** 720p ve en fazla 9 görsel referans.
+- **Platform sınırları çok farklı [TOPLULUK]. Başlamadan kontrol et:**
+  - **Together AI:** Seedance 2.5'te çıktı **720p ile sınırlı**, ses **her zaman açık** (kapatma yok), oran, genişlik ve yükseklik parametresi yok.
+  - **Higgsfield:** Bir yapımcının ölçümüne göre 2.5 için en fazla 1080p sunuluyor (resmî API 4K'yı destekliyor). 480p taslak modu 22 Eylül 2026'da eklendi.
+  - **Dreamina:** "Extend" düğmesi yalnız 30 sn ve altındaki videolarda çıkıyor. İç içe uzatma ile en fazla 60 sn'ye ulaşılıyor. Ayrı bir "Long Video" modu tek seferde 30–180 sn üretiyor. Çıkışta Dreamina'da 720p sınırı vardı.
+  - **Vidney (Flash):** Yalnız görsel referans var, video ve ses referansı yok.
+  - **WaveSpeed:** "Seedance 2.5 Talking Avatar" adıyla ayrı bir uç nokta var: tek portre + ses kaydı → konuşan video, 480p/720p, sesin ilk 120 sn'si. ByteDance'in resmî duyurusunda bu ad bulunamadı. Bölüm 7.10, Plan E.
+  - **Xiaoyunque (ByteDance'in kendi Çince ajan uygulaması):** "3D yönetmen masası" (beyaz model ile blocking), "bölüm yeniden çekim" (kare içinde alan seçip saniye saniye not) ve hazır karakter kütüphanesi sunuyor.
 - **Başka bir platform:** Kullanıcıdan alan adlarını iste ya da ekran görüntüsünü yorumla. Kavramlar yukarıdaki tabloyla aynıdır.
 
 ---
@@ -314,6 +339,8 @@ Do not copy [the person / clothing / objects / setting] from @Video1.
 ## 5.5 Karakter referansı hazırlama
 - **Yüz kayıyorsa:** ayrıca yalnız başı gösteren, nötr ifadeli, sade arka planlı **yakın plan yüz görseli** ekle. Prompt'ta şöyle yaz: `facial features from @Image1 (headshot), styling from @Image2 (full body)` **[RESMÎ]**.
 - **Çoklu açı (turnaround):** 2.5'te 1–5 özne için tek görünümlü ve çok görünümlü görseller desteklenir. **5'ten fazla öznede tek görünüm kullan.** Açıları tek görselde birleştirmek yerine ayrı görsellere böl **[RESMÎ]**.
+  - **[TOPLULUK]** Bazı ekipler tek görselde 4 panelli karakter sayfasıyla (ön, yan, arka, yüz yakın planı) iyi sonuç bildirdi. Yüz paneli ağız ve çene şeklini, yan ve arka paneller saç ve kıyafeti sabitliyor. Bir robot reklamında karakter sayfası ile mekânın 3/4 ve karşıdan görünüşü birlikte verilince karakter tutarlılığı "en kolay kısım" oldu. İkiz çıkarsa resmî yola (ayrı görseller) dön.
+  - **[TOPLULUK]** Kısa bir film yalnız 3 referansla (iki karakter portresi, bir mekân) tutarlı kaldı. 50 referans tavanı bir hedef değildir.
 - **İkiz (kopya karakter) çıkıyorsa:** çok açılı görsel yerine tek kişilik görsel kullan ve global kısıt cümlesini ekle (Bölüm 7.8).
 - **Diş ve ağız yapısı [TOPLULUK]:** Konuşacak karakterin setine dişleri gösteren bir ifade (geniş gülümseme) ekle. Aksi hâlde model ilk replikte ağzı kendisi uydurur.
 - **Sabit poz [TOPLULUK]:** Yürürken çekilmiş gibi duran kaynak görseller daha çok kayıyor. Referansları sabit pozlu üret.
@@ -329,11 +356,17 @@ Do not copy [the person / clothing / objects / setting] from @Video1.
 - **Pratik yöntem [TOPLULUK]:** Zor bir hareketi paragraflarca anlatmak yerine **telefonla 5–10 saniyelik kaba bir çekim** yap ve video referansı olarak ver.
 - **Efekt metinle tutmuyorsa** (ör. sayı sayaç animasyonu) o efektin örnek videosunu referans ver **[RESMÎ]**.
 - **Altyazılı referans video** "altyazı olmasın" talimatını ezebilir. Altyazısız video kullan **[RESMÎ]**.
+- **Referans videodaki kişi de kopyalanır [TOPLULUK].** Bir trend sitesi, referans moddaki 10 sn'lik klipteki kişinin yeni videoya taşındığını gördü. Hareket referansında **AI üretimi kişiler** ya da kil model kullan, başkasının videosunu kullanma.
+- **Video referansının sesini kapat [TOPLULUK]:** `ffmpeg -i ref.mp4 -an -c:v copy ref_sessiz.mp4`. Yoksa eski konuşma yeni videoya sızabilir. (Ses taşıyıcı olarak kullandığın siyah video hariç, Bölüm 6.6.)
+- **Evcil hayvanlar için ayrı prompt [TOPLULUK]:** İnsan hareketi referans verilince kediye kaşık tutan insan eli eklendi. Hayvanın nasıl tutacağını ayrıca yaz.
+- **Kasıtlı başarısızlık zordur [TOPLULUK].** Model işi "başarılı" bitirmeye meyilli: suyu saksıya döker, topu bardağa atar. Iskalama, devrilme ya da beceriksizlik isteniyorsa, 3D araçlarla **kaba bir kil önizleme videosu** yapıp yalnız hareket ve kamera referansı olarak ver. Daha az ayrıntı daha iyi: bloklu geometri görsel stilini sızdırmıyor.
+- **[TOPLULUK]** Referans videonun kamerası tam aktarılmayabilir. Bir testte model yalnız belirgin dönüş hareketini aldı, ritmi ve mekân değişimini almadı. Kritik kamera hareketini ayrıca metinle yaz.
 - **3D kil model (white/clay model) videosu [RESMÎ]:**
   - Basit geometrik şekillerle kurulmuş kaba bir 3D sahne kamera, hareket ve blocking'i taşır.
   - Prompt'ta neyin alınacağını yaz: `Refer to the camera movement and motion in @Video1` (ışık da alınacaksa ekle).
   - Model–karakter eşlemesi kur: `Map the man in @Image1 to the red model in @Video1.`
   - Kaba model genelde ince modelden daha iyi çalışır. Görüntüde yörünge çizgisi, koordinat ekseni ya da kamera konisi olmasın.
+  - Dreamina'nın Maya ve Blender için resmî bir eklentisi var. Kamera yolunu orada kurup beyaz model videosunu doğrudan Dreamina'ya gönderiyor. Kollu, kanatlı modellerde hareket dizisini eksiksiz yaz, yoksa katı kalıyor **[RESMÎ, Dreamina kılavuzu]**.
 
 ## 5.8 Storyboard ve anahtar kare [RESMÎ]
 - **Çok panelli storyboard** (tek görselde birden fazla kare): yalnız kaba olay ve kurgu rehberidir. Kareler birebir uygulanmaz. Basit çizgi ya da çöp adam çizimleri kullan, üzerine yazı ekleme, ≤15 panel.
@@ -404,13 +437,52 @@ Seedance 2.5 parantez türlerini sesin cinsini belirten etiket olarak okur:
 | Katmanlar | Konuşma, müzik, ambiyans ve efekti **ayrı dosyalar** olarak ver ve her birine ayrı görev yaz. |
 | Kesit | Bütün şarkı yerine **ihtiyacın olan bölümü** kes. |
 
-## 6.6 Önemli gerçek: ses referansı birebir kopyalanmaz
-- Resmî belgeler sesi **videoyu yönlendiren bir referans** olarak tanımlar. Sesin aynen korunacağı söz verilmez.
-- Testlerde model, referans sesin **zamanlamasını ve duygusunu yakından takip ediyor**, ama sesi örnek örnek kopyalamak yerine **yeniden sentezliyor** **[TOPLULUK]**.
-- Sonuç: Birebir aynı ses (tam marka adı, belirli bir şarkı, belirli bir replik) gerekiyorsa:
-  1. Referansla üret. Görüntü sese göre zamanlanır.
-  2. **Kurguda orijinal ses dosyasını videonun altına yerleştir.** Ağız hareketleri referansın zamanlamasına göre üretildiği için büyük ölçüde oturur.
-- **[TOPLULUK] püf noktası:** Bazı kullanıcılar sesi, sabit bir görselden oluşan bir videonun ses izi olarak hazırlayıp `@Video1` olarak verdi. Seedance 2.5 sesi doğrudan da kabul ettiği için bu genelde gerekmez.
+## 6.6 Önemli gerçek: ses referansı bir kayıt değil, bir tariftir
+- Resmî belgeler sesi **videoyu yönlendiren bir referans** olarak tanımlar. Resmî rehber ses referansından "Audio 1'deki tını" diye söz eder. Yani ses dosyası zaman çizelgesine olduğu gibi konmaz. Model onu dinleyip **yeniden üretir.**
+- **Topluluk testleri [TOPLULUK]:**
+  - Bir şarkı testinde kayıt 6 kez ses referansı olarak verildi. 6'sında da model **yeni bir melodi ve yeni bir zamanlama** üretti. Sözleri prompt'a yazmak ya da sesi tam 10 sn'ye kırpmak sonucu değiştirmedi.
+  - Başka bir ekipte aynı ses referansı, **yakın planda ve az hareketli** bir konuşma anında 3 denemenin 3'ünde neredeyse birebir çıktı. **Geniş ve hareketli** bir sahnede (rüzgâr, motor sesi) 3 denemenin 3'ünde yeniden yazıldı.
+  - Bir film ekibinin kör testinde Seedance'in ses referansı, seyircinin tanıdığı bir sesi **yeterince yakın** taşımadı. Ses daha "yumuşak, başka biri" gibi geldi.
+- **Sonuç:** Ses referansı tınıyı, tempoyu ve duyguyu taşır. **Kelimeler ve zamanlama birebir garanti değildir.** Sahne ne kadar sakin ve yakın plansa ses o kadar sadık kalır.
+
+### Birebir kayda dudak senkronu: siyah video taşıyıcı [TOPLULUK]
+İki bağımsız uygulayıcı aynı sonucu bildirdi: Kayıt **ses dosyası olarak değil, siyah ekranlı bir videonun ses izi olarak** verilince senkron tutuyor. Bir testte 6 ses-yuvası denemesi başarısız oldu, siyah video ilk denemede tuttu. Sonraki projede yöntem yine ilk denemede çalıştı.
+
+1. **Siyah videoyu hazırla.** Ses tam saniye uzunluğunda olsun (örnekte 10 sn):
+   ```
+   ffmpeg -f lavfi -i color=c=black:s=1280x720:r=24 -i replik.wav -t 10 -c:v libx264 -pix_fmt yuv420p -c:a aac -b:a 192k siyah_tasiyici.mp4
+   ```
+   Video referansı kuralları geçerlidir: 2–30 sn, toplam ≤ 30 sn, mp4 ya da mov, 24–60 fps. Siyah video yüz içermez, yüz kontrolüne takılmaz.
+2. **Prompt'ta videoyu yalnız ses için bağla:**
+   ```
+   @Video1 is the soundtrack: a black-screen video that carries the audio. Use it for the sound only, never for its picture, and keep the original audio from @Video1 unchanged. ZEYNEP speaks in exact sync with the audio in @Video1.
+   ```
+3. **Kaydın zaman çizelgesini yaz, yalnız sözleri değil.** İlk kelimeden önce ne oluyor, her replik, her duraklama ve süresi, son kelimeden sonra ne oluyor:
+   ```
+   She looks down for a second and a half, lifts her eyes to the lens and says {first line}, a one-second pause with her mouth closed and a small nod, then {second line}, then her mouth stays closed until the end.
+   ```
+   Sessizlik talimatı, içinde geçtiği cümlenin tamamına uygulanır. Replikleri ve duraklamaları tek bir pasajda tut, jestleri ayrı cümlelere yaz.
+4. **Süreyi tam saniyede eşitle.** Sesi tam saniyeye kırp ve üretim süresini aynı sayı yap. Arta kalan boşluğu model kendi müziğiyle doldurur.
+5. **Ağız ilk kareden okunur olsun:** orta ya da yakın plan, önden ya da 3/4 açı. Kamera geniş başlayacaksa ilk replik push-in'i beklesin.
+6. **Bir konuşma ya da şarkı performansını asla uzatma (extend).** Uzatma, sınırdan itibaren yeni bir şarkı ya da konuşma uydurur. Uzun kayıtları 10–12 sn'lik parçalara böl, her parçayı ayrı üret, kurguda birleştir.
+7. **Kurguda orijinal kaydı alta koy.** Çıktıdaki ses yine üretilmiş sestir. Yöntem ağzı ve zamanlamayı düzeltir, miksajı değil.
+
+**Daha basit deneme:** Sahne yakın plan ve sakinse aynı WAV'ı önce `@Audio1` olarak dene. Bu bazen yeterli oluyor. Melodi, kelime ya da zamanlama değişirse siyah video taşıyıcıya geç.
+
+### Ses referansında sahneleme kuralı [TOPLULUK]
+- **Her konuşma anını yakın plan yap.** Kaos (kovalamaca, rüzgâr, motor) konuşma anlarının **arasında** olsun, sırasında değil.
+- **Önce sesi kaydet, sonra çekimleri seslere göre planla.** Bir uygulayıcı replikleri telefonla, dışarıda, her biri için üç kez kaydetti. Çekim listesini bu kayıtların süresine göre kurdu. Tek üretimde iki replik de kelimesi kelimesine tuttu. Sonda hiç dudak senkronu aracı gerekmedi.
+- Konuşma anına sesin yakınlığını da yaz: `his voice close and clean, the ambience falls away`.
+
+### Karakter sesini tutarlı tutmanın üç yolu [TOPLULUK]
+| Yol | Nasıl | Ne zaman |
+|---|---|---|
+| **1. Sesi Seedance'e ürettir** | Seedance'te 6–10 sn'lik bir konuşma klibi üret. Sesi ayır ve sonraki tüm çekimlerde ses referansı yap. Model, kendi ses bankasından gelen bir sesi daha iyi tutuyor. | Varsayılan yol |
+| **2. Gerçek ses, siyah video** | Gerçek sesi siyah video taşıyıcıyla ver. 6 sn yerine **~30 sn** materyal ver ki tonlamayı öğrensin (bu, video referansı kotasının tamamını kaplar). Sık bozulan kelimeleri ve tüm sesleri içeren bir cümleyi kayda ekle. Kayıtta hiç geçmeyen bir kelime genel bir aksanla okunur. | Belirli, gerçek bir ses gerekiyorsa (kişinin izniyle) |
+| **3. Sonradan dudak senkronu** | Videoyu üret, gerçek sesi kurguda koy, ağzı bir lip-sync aracıyla yeniden eşle (sync.so, Higgsfield'da Sync Lipsync 3 vb.). Renk düzeltmesini senkrondan **önce** yap, yoksa ekleme yerleri belli olur. | Uzun anlatım, uzun diyalog, sesin birebir korunması şart |
+
+- Hangi yolu seçersen seç, **aksanı her çekimde aynı kelimelerle yaz** (Bölüm 6.7, madde 12).
+- **Duygusal doruk anlarında** (bağırma, yas, panik) Seedance'in kendi sesini koru. Bir film ekibinin karşılaştırmasında sonradan ses dönüştürme bu anları zayıflattı.
 
 ## 6.7 Diyalog ve dudak senkronu kuralları
 1. **Bir klipte tek konuşmacı, kısa replik** en güvenlisidir. Birden fazla konuşmacı varsa her repliğin kime ait olduğunu açıkça yaz. Konuşmayan kişi için "his lips stay closed" ekle.
@@ -424,6 +496,15 @@ Seedance 2.5 parantez türlerini sesin cinsini belirten etiket olarak okur:
 9. **Ses tınısı tutmuyorsa** sesi kelimelerle de tarif et **[RESMÎ]**: `Use the low, thick, warm, slightly grainy middle-aged male voice of @Audio1 to say …`. Repliğin üslubunu referans sesin üslubuna yakın tut.
 10. **Dudak senkronunu bozan durumlar:** uzun cümle, küçük ya da dönen yüz, ağzı kapatan el, iki kişinin aynı anda konuşması, aynı anda çok eylem ve kamera hareketi, arkada yüksek müzik.
 11. **İç ses (voice-over):** `ZEYNEP (V.O.) says: {…}` ve "her lips stay closed".
+12. **Aksanı her konuşmacı için, her çekimde aynı kelimelerle kilitle [TOPLULUK].** Ses referansı tınıyı sabitler, **aksanı sabitlemez.** Model kendinden emin ya da dramatik repliklerde İngiliz aksanına kayıyor. Bir ekipte üç kişilik bir çekimin iki denemesinde her seferinde farklı bir karakter İngiliz aksanına kaydı. Kilit örneği: `relaxed modern AMERICAN accent, never British`. Bir testte "American English" yazmak İngiliz tonuna itti, yalnız "American" düzeltti.
+13. **Model sesi görselden tahmin eder [TOPLULUK].** Ses referansı yoksa model, karakterin görünüşüne göre bir ses ve aksan "seçer". Sesi kelimelerle tarif et ya da referans ver.
+14. **Birden fazla konuşmacıda her birine ayrı ses referansı ver ve sırayla eşle [TOPLULUK]:** `his voice matching the FIRST audio reference … her voice matching the SECOND audio reference`. Resmî kalıp (`voice timbre references Audio n`) ile aynı mantık.
+15. **Dinleyen kişiye tepki ver [TOPLULUK]:** ağzı kapalı, tek küçük tepki, gözleri konuşanda.
+16. **İfadenin ne kadar süreceğini yaz [TOPLULUK].** Yüzler yaklaşık 4 sn içinde nötre döner: `keeps the grin from the first frame to the last`. Ruh hâli kelimeleri modelin varsayılan ciddi yüzüne yenilir, **davranışı** yaz (`both are laughing`).
+17. **Oyunculuk talimatını sıfatla değil, durumla yaz [TOPLULUK]:** "sakin" yerine `(she has just noticed her department's name is missing from the report)`.
+18. **Seedance'in tipik diyalog hatası EKLEMEDİR [TOPLULUK]:** uydurma giriş sözleri, iki kez söylenen cümleler, eklenmiş hitaplar. Kontrolü iki yönlü yap (Bölüm 6.12).
+19. **Zor isimleri prompt'un her yerinde fonetik yaz [TOPLULUK].** Aksiyon metnindeki isim de konuşmaya sızar. Bir örnekte "Tk" kısaltması "tea cake" diye okundu.
+20. **Klip başına 3–5 kelime kuralı kaynaktan kaynağa değişir.** Bir uygulayıcı 5 kelimeden uzun replikte senkronun bozulduğunu, başkaları saniyede 2–3 kelimenin çalıştığını yazdı. Önce 5–8 sn'lik, tek konuşmacılı, kesmesiz bir klipte kendi dilinle test et.
 
 ## 6.8 Müziği gerçekten kapatmak [RESMÎ]
 "No BGM" yazmak bazen yetmez. Model bazı efektleri müziğe çevirebilir. Prompt'un **başına** şu politikayı koy ve **sonunda tekrarla**:
@@ -446,6 +527,45 @@ Yine de müzik gelirse kurguda vokal ayırma (stem separation) ile müziği temi
   - `Keep the picture and camera work of @Video1 unchanged; replace the background music with @Audio1.`
   - `Only edit the man's dialogue in @Video1: change it to {Don't come over here}, with an American English accent. Keep everything else unchanged.`
 - **Dublaj veya çeviri** (desteklenen dillere): Tüm replikleri zaman çizelgesiyle ver, "kaynak dilde hiçbir söz kalmasın, altyazı olmasın, dudaklar kelime kelime eşleşsin" kabul ölçütlerini yaz (şablon T9).
+- **[TOPLULUK] Tek kelime bozuksa klibi baştan üretme:**
+  1. Bozuk kelimeyi aynı sesle yeniden söylet (Higgsfield'da Seed Audio, ElevenLabs vb.) ve kurguda değiştir.
+  2. Yüz görünüyorsa ağzı bir lip-sync modeliyle yeniden eşle.
+  Bir yapımcıda bu, klibi yeniden üretmenin yaklaşık sekizde biri kadar tuttu.
+- **[TOPLULUK] Yalnız görüntü yanlışsa iyi sesi koru:** Eski çekimin sesini yeni görüntüye taşı ya da `edit` ile yalnız görüntüyü değiştir.
+
+## 6.11 Şarkı söyletme ve müzik klibi [TOPLULUK]
+- **Tam miksi değil, yalnız vokali ver.** Davul ve bas çalarken model bunu şarkı sanıp ağız uydurur, enstrümantal arada da ağız oynar. Vokali ayır (DaVinci Resolve → Fairlight → "Voice Isolation" ya da bir stem ayırma aracı). Tam miksi kurgu için sakla.
+- **Kelime kelime milisaniye zamanları yazma.** Ses dosyası zaten eksiksiz bir saattir. İkinci bir saat eklemek (`force (0.32–0.74s)` gibi) iki saati yarıştırır, model ikisinin ortasını bulur. Sözleri de tekrar yazma. Prompt'a ses, kimlik, çerçeve ve tam saniyelik vuruşlar girer.
+- Bu yöntemde vokal `@Audio1` olarak verildi ve çalıştı. Senin denemende melodi yeniden yazılırsa siyah video taşıyıcıya geç (Bölüm 6.6).
+- **Klibi tek üretimde yapma.** 2–3 sn'lik çekimler planla, her çekime tek iş ver:
+  - **Ağzın göründüğü çekimler:** sabit orta yakın plan, baş sabit, arkada kimse yok, eller aşağıda.
+  - **Enerji çekimleri** (yürüyüş, kalabalık, alçak açı): ağız görünmesin (arkadan, yandan, çene altından). Kamera serbest.
+- **Vokali çekim uzunluğunda parçalara böl.** Kelime ortasından değil, vuruştan kes. Her parça o çekimin `@Audio1`'i olur ve çekimin süresini belirler.
+- **Kurguda modelin seslerini sustur,** orijinal masterı alta koy. Kesmeleri ana vuruşa denk getir. Kelime ortasındaki kesme, ağız doğru olsa bile hata gibi görünür.
+- **Enstrümantal arada** `her lips close and stay closed` yaz. **Uzun tutulan notada** `her mouth stays open in one wide shape instead of flapping`.
+- **Şarkı için negatif satır:** `mouth moving during the instrumental break, chewing motion, flapping lips on held notes, invented lyrics, added music, background characters singing along, anyone but the lead singing`.
+- **Gerçek şarkı sözü kullanma.** Telifli, model de zaten doğru söyleyemiyor. Kendi sözünü yaz.
+- Bir şarkı bozuk çıkarsa yalnız o 2 sn'lik çekimi yeniden üretirsin, bütün klibi değil.
+
+## 6.12 Diyalog kalite kontrolü [TOPLULUK]
+1. **Her klibi Whisper ile metne dök ve senaryoyla iki yönlü karşılaştır:** eksik kelimeler **ve** senaryoda olmayan fazladan kelimeler. Tek yönlü kontrol, uydurma bir satırı %100 geçer sayabilir. Bir film bu yüzden anlamsız bir replikle yayımlandı.
+2. **Önce sessiz bölümleri at** (yaklaşık −45 dBFS altı). Whisper sessizliğin üstüne kelime uydurur ("izlediğiniz için teşekkürler" gibi). `condition_on_previous_text=False` kullan. Sesin olup olmadığını transkriptle değil, ses seviyesiyle anla.
+3. **İki model karşılaştırması:** Whisper `small` ve `medium` aynı yerde farklı kelime veriyorsa o noktada ses bozulmuştur. Yazar senaryoyu bildiği için kulakla bunu kaçırır.
+4. **Transkriptin yakalayamadıkları:** yanlış kişinin konuşması ve bozuk özel isimler. Bunlar için izle.
+5. **Dudakları kontrol et:** m, b ve p'de dudaklar kapanıyor mu? f ve v'de üst dişler alt dudağa değiyor mu? Ağız son hecede bitiyor mu? Bir kez sesli, bir kez sessiz, bir kez yarım hızda izle. İlk yarısı doğru olup sona doğru kayan klipleri ara.
+6. **Belirtiye göre düzelt:**
+   - Ağız geç başlıyor → sesteki baştaki sessizliği kes.
+   - Ağız giderek kayıyor → cümleyi kısalt.
+   - Ağız genel ve belirsiz → yüzü büyüt.
+   - Yanlış kişi konuşuyor → fazla yüzleri çıkar ya da konuşmacıyı açıkça etiketle.
+   - Her denemede tek değişken değiştir: ses, kaynak kare **ya da** prompt.
+
+## 6.13 Kurguda ses [TOPLULUK]
+- **Seviyeleri LUFS ile ayarla.** Müzik diyalogdan yaklaşık 15 dB, ambiyans yaklaşık 16 dB aşağıda olsun. Diyalog sırasında müzik ve ambiyans grubunu sidechain kompresörle kıs. Bu, müziğin replikleri boğmasına karşı en etkili çözüm.
+- **Karakterlerin seviyelerini ayrı ölç.** TTS sesleri çok farklı seviyelerde gelir.
+- **Birleştirmeden önce tüm parçaların sesini aynı biçime getir:** aynı örnekleme hızı, aynı kanal sayısı, video uzunluğuna eşit ses. Mono bir dizide tek bir stereo parça, filmin geri kalanını yarım hızda çaldırabilir. Seedance çıktısı stereodur, TTS dosyaları çoğu zaman mono. Bitmiş dosyada senkronu üç noktada kontrol et.
+- **Ortam sesi sabit, sessiz ve koyu olsun.** Tıkırtı, damla ve cıvıltı en çok dikkat dağıtan sesler, üreticiler bunları istenmeden ekliyor.
+- Bir test ekibine göre en kullanışlı yerel ses **ortam ve mekanik efektler** oldu. Müzik ve diyaloğu sonradan kontrol etmek daha kolaydı.
 
 ---
 
@@ -580,14 +700,30 @@ Genelde olumlu tarif tercih edilir. Şu durumlarda olumsuz kısıt **işe yarar*
 
 | Plan | Yöntem | Ne zaman |
 |---|---|---|
-| **A: Ses önce** | Türkçe repliği önce bir seslendirme aracında (ElevenLabs vb.) üret ve kuru WAV olarak indir → `@Audio1` olarak ver → prompt'a repliği ve `voice timbre and timing follow @Audio1` yaz → **kurguda orijinal WAV'ı videonun altına koy.** | Replik birebir doğru olmalıysa (dizi, reklam). **En güvenli yol.** |
+| **A: Ses önce, siyah video taşıyıcı** | Türkçe repliği önce bir seslendirme aracında (ElevenLabs vb.) üret, kuru WAV olarak indir, **tam saniyeye kırp** → siyah video taşıyıcıya koy (Bölüm 6.6) → `@Video1`'i "yalnız ses için, orijinal ses değişmeden" bağla → yakın plan, az hareket, replik ve duraklamaların zaman çizelgesi → **kurguda orijinal WAV'ı videonun altına koy.** Daha basit deneme: aynı WAV'ı `@Audio1` olarak ver (yakın planda bazen yeterli). | Replik birebir doğru olmalıysa (dizi, reklam). **En güvenli yol.** |
 | **B: Doğrudan dene** | `speaks Turkish, natural Istanbul accent: {kısa replik}` + Bölüm 6.7 kuralları. Kısa bir klipte (480p taslak) test et, kelimesi kelimesine dinle. | Kısa ve basit repliklerde |
 | **C: Sonradan dublaj** | Videoyu diyalogsuz ya da İngilizce üret → kurguda Türkçe seslendirme ekle → gerekirse ayrı bir dudak senkronu aracı kullan. | Konuşan yüz küçükse ya da uzaktaysa |
 | **D: Hikâyeyi görselle anlat** | Diyalogu en aza indir, duyguyu oyunculuk ve sesle ver. | Her zaman iyi bir önlem |
+| **E: Konuşan avatar [PLATFORM]** | Uydurma bir karakterin tek portresi + Türkçe ses kaydı → konuşan video (WaveSpeed'de "Seedance 2.5 Talking Avatar", 480p/720p, sesin ilk 120 sn'si). Çıktıdaki ses orijinalden farklı olabilir, kurguda orijinali bindir. Kamera ve arka plan sade kalır, geniş çekimlerle araya kes. | Uzun, sabit kameralı monolog |
 
 - Her Türkçe repliği **kelimesi kelimesine** kontrol et. Ses ile dudakları m, b ve p seslerinde ayrıca kontrol et.
 - **Prompt'un geri kalanı İngilizce kalır.** Sadece replik Türkçe yazılır.
 - Türkçe karakterleri (ç, ğ, ı, İ, ö, ş, ü) olduğu gibi yaz. Çeviriyi parantez içinde ekleme. Ekleme, iki dilin karışmasına ve altyazıya yol açabilir.
+- **Dil kilidi [TOPLULUK, Japonca'dan uyarlama]:** Bir film ekibi Japonca diyaloğu ilk denemede şu iki adımla tutturdu: (1) ses referanslarını ana dili Japonca olan seslendirmen seslerinden üretilmiş Japonca TTS'ten kesti, (2) prompt'a `speaks his lines in natural fluent native JAPANESE, every word in the Japanese language, never English` yazdı. Türkçe için uyarlaması: Türkçe ana dilli bir TTS sesi seç ve `speaks in natural fluent native TURKISH, every word in the Turkish language, never English` yaz. Japonca resmî olarak destekleniyor, Türkçe desteklenmiyor. Bu kilit Türkçede test edilmedi.
+
+### Türkçe replik bozulma tipleri (Japonca dizi deneyiminden) [TOPLULUK]
+Bir Japon yapımcı, 15 kliplik bir dizide 3 klibi replik bozulduğu için yeniden üretti. Bozulmaları dört tipe ayırdı. Aynı mantık Türkçede de işe yarayabilir. Türkçe örnekler öneridir, test edilmedi.
+
+| Tip | Japonca deneyim | Çözüm | Türkçe için öneri |
+|---|---|---|---|
+| 1. Kısa kelime yanındakine yapışır | Tek heceli isim, sayı birimi ya da eksiz yan yana isimler başka kelime gibi duyuldu | Kelime ya da ek ekleyerek sesi uzat | "Su ver." yerine "Bana biraz su ver." Tek heceli kelimeleri yalnız bırakma. |
+| 2. Nadir kelime yanlış okunur | Az kullanılan bir terim üç farklı şekilde okundu | Günlük bir kelimeyle değiştir | Teknik, resmî ya da yabancı kökenli kelime yerine gündelik karşılığı |
+| 3. Replik başına "ee", "o" ya da nefes eklenir | Repliğin başına ünlem ve nefes geldi | Ses talimatına bir cümle ekle | `No interjection or breath before the line.` |
+| 4. Çok kısa replik bozulur | Kısa bir tehdit cümlesi tek bir sese dönüştü | Repliği kısaltma, oyunculuk talimatını durumla yaz | "Sıra sende." yerine "Şimdi sıra sende, anladın mı?" |
+
+- **Bozulmayı ölç:** Whisper `small` ve `medium` farklı kelime veriyorsa ses bozuktur (Bölüm 6.12).
+- **Önce kısa test:** 480p, 5–10 sn, bir iki Türkçe replik. Transkripti senaryoyla karşılaştır. Böylece hem replik başarısını hem kredi tüketimini öğrenirsin.
+- 2.0'da 4 heceli bir Japonca replik üç denemenin üçünde bozuldu, 2.5'te aynı tür replikler tuttu. Türkçe 2.0 testi bozuksa 2.5'i ayrıca dene.
 
 ---
 
@@ -606,6 +742,11 @@ Genelde olumlu tarif tercih edilir. Şu durumlarda olumsuz kısıt **işe yarar*
   - Girdi zaten Seedance 2.5 çıktısıysa fark olmaz.
   - Süre kesin olmalıysa referans moduna geç ve süreyi belirt (içerik biraz değişebilir).
 - **Oran değiştirme** (16:9'u 9:16'ya çevirme gibi): Düzenleme modu yeni alan uydurabilir. **Referans modunu** kullan ve çekim çekim, kare kare zaman eşleşmesini ve içeriğin eksiksizliğini ayrıntılı yaz.
+- **[TOPLULUK] Kaynak video ile referans video aynı şey değildir.** Kıyafet değişikliği isteyip yeni bir karakter, oda ve kamera hareketi geldiyse görev referans olarak kurulmuştur. Görev tipini `edit`'e sabitle. Gevşek yazılmış bir düzenleme `auto`'da yepyeni bir klip olarak dönebiliyor.
+- **[TOPLULUK] Uzatma ve düzenleme fiilleri aynı prompt'taysa uzatma kazanır.** İki işi ayrı çağrılara böl.
+- **[TOPLULUK] Düzenleme çıktısı sabit bir gecikme yerine kayabilir.** Bir örnekte 328 karelik girdiden 321 kare döndü, ses-görüntü 7 kareye kadar öne geçti. Orijinalle kare kare yeniden hizala, tek bir baş boşluğu ekleyerek değil.
+- **[TOPLULUK] Düzenleme kadrajı korur.** Bir şeyin yerini değiştirmek istiyorsan düzenleme değil, ana çekimden yeni bir açı üret.
+- **[RESMÎ, Dreamina kılavuzu] Düzenleme formülü:** [değişecek nesne] + [eylem ve değişim] + [hangi saniyelerde]. Örnek: `Modify everything from 0 to 8 seconds of the video. Change the whale to a white dragon. Remove the BGM.` Yeşil perde için: `Change the white background in all frames from 0–5 s to a green screen. Remove the sound.`
 
 ## 8.2 Video uzatma (extend) [RESMÎ]
 - **Ayarlar:** `ratio: adaptive`, süre 4–30 ya da -1, girdi ve çıktı `mov`.
@@ -621,6 +762,21 @@ Genelde olumlu tarif tercih edilir. Şu durumlarda olumsuz kısıt **işe yarar*
   - Gerekirse önce videoyu beyaz 3D modele dönüştür, sonra uzat.
 - **Her uzatma turunu ayrı bir süreklilik kontrolü say.** Yüz, yön, renk sıcaklığı, ses seviyesi ve ortam sesi geçişlerini kontrol et.
 - **[PLATFORM] Higgsfield:** `extension_mode: forward/backward` zorunlu.
+- **Uzatma prompt'unun sırası [TOPLULUK]:** (1) bunun @Video1'den bir uzatma olduğunu söyle, (2) bitiş durumuna uyan tek cümle, (3) yalnız yeni eylem, (4) değişmeyecekleri tekrar et.
+  ```
+  Extend the video. Continue from @Video1 for another 10 seconds, keeping subjects, scene, look and sound consistent.
+  Pick up from the last two seconds of @Video1: she still faces camera-right, mic in her left hand, top light from upper left, camera held on a waist-up medium shot.
+  New action: [only the new action]. End state: [the pose or place the clip lands on].
+  No wardrobe changes, face changes, teleports, new subtitles or new BGM. Same location sound.
+  ```
+- **Görünüşü yeniden tarif etme [TOPLULUK].** "Kısa siyah saç, kırmızı ceket" yazmak kostüm değişikliği gibi okunabilir.
+- **Bitiş durumunu yaz [TOPLULUK].** Modelin varacağı bir hedef olsun.
+- **Ses kilidi koy [TOPLULUK].** Yoksa görüntü devam ederken müzik baştan başlar.
+- **Yalnız kullanılabilir bir sondan uzat [TOPLULUK].** Okunur poz, sabit kamera, bozuk uzuv ve yüz kayması yok. Bozuk sonu uzatmak hatayı ana kayda yazar. Aksiyon, dans ve kovalamaca uzatmayı sever. Duygusal yakın plan ve ürün çekiminde yeniden üretim daha temiz.
+- **Mekânı uzatma içinde değiştirme.** Kamera oraya yürümüyorsa ya da bir kapıda durmuyorsa yeni mekân için yeni tur başlat.
+- **Konuşma ya da şarkı performansını uzatma** (Bölüm 6.6).
+- **Beğenilen bir çekime yeni bir vuruş eklemek için en iyi araç uzatmadır [TOPLULUK].** Tek bir şeyi değiştirmek için düzenleme kullan.
+- **[PLATFORM] Dreamina:** "Extend" düğmesi yalnız 30 sn ve altındaki videolarda var. İç içe uzatmayla en fazla 60 sn.
 
 ## 8.3 İki videoyu bağlama (seamless transition) [RESMÎ]
 ```
@@ -685,6 +841,34 @@ Turn all images into a one-click video. The image order can be freely arranged. 
    - Sesi eşitle, sona fade-out koy.
    - Gerekirse orijinal seslendirme dosyalarını bindir.
 9. **Kayıt tut:** prompt, seed, referans sırası ve sonuç notu. Başarılı ayarları yeniden kullan.
+10. **Önce animatik [TOPLULUK]:** Bütün filmi sabit kareler ve TTS ile (neredeyse ücretsiz) kur. Notları orada al, pahalı video üretimini onaydan sonra yap. Sesleri çekimden **önce** seç ve senaryonun tamamını seslendir. Sesleri sonradan uydurmak bir film ekibinin en çok zaman kaybettiği iş oldu.
+
+**Revizyon yasaları [TOPLULUK, 10 filmlik bir yapım oyun kitabından]:**
+- **Yeniden üretim geriler.** Bir hatayı düzeltir, başka bir şeyi bozar: ses, yüz, kamera. %95'i iyi olan bir çekimi kırp, dublaj yap ya da kabul et. Eski çekimleri sürümlü klasörlerde sakla, geri dönmek tek satırlık iş olsun.
+- **İyileştirmelerin çoğu geri dönüş ve silmedir.** Bir filmde iyileştirmelerin yaklaşık %80'i daha eski bir çekime dönmek ya da çekim silmekti.
+- **En ucuz çözümü seç:** kırpma ücretsiz, dublaj ucuz, yeni kare birkaç kredi, yeni çekim en pahalı. Önce notun gerçekten kırpma, dublaj ya da miks sorunu olup olmadığına bak.
+- **İki başarısız yeniden yazımdan sonra olayı değiştir.** Yeniden sahnele ya da olayı kadraj dışına al.
+- **Aynı hata iki kez çıkıyorsa başlangıç karesine bak. Kare prompt'u yener.** Karedeki yanlış prop, eksik konuşmacı ya da imkânsız yerleşim her yeniden üretimde kalır.
+- **Ayrı üretimleri tek sürekli sahnede birleştirme.** Bir çekimin içinde kesmek sorun değil. Aynı sahnenin farklı üretimlerini birleştirmek ise set, ışık ve yerleşim kaydığı için kırık görünür.
+- **Yeni kare adaylarını tek prompt'un farklı seed'lerinden değil, farklı prompt'lardan üret.** Aynı prompt'un seed'leri neredeyse aynı çıkıyor.
+- **30 sn'lik kusurlu bir çekimi hemen atma.** İçinden kullanılabilir parçalar çıkabilir.
+
+**2.0'dan 2.5'e geçiş [TOPLULUK]:**
+- 2.0 prompt'ları 2.5'e birebir taşınmıyor. Bir 2.0 prompt'u 2.5'te bozuk, titrek sonuç verdi.
+- 2.5 saniyelik hızlı kesme isteklerine direniyor. Sahnelere nefes alacak süre ver. Başlangıç için 15 sn'ye 3–4 anlamlı vuruş.
+- Bir dizi ilk kare omni referansla birlikte verilince çekimler yanlış sırada geldi. Sırayı prompt metninde açıkça yaz.
+
+**Toplu izlemede dizi hissini bozan dört tip [TOPLULUK]:** Bunlar tek tek klipte hata gibi görünmez, ama arka arkaya izleyince göze batar.
+- Konuşulan kişiyle göz hizası tutmuyor.
+- Karakter kameraya doğru reklam gibi yürüyor.
+- Kesmesiz akan uzun plan.
+- Reklam gibi büyük, açık oyunculuk.
+
+**Prompt kelime tuzakları [TOPLULUK]:**
+- **Yalnız görünmesi gereken kişileri an.** Stil satırındaki "real child actors" gibi bir ifade boş çekimlere çocuk koydu. Boş mekân için: `completely alone, no other people anywhere in frame`.
+- **"Painting"** duvarda çerçeveli tablo üretir. Tam kare için: `filling the entire frame edge to edge, no frame`.
+- **İngiliz İngilizcesi kelimeler nesneye dönüşebilir.** "Torch" yanan meşale olur, `flashlight` yaz.
+- **Ayırt edici özellik yaz, tip yazma.** "Distinguished villain" tarifi gerçek bir oyuncuya benzeyen bir yüz üretti.
 
 ---
 
@@ -716,6 +900,7 @@ AUDIO: Quiet kitchen room tone, <a wall clock ticking>, <a chair creaks once at 
 CONSTRAINTS: Single continuous take inside each shot, no extra cuts. Only these two people exist in the video; no duplicate characters. Normal human eyes.
 ```
 **Ayarlar:** referans görevi, 12 sn, 16:9, 720p, ses açık. **Kurguda:** @Audio1'in orijinal WAV'ını Shot 2'nin altına koy.
+**Senkron tutmazsa:** @Audio1 yerine siyah video taşıyıcı kullan (şablon T15). Aksan kilidi ekle: `ZEYNEP speaks in natural fluent native Turkish, every word in Turkish, never English.`
 
 ### T3: Ürün reklamı (ürün görseli + mekân + hareket videosu + müzik)
 ```
@@ -746,6 +931,7 @@ Shot 2 [4-7s]: close-up, handheld, the SINGER sings to the lens. Hard cut.
 Warm golden-hour light, light film grain. No subtitles, no lyrics on screen, no extra people.
 ```
 **Not:** Şarkının birebir aynısı gerekiyorsa kurguda orijinal parçayı üstüne koy. Video zaten ritme göre kesildi (Bölüm 6.6).
+**Karakter şarkıyı söyleyecekse** bu şablon yerine T16'yı kullan: tam miks değil yalnız vokal, kısa çekimler (Bölüm 6.11).
 
 ### T5: Yalnız ses referansı (2.5'e özgü)
 **Yükleme:** @Audio1 = ambiyans kaydı, @Audio2 = müzik (toplam ≤ 30 sn).
@@ -830,6 +1016,33 @@ Audio: no music; on-camera voice with accurate lip-sync; [room sounds]. All spee
 
 ---
 
+### T15: Birebir kayda dudak senkronu (siyah video taşıyıcı) [TOPLULUK]
+**Hazırlık:** Repliği kuru WAV olarak hazırla, tam saniyeye kırp (örnek 8 sn). Bölüm 6.6'daki ffmpeg komutuyla siyah videoya koy. **Yükleme:** @Image1 = karakter yüz, @Image2 = kıyafet, @Image3 = mekân, @Video1 = siyah taşıyıcı.
+```
+A cinematic live-action shot: ZEYNEP sits at a kitchen table at night and speaks calmly to camera.
+@Image1 is ZEYNEP: refer to it for her face and hair only. Her clothes come from @Image2 and her pose from this text.
+@Image2 is ZEYNEP's outfit: a green wool coat over a white shirt. She wears exactly this.
+@Image3 is the kitchen: refer to it for the environment, the light and the color grade only.
+@Video1 is the soundtrack: a black-screen video that carries the audio. Use it for the sound only, never for its picture, and keep the original audio from @Video1 unchanged. ZEYNEP speaks in exact sync with the audio in @Video1.
+One continuous shot, no cuts. Locked medium close-up at eye level, face toward camera, mouth clearly visible from the first frame.
+For the first second she looks down at the letter in her hands. She lifts her eyes to the lens and says {first line}, then a one-second pause with her mouth closed and a small nod, then {second line}. After the last word her mouth stays closed until the end; she keeps looking at the lens.
+She speaks in natural fluent native Turkish, every word in Turkish, never English. No interjection or breath before the first line.
+Sound: the audio of @Video1 exactly as it is, with quiet room tone underneath. No BGM, no voiceover, no added music. No subtitles, no on-screen text, no logo, no watermark. Her face stays stable without deformation.
+```
+**Ayarlar:** referans görevi, süre = sesin tam saniyesi (8), 720p, ses açık. **Kurguda:** orijinal WAV'ı alta koy, model sesini kapat. **Uzatma yapma.** Daha uzun konuşmayı 10–12 sn'lik parçalara böl.
+
+### T16: Şarkı söyleyen karakter (yalnız vokal, kısa çekim) [TOPLULUK]
+**Hazırlık:** Vokali şarkıdan ayır. Vuruştan keserek 2–3 sn'lik parçalara böl. Her çekim kendi parçasıyla ayrı üretilir. **Yükleme:** @Image1 = 4 panelli karakter sayfası (ön, yan, arka, yüz yakın planı), @Audio1 = bu çekimin vokal parçası.
+```
+A 3-second music-video performance shot, 9:16 vertical, one continuous take, no cuts.
+The singer is locked to @Image1 in every frame: [look]. Her face, jaw and lip shape must not change.
+@Audio1 is the only clock in this video. Her mouth follows @Audio1 and nothing else in the frame follows it.
+Locked medium close-up at eye level, mouth unobstructed. She sings straight into the lens from the first frame, chin level, head steady; her shoulders and hands carry the beat, her head does not. On a long held note her mouth stays open in one wide shape instead of flapping. If the vocal drops out, her lips close and stay closed.
+[light, location]. No one else in frame.
+Avoid: mouth moving during the instrumental break, chewing motion, flapping lips on held notes, invented lyrics, added music, voiceover, anyone but the lead singing, face morphing, wardrobe swap, cutaway.
+```
+**Enerji çekimleri** (yürüyüş, kalabalık) için ağzın görünmediği açılar seç (arkadan, yandan). **Kurguda:** model seslerini kapat, orijinal masterı alta koy, kesmeleri ana vuruşa denk getir.
+
 # BÖLÜM 11: KONTROL LİSTELERİ
 
 **Üretmeden önce:**
@@ -845,6 +1058,9 @@ Audio: no music; on-camera voice with accurate lip-sync; [room sounds]. All spee
 - [ ] "No subtitles", müzik kararı ve logo/filigran yasağı yazılmış.
 - [ ] Prompt yaklaşık 1000 kelimenin altında. Gizli yeniden tasarım ve aşırı duygu kelimeleri yok.
 - [ ] Ses referansı varsa ses üretimi açık.
+- [ ] Her konuşmacının aksanı ve dili yazılmış. Ses referansı aksanı sabitlemez.
+- [ ] Birebir ses gerekiyorsa siyah video taşıyıcı hazır ve süre tam saniye (6.6).
+- [ ] Hareket ve kamera için verilen video referanslarının sesi kapalı.
 - [ ] Pahalı işse önce taslak.
 
 **İzlerken** (bir kez sesli, bir kez sessiz, bir kez yarım hızda):
@@ -852,10 +1068,13 @@ Audio: no music; on-camera voice with accurate lip-sync; [room sounds]. All spee
 - [ ] Taraf değişti mi? Prop durumu değişti mi? Kopya karakter var mı?
 - [ ] Kesmeler planlanan yerde mi, fazladan kesme var mı?
 - [ ] Replikler kelimesi kelimesine doğru mu? Ağız m, b ve p seslerinde kapanıyor mu? Doğru kişi mi konuşuyor?
+- [ ] Senaryoda olmayan fazladan kelime ya da cümle var mı? (Whisper ile iki yönlü kontrol, 6.12)
+- [ ] Aksan her çekimde aynı mı?
 - [ ] İstenmeyen müzik, altyazı, yazı ya da logo çıktı mı?
 - [ ] Abartılı mimik ya da parlayan göz var mı?
 - [ ] Arka plandaki figüranlar şekil değiştirdi mi?
 - [ ] Son 1–2 saniyede görüntü ya da ses bozulması var mı? (Kurguda kırpılabilir.)
+- [ ] Klipleri arka arkaya izle: göz hizaları, oyunculuk tonu ve kesme ritmi dizi gibi mi? (Bölüm 9)
 
 ---
 
@@ -904,6 +1123,28 @@ Audio: no music; on-camera voice with accurate lip-sync; [room sounds]. All spee
 | Arka plandaki kişiler şekil değiştiriyor | Uzun klip, kalabalık | Figüranları azalt, klibi kısalt, son saniyeleri kırp **[TOPLULUK]** |
 | Abartılı "YouTuber" mimikleri | Varsayılan oyunculuk tonu | "Natural, understated acting, no exaggerated expressions" |
 | Plastik ya da CGI cilt | Doku tarifi yok | "unretouched skin, visible pores, film grain, NOT CGI sheen" |
+| Ses referansı verdim ama melodi ya da zamanlama değişti | Ses referansı tını olarak okunur, zaman çizelgesine konmaz | Siyah video taşıyıcı, yakın plan, tam saniye süre, kurguda orijinali bindir (6.6) **[TOPLULUK]** |
+| Ses referansı geniş ve hareketli sahnede tutmadı | Sahnedeki kaos sesi yeniden yazdırıyor | Konuşmayı yakın plana al, kaosu konuşmaların arasına koy (6.6) **[TOPLULUK]** |
+| Enstrümantal arada ya da uzun notada ağız oynuyor | Tam miks verilmiş | Yalnız vokal stem ver. Arada "lips close and stay closed" (6.11) **[TOPLULUK]** |
+| Karakter İngiliz aksanına kaydı | Ses referansı aksanı sabitlemez | Her çekimde aksan kilidi: `AMERICAN accent, never British` (6.7) **[TOPLULUK]** |
+| Fazladan cümle, hitap ya da giriş sözü eklendi | Seedance'in tipik diyalog hatası | İki yönlü Whisper kontrolü, kurguda kes ya da yeniden üret (6.12) **[TOPLULUK]** |
+| Replik başında "ee", "o" ya da nefes | Model ünlem ekliyor | `No interjection or breath before the line.` (7.10) **[TOPLULUK]** |
+| Çok kısa replik tek sese dönüştü | Kısa replik | Repliği uzat, oyunculuk talimatını durumla yaz (7.10) **[TOPLULUK]** |
+| Referans videodaki kişinin kimliği geldi | Referans modu videodaki kişiyi de kopyalar | Hareket referansında AI üretimi kişi ya da kil model kullan (5.7) **[TOPLULUK]** |
+| Eski konuşma yeni videoya sızdı | Referans videonun sesi açık | `ffmpeg -an` ile sesi kaldır (5.7) **[TOPLULUK]** |
+| `E005` "flagged as sensitive" | Çoğunlukla referanstaki yakın plan yüz | Referansları tek tek dene. Uydurma karakterde daha geniş kadraj. Gerçek kişi için resmî yol (2.7) **[TOPLULUK]** |
+| "may be related to copyright restrictions" | Çıktı korunan bir esere benziyor | Marka, karakter ve film adlarını, filmden alınmış kareleri çıkar (2.7) **[TOPLULUK]** |
+| Tekrarlayan çıplak "failed" | Ünlüye kaymış referans yüz ya da defalarca gönderilmiş aynı dosya | Referansları tek tek test et, yüzü ayırt edici özelliklerle yeniden üret, aynı dosyayı tekrar gönderme (2.7) **[TOPLULUK]** |
+| Düzenleme sonrası ses-görüntü kayıyor | Düzenleme çıktısı kare kare kayabiliyor | Orijinalle kare kare yeniden hizala (8.1) **[TOPLULUK]** |
+| Uzatmada müzik baştan başladı | Ses kilidi yok | `Same location sound, no new BGM.` (8.2) **[TOPLULUK]** |
+| Uzatmada kostüm değişti | Görünüş yeniden tarif edilmiş | Görünüşü tekrar yazma, son iki saniyeyi tarif et (8.2) **[TOPLULUK]** |
+| Kasıtlı ıskalama ya da beceriksizlik olmuyor | Model işi başarıyla bitirmeye meyilli | Kaba bir 3D kil önizleme videosunu hareket ve kamera referansı yap (5.7) **[TOPLULUK]** |
+| UI, harita ya da etiketteki küçük yazı bozuk | Küçük yazı hâlâ zayıf | Küçük yazıyı kurguda ekle **[TOPLULUK]** |
+| "Soğuk bakış" isteğine gülümseme geldi | Duygu kelimesi yanlış okundu | Duyguyu fiziksel davranış ve durumla yaz (6.7) **[TOPLULUK]** |
+| Havada süzülen kişiler donuk kaldı | Fizik ve çoklu özne zayıf | Kişi sayısını azalt, hareketi tek tek tarif et ya da hareket referansı ver **[TOPLULUK]** |
+| Boş mekâna istenmeyen insan geldi | Prompt'taki kişi kelimeleri birini çağırıyor | `completely alone, no other people anywhere in frame` (Bölüm 9) **[TOPLULUK]** |
+| Birleştirilmiş filmin bir kısmı yarım hızda | Mono ve stereo parçalar karışık | Birleştirmeden önce tüm sesleri aynı biçime getir (6.13) **[TOPLULUK]** |
+| Hızlı aksiyonda vücut ve yüz eriyor ("morphing") | 2.5'te hızlı aksiyon hâlâ zayıf | Aksiyonu yavaşlat ya da kesmelerle ima et. Upscale bunu düzeltmez. **[TOPLULUK]** |
 
 **Beklenti [TOPLULUK]:** 10 bölümlük bir AI dizisinde üretimlerin yaklaşık %26'sı kullanılamadı. Başlıca nedenler: hızlı hareket, el–nesne etkileşimi, uç kamera açısı ve rastgele hatalar.
 
@@ -994,7 +1235,7 @@ Metinden video için: `bytedance/seedance-2.5/text-to-video`. Flash için: `byte
 
 ---
 
-# BÖLÜM 14: 25 ALTIN KURAL (özet)
+# BÖLÜM 14: 35 ALTIN KURAL (özet)
 
 1. Prompt İngilizce, kullanıcıyla Türkçe. Replik istenen dilde ve önünde dil etiketi.
 2. Görev tipini bilerek seç. Düzenleme ve uzatmada tetik kelimesi, `adaptive` ve (düzenlemede) `-1`.
@@ -1015,12 +1256,25 @@ Metinden video için: `bytedance/seedance-2.5/text-to-video`. Flash için: `byte
 17. Müzik istemiyorsan "Audio policy" bloğunu başta ve sonda kullan. "(no music)" yazma.
 18. "No subtitles, no text, no logos, no watermark" satırı her zaman bulunsun.
 19. Ses referansı: kuru WAV, 5–10 sn, mono, katmanlar ayrı dosyada, her dosyaya ayrı görev.
-20. Ses referansı birebir kopyalanmaz. Birebir ses gerekiyorsa kurguda orijinal dosyayı bindir.
-21. Türkçe konuşma resmî değil: sesi önce üret, referans ver, kurguda bindir.
+20. Ses referansı bir tariftir, kayıt değildir. Birebir zamanlama gerekiyorsa siyah video taşıyıcı kullan ve kurguda orijinal dosyayı bindir.
+21. Türkçe konuşma resmî değil: sesi önce üret, siyah video taşıyıcıyla ver, kurguda bindir.
 22. Pahalı işi önce 480p taslakla dene (yalnız Seedance 2.5, Flash'ta yok).
 23. Düzenleme ve uzatmada girdi ve çıktı `mov`. Birleşimde önceki klipten 6, sonrakinden 1 kare kırp.
 24. Karmaşık isteği adımlara böl. Bir seferde tek değişken değiştir.
 25. Çıktıyı 24 saat içinde indir. Prompt, seed ve referans sırasını kaydet.
+
+**Topluluk taramasından eklenenler:**
+
+26. Konuşmayı yakın plana, kaosu konuşmaların arasına koy.
+27. Aksanı her konuşmacı için, her çekimde aynı kelimelerle kilitle.
+28. Şarkıda yalnız vokal ver, milisaniye zamanı yazma, 2–3 sn'lik çekimlerle çalış.
+29. Her diyalog klibini iki yönlü Whisper kontrolünden geçir. Seedance kelime ekler.
+30. Yeniden üretim geriler: önce kırp, dublaj yap ya da eski çekime dön.
+31. İki başarısız yeniden yazımdan sonra sahneyi değiştir. Aynı hata iki kez çıkıyorsa başlangıç karesini düzelt.
+32. Uzatmada görünüşü yeniden tarif etme. Son iki saniyeyi tarif et, bitiş durumunu ve ses kilidini yaz.
+33. Video referanslarının sesini kapat. Referans videodaki kişi de kopyalanır.
+34. Reddedilince aynı dosyayı tekrar gönderme. Referansları tek tek test et.
+35. Platformun çözünürlük ve özellik sınırlarını başlamadan kontrol et (720p tavanı, ses kapatılamaması, referans türleri).
 
 ---
 
@@ -1048,3 +1302,19 @@ Metinden video için: `bytedance/seedance-2.5/text-to-video`. Flash için: `byte
 - [Bilhaber: Seedance 2.5 ile Kling 4.0 karşılaştırması (Türkçe diyalog testi)](https://bilhaber.com/seedance-2-5-vs-kling-4-0-hangi-yapay-zeka-daha-iyi)
 - [The Next Web: Seedance 2.5 duyurusu](https://thenextweb.com/news/bytedance-seedance-2-5-ai-video-4k-30-seconds)
 - Bu depodaki önceki araştırmalar: `docs/01`, `docs/02`, `docs/03` (Reddit, Hacker News, 10 bölümlük AI dizisinin hata kaydı, Vidney ve CreativeEdge testleri)
+
+**Topluluk taraması, 11 Aralık 2026 (tam liste: `docs/05-seedance-2.5-topluluk-taramasi.md`):**
+- [Tonpit: Ses referansı bir iz değildir, siyah video taşıyıcı testi (7 deneme)](https://www.tonpit.com/blog/seedance-2-5-lip-sync-real-recording)
+- [GenHQ: Seedance 2.5'te karakter sesini tutarlı tutmak](https://join.genhq.io/post/consistent-ai-voices-seedance-25)
+- [Wireflow: Gerçek sesi Seedance 2.5 videosuna koymak (yakın plan kuralı)](https://www.wireflow.ai/blog/real-voice-seedance-2-5)
+- [Zoya Anywhere: Karaktere şarkı söyletmek (vokal stem, kısa çekim)](https://zoyanywhere.com/guides/lip-sync-music-video-seedance.html)
+- [movie-gen: Higgsfield ile 10 film yapan ekibin açık oyun kitabı](https://github.com/dawndrain/movie-gen) (MOVIE_LESSONS.md ve playbook_detail)
+- [Suggesco: Japonca repliğin bozulduğu 4 tip ve çözümleri (15 kliplik dizi)](https://suggesco.com/seedance-2-5/)
+- [MindStudio: 30 sn'lik çekimler, ses seçimi ve morphing hataları](https://www.mindstudio.ai/blog/seedance-2-5-review-guide)
+- [Vidney: Seedance 2.5 Flash ile 7 ilk deneme](https://vidney.ai/blog/seedance-2-5-flash-review)
+- [HumanSignal: Su dökme testi, karakter sayfası ve kil önizleme](https://humansignal.com/blog/how-to-teach-a-robot-to-water-the-table/)
+- [8frame: E005 hatası ve referans kadrajı](https://www.8frame.co/blog/seedance-flagged-as-sensitive-e005)
+- [XiaoHu.AI: Dreamina Seedance 2.5 resmî kullanıcı kılavuzu özeti (Çince)](https://xiaohu.ai/article/dreamina-seedance-25-guide/)
+- [302.AI: Seedance 2.5 kıyaslama testi ve zayıf yönler (Çince)](https://302.ai/blog/302-ai-benchmark-lab-review-on-seedance-2-5/)
+- [Together AI: Seedance 2.5 hızlı başlangıç (720p ve ses sınırları)](https://docs.together.ai/docs/seedance2.5-quickstart)
+- [Hacker News: Seedance 2.5 tartışması](https://news.ycombinator.com/item?id=49138302)
