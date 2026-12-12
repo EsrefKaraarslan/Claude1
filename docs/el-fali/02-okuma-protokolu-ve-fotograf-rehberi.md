@@ -11,6 +11,9 @@
 
 ### Zorunlu çekimler
 
+> Her fotoğrafın/videonun hangi ele ait olduğunu mesajda **yazarak** belirtin
+> (ör. "1. foto sağ el"). Ayna/ön kamera görüntüsü elin yönünü ters gösterir.
+
 1. **Sol avuç — tam** : Avuç kameraya dönük, parmaklar **rahatça bitişik**,
    bileğin ilk 2–3 cm'si (bilezik çizgileri) dahil. Kamera elin
    **tam üstünde**, eğik değil.
@@ -58,6 +61,14 @@
 
 Klasik ustaların (Cheiro, Benham) önerdiği sıra, Türk geleneğiyle
 harmanlanarak:
+
+0. **Hangi el? (önce bunu doğrula)** — Kişi kendi avucunu kendi
+   gözünden (arka kamerayla, avuç kendine dönük, parmaklar yukarı)
+   çektiyse: **başparmak görüntünün sağında → SAĞ el, solunda → SOL el.**
+   (Avuç yukarı bakarken başparmaklar her zaman dışa doğrudur.) Görüntü
+   karşıdaki birinin gözünden çekildiyse veya ön kamera/ayna görüntüsüyse
+   **tersi** geçerlidir. Görüntüden emin olunamıyorsa kişiye sor; yüzük
+   gibi ipuçlarına dayanma.
 
 1. **İlk izlenim** — İki el yan yana: genel şekil, büyüklük, çizgi
    yoğunluğu, iki el arasındaki fark (büyük fark = olaylı, değişken hayat).
