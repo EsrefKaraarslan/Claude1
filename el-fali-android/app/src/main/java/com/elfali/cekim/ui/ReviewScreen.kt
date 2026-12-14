@@ -46,25 +46,54 @@ import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import android.graphics.Bitmap
+import android.graphics.Paint
+import android.graphics.Path
 import com.elfali.cekim.camera.ShotAnalyzer
+import com.elfali.cekim.lines.LineDetector
+import com.elfali.cekim.lines.LineResult
+import com.elfali.cekim.quality.StepKind
 import com.elfali.cekim.flow.Review
 import com.elfali.cekim.flow.SessionViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
-fun ReviewScreen(vm: SessionViewModel, analyzer: ShotAnalyzer) {
+fun ReviewScreen(vm: SessionViewModel, analyzer: ShotAnalyzer, lineDetector: LineDetector) {
     val c = vm.pending ?: return
     BackHandler { vm.retake() }
     val best = c.best
     var whole by remember(best?.file) { mutableStateOf<ImageBitmap?>(null) }
     var palm by remember(best?.file) { mutableStateOf<ImageBitmap?>(null) }
+    var wholeRaw by remember(best?.file) { mutableStateOf<Bitmap?>(null) }
+    val wantLines = c.step.kind == StepKind.PALM || c.step.kind == StepKind.PALM_LIGHT2
+    var lineState by remember(best?.file) { mutableStateOf(if (wantLines) "Çizgiler aranıyor…" else null) }
     LaunchedEffect(best?.file) {
         val f = best?.file ?: return@LaunchedEffect
-        whole = withContext(Dispatchers.IO) { runCatching { analyzer.preview(f)?.asImageBitmap() }.getOrNull() }
+        wholeRaw = withContext(Dispatchers.IO) { runCatching { analyzer.preview(f) }.getOrNull() }
+        whole = wholeRaw?.asImageBitmap()
         val a = best.analysis
         if (a != null && !c.step.kind.isSideView) {
             palm = withContext(Dispatchers.IO) { runCatching { analyzer.palmCrop(f, a)?.asImageBitmap() }.getOrNull() }
+        }
+        if (wantLines) {
+            if (a?.pose == null || !lineDetector.available) {
+                lineState = if (a?.pose == null) "El bulunamadığı için çizgi aranamadı." else null
+            } else {
+                val r = withContext(Dispatchers.Default) { runCatching { lineDetector.detect(f, a) } }
+                r.onSuccess { res ->
+                    vm.setLines(f, res)
+                    lineState = when {
+                        res == null -> "Çizgiler aranamadı."
+                        res.lines.isEmpty() -> "Belirgin ana çizgi bulunamadı. Işık ya da netlik yetersiz olabilir."
+                        else -> null
+                    }
+                    val base = wholeRaw
+                    if (res != null && base != null && res.lines.isNotEmpty()) {
+                        whole = withContext(Dispatchers.Default) { drawLines(base, res).asImageBitmap() }
+                    }
+                }.onFailure { lineState = "Çizgi tespiti çalışmadı: ${it.message}" }
+            }
         }
     }
     val notes = remember(c) { Review.notes(c, vm.firstLight(c.step.hand)) }
@@ -101,6 +130,27 @@ fun ReviewScreen(vm: SessionViewModel, analyzer: ShotAnalyzer) {
             Text("Avuç, tam çözünürlük (iki parmakla büyütebilirsiniz)", style = MaterialTheme.typography.labelLarge)
             ZoomableImage(palm!!)
         }
+        if (wantLines) {
+            val lr = c.lines
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFF3ECE4))) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Otomatik çizgi tespiti (deneme)", fontWeight = FontWeight.Bold)
+                    lineState?.let { Text(it) }
+                    lr?.lines?.forEach { l ->
+                        Text(
+                            "■ ${l.name.tr}: ~${l.lengthMm.toInt()} mm" + if (l.pieces > 1) ", ${l.pieces} parça" else "",
+                            color = Color(l.name.argb),
+                        )
+                    }
+                    if (lr != null && lr.lines.isNotEmpty()) {
+                        Text(
+                            "Çizgiler aşağıdaki fotoğrafın üzerine çizildi. Yanlış görünüyorsa sorun değil; asıl okuma fotoğraftan yapılır.",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
+            }
+        }
         Text("En net kare (${c.shots.size} kare çekildi)", style = MaterialTheme.typography.labelLarge)
         val w = whole
         if (w == null) {
@@ -117,6 +167,28 @@ fun ReviewScreen(vm: SessionViewModel, analyzer: ShotAnalyzer) {
         }
         Spacer(Modifier.height(12.dp))
     }
+}
+
+/** A copy of [base] (the upright preview) with the detected lines drawn on it. */
+private fun drawLines(base: Bitmap, r: LineResult): Bitmap {
+    val out = base.copy(Bitmap.Config.ARGB_8888, true)
+    val cv = android.graphics.Canvas(out)
+    val k = base.width.toFloat() / r.imageW
+    val halo = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE; strokeWidth = 7f * base.width / 1000f; color = android.graphics.Color.argb(170, 255, 255, 255)
+        strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND
+    }
+    val pen = Paint(halo).apply { strokeWidth = 3.5f * base.width / 1000f }
+    for (l in r.lines) {
+        if (l.points.size < 2) continue
+        val path = Path()
+        path.moveTo(l.points[0].x * k, l.points[0].y * k)
+        for (i in 1 until l.points.size) path.lineTo(l.points[i].x * k, l.points[i].y * k)
+        cv.drawPath(path, halo)
+        pen.color = l.name.argb.toInt()
+        cv.drawPath(path, pen)
+    }
+    return out
 }
 
 @Composable

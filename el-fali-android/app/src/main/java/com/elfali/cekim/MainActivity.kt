@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.elfali.cekim.camera.CameraEngine
 import com.elfali.cekim.camera.MotionSensor
 import com.elfali.cekim.camera.ShotAnalyzer
+import com.elfali.cekim.lines.LineDetector
 import com.elfali.cekim.flow.Screen
 import com.elfali.cekim.flow.SessionViewModel
 import com.elfali.cekim.ui.CaptureScreen
@@ -62,11 +63,13 @@ private fun App(vm: SessionViewModel) {
     val context = LocalContext.current
     val engine = remember { CameraEngine(context) }
     val analyzer = remember { ShotAnalyzer(context) }
+    val lineDetector = remember { LineDetector(context) }
     val motion = remember { MotionSensor(context) }
     DisposableEffect(Unit) {
         onDispose {
             engine.close()
             analyzer.close()
+            lineDetector.close()
         }
     }
     val launch: (Intent) -> Unit = {
@@ -88,7 +91,7 @@ private fun App(vm: SessionViewModel) {
                     StartScreen(onStart = vm::begin, onBack = vm::backToHome)
                 }
                 Screen.CAPTURE -> CaptureScreen(vm, engine, analyzer, motion)
-                Screen.REVIEW -> ReviewScreen(vm, analyzer)
+                Screen.REVIEW -> ReviewScreen(vm, analyzer, lineDetector)
                 Screen.DONE -> DoneScreen(vm, launch)
             }
         }

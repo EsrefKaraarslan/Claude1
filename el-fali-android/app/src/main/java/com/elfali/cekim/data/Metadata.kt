@@ -6,6 +6,7 @@ import com.elfali.cekim.flow.ShotRecord
 import com.elfali.cekim.flow.StepDef
 import com.elfali.cekim.flow.StepResult
 import com.elfali.cekim.flow.UserAnswers
+import com.elfali.cekim.lines.LineResult
 import com.elfali.cekim.quality.HandGeometry
 import com.elfali.cekim.quality.HandPose
 import com.elfali.cekim.quality.P3
@@ -83,6 +84,32 @@ object Metadata {
         })
     }
 
+    /** Automatic line detection. Points are 0..1 of the upright photo, like the landmarks. */
+    fun lines(l: LineResult, file: String?): JSONObject = JSONObject().apply {
+        put("dosya", file ?: JSONObject.NULL)
+        put("model", l.model)
+        put("sure_ms", l.millis)
+        put("px_mm", r(l.pxPerMm, 3))
+        put("aynalandi", l.mirrored)
+        put("not", "Otomatik tespit; hatali olabilir. Noktalar cizgi boyunca sirali.")
+        put("liste", JSONArray().apply {
+            l.lines.forEach { line ->
+                put(JSONObject().apply {
+                    put("ad", line.name.tag)
+                    put("uzunluk_mm", r(line.lengthMm, 1))
+                    put("ortalama_guven", r(line.meanStrength, 3))
+                    put("parca_sayisi", line.pieces)
+                    val step = maxOf(1, line.points.size / 120)
+                    put("noktalar", JSONArray().apply {
+                        line.points.filterIndexed { i, _ -> i % step == 0 || i == line.points.size - 1 }.forEach {
+                            put(JSONArray().put(r(it.x / l.imageW, 5)).put(r(it.y / l.imageH, 5)))
+                        }
+                    })
+                })
+            }
+        })
+    }
+
     fun flex(f: FlexResult): JSONObject = JSONObject().apply {
         put("basparmak_geri_esneme_azami_derece", r(f.maxBackBendDeg, 1))
         put("basparmak_isaret_acikligi_azami_derece", r(f.maxOpeningDeg, 1))
@@ -157,6 +184,7 @@ object Metadata {
                         put("en_net_kare", c.best?.file?.name ?: JSONObject.NULL)
                         put("kareler", JSONArray().apply { c.shots.forEach { put(shot(it)) } })
                         c.flex?.let { put("esneklik", flex(it)) }
+                        c.lines?.let { put("cizgiler", lines(it, c.best?.file?.name)) }
                     }
                 })
             }

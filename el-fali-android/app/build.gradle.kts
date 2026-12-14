@@ -48,7 +48,7 @@ android {
 
     buildFeatures { compose = true }
 
-    androidResources { noCompress += "task" }
+    androidResources { noCompress += listOf("task", "tflite") }
 
     // Compress code and native libraries inside the APK: the file to send and sideload is about half the size.
     packaging {
@@ -79,6 +79,8 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
     implementation("androidx.core:core-ktx:1.19.1")
     implementation("androidx.exifinterface:exifinterface:1.4.2")
+    // Avuç çizgisi ağı (assets/cizgi_modeli.tflite) için LiteRT; yalnızca klasik Interpreter API'si kullanılır.
+    implementation("com.google.ai.edge.litert:litert:2.4.2")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 
     testImplementation("junit:junit:4.13.2")

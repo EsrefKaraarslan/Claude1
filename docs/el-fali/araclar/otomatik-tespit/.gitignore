@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+# Veri, model ağırlıkları ve kişisel fotoğraflardan üretilen ara dosyalar depoya konmaz
+*.pt
+*.npz
+*.onnx
+*.tflite
+*.task
+fikstur*/

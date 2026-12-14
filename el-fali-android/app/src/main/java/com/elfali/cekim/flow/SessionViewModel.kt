@@ -141,6 +141,12 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         return c.copy(shots = shots)
     }
 
+    /** Stores line detection for the photo under review (ignored if the user has moved on). */
+    fun setLines(file: File, r: com.elfali.cekim.lines.LineResult?) {
+        val c = pending ?: return
+        if (c.best?.file == file && r != null) pending = c.copy(lines = r)
+    }
+
     fun retake() {
         pending = null
         screen = Screen.CAPTURE

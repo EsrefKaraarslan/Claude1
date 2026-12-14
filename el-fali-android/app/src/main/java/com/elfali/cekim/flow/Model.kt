@@ -1,6 +1,7 @@
 package com.elfali.cekim.flow
 
 import com.elfali.cekim.camera.ShotAnalysis
+import com.elfali.cekim.lines.LineResult
 import com.elfali.cekim.quality.Hand
 import com.elfali.cekim.quality.HandPose
 import com.elfali.cekim.quality.Issue
@@ -44,6 +45,8 @@ data class StepCapture(
     val focusOk: Boolean,
     val auto: Boolean,
     val flex: FlexResult?,
+    /** Automatic palm-line detection on [best], for palm steps (null until it has run, or not applicable). */
+    val lines: LineResult? = null,
 ) {
     /** Sharpest shot that has a measured palm, else the first. */
     val best: ShotRecord? get() = shots.filter { it.analysis?.roi != null }.maxByOrNull { it.analysis!!.roi!!.sharpness } ?: shots.firstOrNull()
