@@ -1,0 +1,10 @@
+.gradle/
+.kotlin/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+captures/
+# Downloaded at build time (see app/build.gradle.kts, task indirElModeli)
+app/src/main/assets/hand_landmarker.task

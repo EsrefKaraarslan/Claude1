@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An open palm with three creases. 108dp adaptive icon canvas, artwork inside the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFF3D9C4"
+        android:pathData="M40,82 C34,74 31,66 30,58 L27,45 C26,41 31,40 32,44 L36,55 L36,31 C36,27 41,27 41,31 L42,50 L43,27 C43,23 48,23 48,27 L49,50 L51,30 C51,26 56,26 56,30 L56,52 L59,36 C60,32 65,33 64,37 L61,58 C60,68 58,76 52,82 Z" />
+    <path android:strokeColor="#FF8A4B2E" android:strokeWidth="1.6" android:strokeLineCap="round"
+        android:fillColor="#00000000" android:pathData="M37,58 C43,56 50,55 58,57" />
+    <path android:strokeColor="#FF8A4B2E" android:strokeWidth="1.6" android:strokeLineCap="round"
+        android:fillColor="#00000000" android:pathData="M36,64 C42,62 48,63 55,67" />
+    <path android:strokeColor="#FF8A4B2E" android:strokeWidth="1.6" android:strokeLineCap="round"
+        android:fillColor="#00000000" android:pathData="M41,60 C38,66 39,73 43,79" />
+</vector>
