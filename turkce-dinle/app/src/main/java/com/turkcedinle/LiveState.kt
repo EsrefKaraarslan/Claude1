@@ -1,6 +1,7 @@
 package com.turkcedinle
 
 import com.turkcedinle.core.Problem
+import com.turkcedinle.core.Trouble
 import kotlinx.coroutines.flow.MutableStateFlow
 
 enum class Phase { OFF, WAITING, CONNECTING, LIVE, RETRYING, FAILED }
@@ -8,7 +9,7 @@ enum class Phase { OFF, WAITING, CONNECTING, LIVE, RETRYING, FAILED }
 /** Servisin durumu; ekran, bildirim ve hızlı ayar düğmesi bunu izler. */
 data class LiveState(
     val phase: Phase = Phase.OFF,
-    val problem: Problem? = null,
+    val trouble: Trouble? = null,
     /** 0..1 arası, videodan gelen sesin seviyesi. */
     val level: Float = 0f,
     /** Türkçe ses çalıyor. */
@@ -27,7 +28,7 @@ data class LiveState(
     }
 
     /** Kullanıcının bilmesi gereken bir sorun varsa metni. */
-    fun warning(): Int? = problem?.message() ?: R.string.status_blocked.takeIf { blocked }
+    fun warning(): Int? = trouble?.problem?.message() ?: R.string.status_blocked.takeIf { blocked }
 
     companion object {
         val flow = MutableStateFlow(LiveState())
@@ -44,4 +45,6 @@ fun Problem.message(): Int = when (this) {
     Problem.QUOTA -> R.string.problem_quota
     Problem.SERVER -> R.string.problem_server
     Problem.NETWORK -> R.string.problem_network
+    Problem.SCREEN_LOCKED -> R.string.problem_screen_locked
+    Problem.LONG_SILENCE -> R.string.problem_long_silence
 }

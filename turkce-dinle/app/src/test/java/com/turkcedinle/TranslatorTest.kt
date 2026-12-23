@@ -5,6 +5,7 @@ import com.turkcedinle.core.Problem
 import com.turkcedinle.core.Protocol
 import com.turkcedinle.core.Translator
 import com.turkcedinle.core.Translator.Status
+import com.turkcedinle.core.Trouble
 import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
@@ -81,7 +82,8 @@ class TranslatorTest {
         t.offer(chunk(1), silent = false)
         google.nextRaw()
         google.socket().close(1007, "API key not valid. Please pass a valid API key.")
-        assertEquals(Status.Failed(Problem.KEY_INVALID), awaitStatus { it is Status.Failed })
+        val expected = Trouble(Problem.KEY_INVALID, "1007 API key not valid. Please pass a valid API key.")
+        assertEquals(Status.Failed(expected), awaitStatus { it is Status.Failed })
         repeat(5) { t.offer(chunk(2), silent = false) }
         Thread.sleep(200)
         assertEquals(1, server.requestCount)
@@ -96,7 +98,8 @@ class TranslatorTest {
         first.nextRaw()
         assertEquals(1, first.nextChunk())
         first.socket().close(1011, "Internal error encountered.")
-        assertEquals(Status.Retrying(Problem.SERVER), awaitStatus { it is Status.Retrying })
+        val expected = Trouble(Problem.SERVER, "1011 Internal error encountered.")
+        assertEquals(Status.Retrying(expected), awaitStatus { it is Status.Retrying })
         t.offer(chunk(2), silent = false)
         second.nextRaw()
         assertEquals(2, second.nextChunk())
@@ -171,10 +174,10 @@ class TranslatorTest {
         assertNull(check.run(KEY))
         assertEquals("/v1beta/models/${Protocol.MODEL}", server.takeRequest().path)
         server.enqueue(MockResponse().setResponseCode(400).setBody("""{"error":{"message":"API key not valid."}}"""))
-        assertEquals(Problem.KEY_INVALID, check.run(KEY))
-        assertEquals("panodan başka metin gelirse çökmemeli", Problem.KEY_INVALID, check.run("bu bir anahtar değil ş"))
+        assertEquals(Trouble(Problem.KEY_INVALID, "400 API key not valid."), check.run(KEY))
+        assertEquals("panodan başka metin gelirse çökmemeli", Trouble(Problem.KEY_INVALID), check.run("bu bir anahtar değil ş"))
         server.shutdown()
-        assertEquals(Problem.NETWORK, check.run(KEY))
+        assertEquals(Trouble(Problem.NETWORK), check.run(KEY))
     }
 
     // --- yardımcılar ---

@@ -11,8 +11,8 @@ class ProblemMapperTest {
     /** Bu iki kapanışı gerçek sunucudan, geçersiz anahtarla ve anahtarsız bağlanarak aldık. */
     @Test
     fun `gerçek sunucunun reddettiği anahtar`() {
-        assertEquals(Problem.KEY_INVALID, ProblemMapper.fromClose(1007, "API key not valid. Please pass a valid API key."))
-        assertEquals(Problem.KEY_INVALID, ProblemMapper.fromClose(1008, "Permission denied on the service."))
+        assertEquals(Problem.KEY_INVALID, ProblemMapper.fromClose(1007, "API key not valid. Please pass a valid API key.")?.problem)
+        assertEquals(Problem.KEY_INVALID, ProblemMapper.fromClose(1008, "Permission denied on the service.")?.problem)
     }
 
     @Test
@@ -23,10 +23,10 @@ class ProblemMapperTest {
 
     @Test
     fun `kota ve sunucu hataları yeniden denenir`() {
-        assertEquals(Problem.QUOTA, ProblemMapper.fromClose(1011, "You exceeded your current quota"))
-        assertEquals(Problem.QUOTA, ProblemMapper.fromHttp(429, ""))
-        assertEquals(Problem.SERVER, ProblemMapper.fromClose(1011, "Internal error encountered."))
-        assertEquals(Problem.SERVER, ProblemMapper.fromHttp(503, ""))
+        assertEquals(Problem.QUOTA, ProblemMapper.fromClose(1011, "You exceeded your current quota")?.problem)
+        assertEquals(Problem.QUOTA, ProblemMapper.fromHttp(429, "").problem)
+        assertEquals(Problem.SERVER, ProblemMapper.fromClose(1011, "Internal error encountered.")?.problem)
+        assertEquals(Problem.SERVER, ProblemMapper.fromHttp(503, "").problem)
         assertEquals(false, Problem.QUOTA.fatal)
         assertEquals(false, Problem.SERVER.fatal)
     }
@@ -34,14 +34,14 @@ class ProblemMapperTest {
     @Test
     fun `http yanıtları`() {
         val body = """{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT"}}"""
-        assertEquals(Problem.KEY_INVALID, ProblemMapper.fromHttp(400, body))
-        assertEquals(Problem.KEY_NOT_ACTIVE_YET, ProblemMapper.fromHttp(401, ""))
+        assertEquals(Problem.KEY_INVALID, ProblemMapper.fromHttp(400, body).problem)
+        assertEquals(Problem.KEY_NOT_ACTIVE_YET, ProblemMapper.fromHttp(401, "").problem)
         assertEquals(
             Problem.VERIFICATION_NEEDED,
-            ProblemMapper.fromHttp(403, """{"error":{"status":"PERMISSION_DENIED","details":[{"reason":"FREE_TIER_VERIFICATION_REQUIRED"}]}}"""),
+            ProblemMapper.fromHttp(403, """{"error":{"status":"PERMISSION_DENIED","details":[{"reason":"FREE_TIER_VERIFICATION_REQUIRED"}]}}""").problem,
         )
-        assertEquals(Problem.REGION, ProblemMapper.fromClose(1007, "User location is not supported for the API use."))
-        assertEquals(Problem.MODEL_GONE, ProblemMapper.fromClose(1008, "models/x is not found for API version v1beta"))
-        assertEquals(Problem.REJECTED, ProblemMapper.fromClose(1007, "Request contains an invalid argument."))
+        assertEquals(Problem.REGION, ProblemMapper.fromClose(1007, "User location is not supported for the API use.")?.problem)
+        assertEquals(Problem.MODEL_GONE, ProblemMapper.fromClose(1008, "models/x is not found for API version v1beta")?.problem)
+        assertEquals(Problem.REJECTED, ProblemMapper.fromClose(1007, "Request contains an invalid argument.")?.problem)
     }
 }

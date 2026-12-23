@@ -6,15 +6,21 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,6 +39,8 @@ fun Page(content: @Composable ColumnScope.() -> Unit) {
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding() // Kaydırılan yazılar saatin ve simgelerin altına girmesin.
+            .imePadding() // Klavye açılınca yazılan kutu altında kalmasın.
             .verticalScroll(rememberScrollState())
             .safeDrawingPadding()
             .padding(horizontal = 20.dp, vertical = 16.dp),
@@ -91,19 +99,27 @@ fun Panel(title: String?, content: @Composable ColumnScope.() -> Unit) {
     }
 }
 
+/** Bir sorunu ve varsa Google'ın yanıtını anlatır. Ekranın altında kalmışsa görünecek yere kaydırılır. */
 @Composable
-fun ErrorNote(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onErrorContainer,
+fun ErrorNote(text: String, reply: String) {
+    val position = remember { BringIntoViewRequester() }
+    LaunchedEffect(text) { position.bringIntoView() }
+    Column(
         modifier = Modifier
+            .bringIntoViewRequester(position)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .background(MaterialTheme.colorScheme.errorContainer)
             .padding(14.dp)
             .semantics { liveRegion = LiveRegionMode.Polite },
-    )
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        val ink = MaterialTheme.colorScheme.onErrorContainer
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = ink)
+        if (reply.isNotEmpty()) {
+            Text(stringResource(R.string.google_reply, reply), style = MaterialTheme.typography.bodySmall, color = ink)
+        }
+    }
 }
 
 @Composable

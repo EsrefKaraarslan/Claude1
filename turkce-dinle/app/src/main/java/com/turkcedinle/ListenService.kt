@@ -1,6 +1,7 @@
 package com.turkcedinle
 
 import android.app.Activity
+import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -15,6 +16,7 @@ import android.media.projection.MediaProjectionManager
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.SystemClock
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -22,6 +24,7 @@ import androidx.core.content.IntentCompat
 import com.turkcedinle.core.Pcm
 import com.turkcedinle.core.Problem
 import com.turkcedinle.core.Translator
+import com.turkcedinle.core.Trouble
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -42,8 +45,12 @@ class ListenService : Service() {
     private var player: TurkishPlayer? = null
 
     private val projectionCallback = object : MediaProjection.Callback() {
-        // Kullanıcı durum çubuğundan durdurdu ya da ekran kilitlendi.
-        override fun onStop() = shutDown(null)
+        // Yeni Android sürümleri ekran kilitlenince paylaşımı keser; kullanıcı nedenini bilsin.
+        // Kilitli değilse kendisi durum çubuğundan durdurmuştur.
+        override fun onStop() {
+            val locked = getSystemService(KeyguardManager::class.java).isKeyguardLocked
+            shutDown(if (locked) Trouble(Problem.SCREEN_LOCKED) else null)
+        }
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -92,10 +99,9 @@ class ListenService : Service() {
         granted.registerCallback(projectionCallback, main)
 
         val player = TurkishPlayer(
-            audio = audio,
-            duckEnabled = { settings.duck },
+            ducker = Ducker(audio, enabled = { settings.duck }),
             onSpeaking = { speaking -> LiveState.flow.update { it.copy(speaking = speaking) } },
-            onError = { main.post { shutDown(Problem.REJECTED) } },
+            onError = ::onAudioError,
         ).also { player = it }
 
         val translator = Translator(
@@ -107,51 +113,61 @@ class ListenService : Service() {
         ).also { translator = it }
 
         val blocked = BlockedDetector()
+        var lastSound = SystemClock.elapsedRealtime()
         val capture = PlaybackCapture(
             projection = granted,
             onChunk = { pcm, peak ->
                 val silent = peak < Pcm.SILENCE_PEAK
+                val now = SystemClock.elapsedRealtime()
+                if (!silent) lastSound = now
+                if (now - lastSound > FORGOTTEN_MS) {
+                    main.post { if (projection === granted) shutDown(Trouble(Problem.LONG_SILENCE)) }
+                }
                 translator.offer(pcm, silent)
                 val othersPlaying = silent && !LiveState.flow.value.speaking && audio.isMusicActive
                 val isBlocked = blocked.update(silent, othersPlaying)
                 LiveState.flow.update { it.copy(level = Pcm.level(peak), blocked = isBlocked) }
             },
-            onError = { main.post { shutDown(Problem.REJECTED) } },
+            onError = ::onAudioError,
         ).also { capture = it }
 
         LiveState.flow.value = LiveState(phase = Phase.WAITING)
         player.start()
-        if (!capture.start()) {
-            shutDown(Problem.REJECTED)
-        }
+        capture.start()
+    }
+
+    private fun onAudioError() {
+        // Paylaşımı kullanıcı durdurduysa ses de kopar; onun haberi gelsin diye biraz beklenir.
+        val failed = projection ?: return
+        main.postDelayed({ if (projection === failed) shutDown(Trouble(Problem.REJECTED)) }, 500)
     }
 
     private fun onStatus(status: Translator.Status) {
         if (status is Translator.Status.Failed) {
-            main.post { shutDown(status.problem) }
+            main.post { shutDown(status.trouble) }
             return
         }
         LiveState.flow.update {
             if (!it.running) return@update it
             when (status) {
-                Translator.Status.Waiting -> it.copy(phase = Phase.WAITING, problem = null)
-                Translator.Status.Connecting -> it.copy(phase = Phase.CONNECTING, problem = null)
-                Translator.Status.Live -> it.copy(phase = Phase.LIVE, problem = null)
-                is Translator.Status.Retrying -> it.copy(phase = Phase.RETRYING, problem = status.problem)
+                Translator.Status.Waiting -> it.copy(phase = Phase.WAITING, trouble = null)
+                Translator.Status.Connecting -> it.copy(phase = Phase.CONNECTING, trouble = null)
+                Translator.Status.Live -> it.copy(phase = Phase.LIVE, trouble = null)
+                is Translator.Status.Retrying -> it.copy(phase = Phase.RETRYING, trouble = status.trouble)
                 is Translator.Status.Failed -> it
             }
         }
     }
 
-    /** [problem] doluysa çeviri kendiliğinden durmuştur; kullanıcıya nedeni söylenir. */
-    private fun shutDown(problem: Problem?) {
+    /** [trouble] doluysa çeviri kendiliğinden durmuştur; kullanıcıya nedeni söylenir. */
+    private fun shutDown(trouble: Trouble?) {
         release()
         stopForeground(STOP_FOREGROUND_REMOVE)
-        if (problem == null) {
+        if (trouble == null) {
             LiveState.flow.value = LiveState()
         } else {
-            LiveState.flow.value = LiveState(phase = Phase.FAILED, problem = problem)
-            notifications.notify(FAILED_ID, failedNotification(problem))
+            LiveState.flow.value = LiveState(phase = Phase.FAILED, trouble = trouble)
+            notifications.notify(FAILED_ID, failedNotification(trouble.problem))
             Toast.makeText(this, R.string.stopped_title, Toast.LENGTH_LONG).show()
         }
         stopSelf()
@@ -209,6 +225,9 @@ class ListenService : Service() {
         private const val CHANNEL = "canli-ceviri"
         private const val RUNNING_ID = 1
         private const val FAILED_ID = 2
+
+        /** Açık unutulursa sonradan çalan sesler Google'a gitmesin, pil de boşa harcanmasın. */
+        private const val FORGOTTEN_MS = 10 * 60_000L
         private const val ACTION_START = "com.turkcedinle.START"
         private const val ACTION_STOP = "com.turkcedinle.STOP"
         private const val EXTRA_CONSENT = "consent"

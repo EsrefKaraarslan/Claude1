@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
@@ -27,17 +28,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.turkcedinle.R
 import com.turkcedinle.core.Problem
+import com.turkcedinle.core.Trouble
 import com.turkcedinle.message
 
 @Composable
 fun SetupScreen(
     checking: Boolean,
-    problem: Problem?,
+    trouble: Trouble?,
     canCancel: Boolean,
     onCancel: () -> Unit,
     onGetKey: () -> Unit,
@@ -45,6 +48,7 @@ fun SetupScreen(
     onSave: (String) -> Unit,
 ) {
     var key by rememberSaveable { mutableStateOf("") }
+    val canSave = key.isNotEmpty() && !checking
 
     Page {
         Title()
@@ -65,7 +69,12 @@ fun SetupScreen(
                 onValueChange = { key = it.trim() },
                 label = { Text(stringResource(R.string.setup_field)) },
                 singleLine = true,
-                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password),
+                keyboardOptions = KeyboardOptions(
+                    autoCorrectEnabled = false,
+                    keyboardType = KeyboardType.Password,
+                    imeAction = ImeAction.Done,
+                ),
+                keyboardActions = KeyboardActions(onDone = { if (canSave) onSave(key) }),
                 modifier = Modifier.fillMaxWidth(),
             )
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -75,15 +84,17 @@ fun SetupScreen(
                 ) { Text(stringResource(R.string.setup_paste)) }
                 FilledTonalButton(
                     onClick = { onSave(key) },
-                    enabled = key.isNotEmpty() && !checking,
+                    enabled = canSave,
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 ) {
                     Text(stringResource(if (checking) R.string.setup_checking else R.string.setup_save))
                 }
             }
-            if (problem != null) {
-                val message = if (problem == Problem.NETWORK) R.string.problem_network_check else problem.message()
-                ErrorNote(stringResource(message))
+            if (trouble != null) {
+                val message =
+                    if (trouble.problem == Problem.NETWORK) R.string.problem_network_check
+                    else trouble.problem.message()
+                ErrorNote(stringResource(message), trouble.reply)
             }
         }
         if (canCancel) {
@@ -121,5 +132,5 @@ private fun Step(number: Int, text: String) {
 @Preview(showBackground = true, heightDp = 780)
 @Composable
 private fun SetupPreview() = AppTheme {
-    SetupScreen(false, Problem.KEY_INVALID, canCancel = true, {}, {}, { null }, {})
+    SetupScreen(false, Trouble(Problem.KEY_INVALID, "400 API key not valid."), canCancel = true, {}, {}, { null }, {})
 }

@@ -26,7 +26,8 @@ class Translator(
     private val voice: String?,
     private val onAudio: (ByteArray) -> Unit,
     private val onStatus: (Status) -> Unit,
-    private val http: OkHttpClient = defaultHttp(),
+    /** İlk bağlantıda kurulur, çünkü kurulumu yavaş telefonlarda ekranı dondurabiliyor. */
+    private val http: Lazy<OkHttpClient> = lazy { defaultHttp() },
     private val timing: Timing = Timing(),
 ) {
     sealed interface Status {
@@ -34,8 +35,8 @@ class Translator(
         data object Waiting : Status
         data object Connecting : Status
         data object Live : Status
-        data class Retrying(val problem: Problem) : Status
-        data class Failed(val problem: Problem) : Status
+        data class Retrying(val trouble: Trouble) : Status
+        data class Failed(val trouble: Trouble) : Status
     }
 
     class Timing(
@@ -132,7 +133,7 @@ class Translator(
         // İnternet yetişemiyorsa ses birikir ve çeviri giderek geride kalır. Baştan bağlan.
         if (connection.socket.queueSize() > MAX_UNSENT_BYTES) {
             connection.socket.cancel()
-            lost(connection, Problem.NETWORK)
+            lost(connection, Trouble(Problem.NETWORK))
             return
         }
         connection.socket.send(Protocol.audio(chunk))
@@ -149,7 +150,7 @@ class Translator(
             .build()
         val connection = Connection()
         active = connection
-        connection.socket = http.newWebSocket(request, connection)
+        connection.socket = http.value.newWebSocket(request, connection)
     }
 
     private fun handleMessage(connection: Connection, raw: String) {
@@ -178,30 +179,30 @@ class Translator(
     }
 
     /** Bağlantı koptu. [reported] null ise bir sorun yok, ses gelince yeniden bağlanılır. */
-    private fun lost(connection: Connection, reported: Problem?) {
+    private fun lost(connection: Connection, reported: Trouble?, reply: String = "") {
         if (connection === draining) draining = null
         if (finished || connection !== active) return
         active = null
         // Daha yeni kurulmuşken "normal" kapanan bağlantı da sorundur; hemen yeniden denenmez.
-        val problem = reported ?: if (connection.sent < STABLE_CHUNKS) Problem.SERVER else null
+        val trouble = reported ?: if (connection.sent < STABLE_CHUNKS) Trouble(Problem.SERVER, reply) else null
         when {
-            problem == null -> publish(Status.Waiting)
+            trouble == null -> publish(Status.Waiting)
 
-            problem.fatal -> {
+            trouble.problem.fatal -> {
                 finished = true
                 pending.clear()
-                publish(Status.Failed(problem))
+                publish(Status.Failed(trouble))
             }
 
             else -> {
-                val delay = if (problem == Problem.QUOTA) {
+                val delay = if (trouble.problem == Problem.QUOTA) {
                     timing.quotaRetryMs
                 } else {
                     (timing.firstRetryMs shl attempts.coerceAtMost(10)).coerceAtMost(timing.maxRetryMs)
                 }
                 attempts++
                 retrying = true
-                publish(Status.Retrying(problem))
+                publish(Status.Retrying(trouble))
                 exec.schedule({ guarded { if (!finished && retrying && active == null) connect() } }, delay, TimeUnit.MILLISECONDS)
             }
         }
@@ -245,16 +246,16 @@ class Translator(
 
         override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
             webSocket.close(NORMAL, null)
-            post { lost(this, ProblemMapper.fromClose(code, reason)) }
+            post { lost(this, ProblemMapper.fromClose(code, reason), ProblemMapper.reply(code, reason)) }
         }
 
         override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-            val problem = if (response == null || response.code == 101) {
-                Problem.NETWORK
+            val trouble = if (response == null || response.code == 101) {
+                Trouble(Problem.NETWORK)
             } else {
                 ProblemMapper.fromHttp(response.code, runCatching { response.body?.string() }.getOrNull().orEmpty())
             }
-            post { lost(this, problem) }
+            post { lost(this, trouble) }
         }
     }
 

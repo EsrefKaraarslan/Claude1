@@ -1,9 +1,7 @@
 package com.turkcedinle
 
 import android.media.AudioAttributes
-import android.media.AudioFocusRequest
 import android.media.AudioFormat
-import android.media.AudioManager
 import android.media.AudioTrack
 import android.media.PlaybackParams
 import android.os.Build
@@ -15,10 +13,9 @@ import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
-/** Gelen Türkçe sesi sırayla çalar, çalarken videonun sesini kısar. */
+/** Gelen Türkçe sesi sırayla çalar, çalarken [ducker] ile videonun sesini kısar. */
 class TurkishPlayer(
-    private val audio: AudioManager,
-    private val duckEnabled: () -> Boolean,
+    private val ducker: Ducker,
     private val onSpeaking: (Boolean) -> Unit,
     private val onError: () -> Unit,
 ) {
@@ -48,24 +45,23 @@ class TurkishPlayer(
 
     private fun run() {
         Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO)
-        val duck = Duck()
         var track: AudioTrack? = null
         try {
             track = createTrack()
-            loop(track, duck)
+            loop(track)
         } catch (_: InterruptedException) {
             // stop() çağrıldı.
         } catch (e: RuntimeException) {
             Log.e("TurkishPlayer", "ses çalınamadı", e)
             onError()
         } finally {
-            duck.release()
+            ducker.release()
             track?.runCatching { pause(); flush() }
             track?.release()
         }
     }
 
-    private fun loop(track: AudioTrack, duck: Duck) {
+    private fun loop(track: AudioTrack) {
         val silence = ByteArray(track.bufferSizeInFrames * 2)
         var speaking = false
         var gaps = 0
@@ -81,7 +77,7 @@ class TurkishPlayer(
                     speaking = false
                     track.pause()
                     track.flush()
-                    duck.release()
+                    ducker.release()
                     onSpeaking(false)
                 }
                 continue
@@ -92,7 +88,7 @@ class TurkishPlayer(
                 track.play()
                 onSpeaking(true)
             }
-            duck.hold()
+            ducker.hold()
 
             // Türkçe çeviri çoğu zaman daha uzundur; geride kalınca biraz hızlan.
             val wanted = PlaybackPace.speedFor(queuedBytes.get() / BYTES_PER_MS)
@@ -139,36 +135,6 @@ class TurkishPlayer(
             track.setStartThresholdInFrames(Protocol.OUTPUT_RATE / 5) // 0,2 sn birikince başla
         }
         return track
-    }
-
-    /**
-     * Videonun sesini kısmak için Android'in "üstüne konuşma" odağını kullanır
-     * (navigasyon uygulamaları gibi). Videonun kendisi durmaz.
-     */
-    private inner class Duck {
-        @Volatile
-        private var held = false
-
-        private val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
-            .setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                    .build(),
-            )
-            // Yeni bir video başlarsa odak elimizden gider; sonraki cümlede yeniden isteriz.
-            .setOnAudioFocusChangeListener { change -> if (change < 0) held = false }
-            .build()
-
-        fun hold() {
-            if (!duckEnabled()) return release()
-            if (!held) held = audio.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
-        }
-
-        fun release() {
-            if (held) audio.abandonAudioFocusRequest(request)
-            held = false
-        }
     }
 
     private companion object {

@@ -1,7 +1,6 @@
 package com.turkcedinle
 
 import android.annotation.SuppressLint
-import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioPlaybackCaptureConfiguration
 import android.media.AudioRecord
@@ -11,7 +10,10 @@ import android.util.Log
 import com.turkcedinle.core.Pcm
 import com.turkcedinle.core.Protocol
 
-/** Telefonda çalan sesi (mikrofonu değil) 100 ms'lik parçalar hâlinde alır. */
+/**
+ * Telefonda çalan sesi (mikrofonu değil) 100 ms'lik parçalar hâlinde alır.
+ * Kaydın açılması yavaş telefonlarda uzun sürebildiği için o da kendi iş parçacığındadır.
+ */
 class PlaybackCapture(
     private val projection: MediaProjection,
     private val onChunk: (pcm: ByteArray, peak: Int) -> Unit,
@@ -21,14 +23,9 @@ class PlaybackCapture(
     private var running = false
     private var thread: Thread? = null
 
-    fun start(): Boolean {
-        // Çoğu telefon doğrudan 16 kHz verir. Vermeyenlerde 48 kHz alıp biz dönüştürüyoruz.
-        val (record, rate) = open(Protocol.INPUT_RATE, AudioFormat.CHANNEL_IN_MONO)?.let { it to Protocol.INPUT_RATE }
-            ?: open(48_000, AudioFormat.CHANNEL_IN_STEREO)?.let { it to 48_000 }
-            ?: return false
+    fun start() {
         running = true
-        thread = Thread({ loop(record, rate) }, "capture").apply { start() }
-        return true
+        thread = Thread(::run, "capture").apply { start() }
     }
 
     fun stop() {
@@ -37,12 +34,37 @@ class PlaybackCapture(
         thread = null
     }
 
+    private fun run() {
+        Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO)
+        // Çoğu telefon doğrudan 16 kHz verir. Vermeyenlerde 48 kHz alıp biz dönüştürüyoruz.
+        val direct = open(Protocol.INPUT_RATE, AudioFormat.CHANNEL_IN_MONO)
+        val record = direct ?: open(48_000, AudioFormat.CHANNEL_IN_STEREO)
+        val finished = record != null && read(record, convert = direct == null)
+        record?.runCatching { stop() }
+        record?.release()
+        if (!finished) onError()
+    }
+
+    /** Durdurulana kadar okur. Kayıt kendiliğinden koparsa false döner. */
+    private fun read(record: AudioRecord, convert: Boolean): Boolean {
+        val raw = ByteArray(if (convert) 48_000 / 10 * 4 else Protocol.CHUNK_BYTES)
+        while (true) {
+            var filled = 0
+            while (filled < raw.size) {
+                if (!running) return true
+                val n = record.read(raw, filled, raw.size - filled)
+                if (n < 0) return !running
+                filled += n
+            }
+            val pcm = if (convert) Pcm.stereo48kToMono16k(raw) else raw.copyOf()
+            onChunk(pcm, Pcm.peak(pcm))
+        }
+    }
+
     @SuppressLint("MissingPermission") // StartActivity izin almadan servisi başlatmaz.
     private fun open(rate: Int, channels: Int): AudioRecord? = try {
         val config = AudioPlaybackCaptureConfiguration.Builder(projection)
-            .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
-            .addMatchingUsage(AudioAttributes.USAGE_GAME)
-            .addMatchingUsage(AudioAttributes.USAGE_UNKNOWN)
+            .apply { Ducker.CAPTURED_USAGES.forEach(::addMatchingUsage) }
             .excludeUid(Process.myUid()) // Kendi Türkçe sesimizi yeniden çevirmeyelim.
             .build()
         val format = AudioFormat.Builder()
@@ -67,29 +89,5 @@ class PlaybackCapture(
         // Android'in reddetme biçimi telefona göre değişiyor; hepsinde sıradaki biçim denenir.
         Log.w("PlaybackCapture", "$rate Hz açılamadı", e)
         null
-    }
-
-    private fun loop(record: AudioRecord, rate: Int) {
-        Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO)
-        val raw = ByteArray(if (rate == Protocol.INPUT_RATE) Protocol.CHUNK_BYTES else rate / 10 * 4)
-        var failed = false
-        while (running) {
-            var filled = 0
-            while (running && filled < raw.size) {
-                val n = record.read(raw, filled, raw.size - filled)
-                if (n < 0) {
-                    failed = true
-                    running = false
-                } else {
-                    filled += n
-                }
-            }
-            if (filled < raw.size) break
-            val pcm = if (rate == Protocol.INPUT_RATE) raw.copyOf() else Pcm.stereo48kToMono16k(raw)
-            onChunk(pcm, Pcm.peak(pcm))
-        }
-        runCatching { record.stop() }
-        record.release()
-        if (failed) onError()
     }
 }

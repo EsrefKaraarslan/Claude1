@@ -13,14 +13,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -70,7 +70,7 @@ fun HomeScreen(
                 .fillMaxWidth()
                 .semantics { liveRegion = LiveRegionMode.Polite },
         )
-        state.warning()?.let { ErrorNote(stringResource(it)) }
+        state.warning()?.let { ErrorNote(stringResource(it), state.trouble?.reply.orEmpty()) }
 
         if (canAddTile) {
             Panel(stringResource(R.string.tile_title)) {
@@ -180,15 +180,23 @@ private fun Bars(color: Color, level: Float) {
 
 @Composable
 private fun VoicePicker(selected: Voice, onVoice: (Voice) -> Unit) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        Voice.entries.forEachIndexed { index, voice ->
-            SegmentedButton(
-                selected = voice == selected,
-                onClick = { onVoice(voice) },
-                shape = SegmentedButtonDefaults.itemShape(index, Voice.entries.size),
-                icon = {},
-                modifier = Modifier.weight(if (voice == Voice.SPEAKER) 1.7f else 1f),
-            ) { Text(stringResource(voice.label), maxLines = 1) }
+    Column(Modifier.selectableGroup()) {
+        Voice.entries.forEach { voice ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .selectable(voice == selected, role = Role.RadioButton) { onVoice(voice) },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                RadioButton(selected = voice == selected, onClick = null)
+                Text(
+                    stringResource(voice.label),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
         }
     }
 }

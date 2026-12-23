@@ -44,15 +44,15 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
-        // Emülatörde, bilgisayardaki sahte sunucuyla uçtan uca deneme için. Dağıtılan
-        // sürümle aynı küçültmeden geçer; yalnızca sunucu adresi ve imzası farklıdır.
+        // Bilgisayardaki sahte sunucuyla uçtan uca deneme için (adb reverse tcp:8765 tcp:8765).
+        // Dağıtılan sürümle aynı küçültmeden geçer; yalnızca sunucu adresi ve imzası farklıdır.
         create("mock") {
             initWith(getByName("release"))
             applicationIdSuffix = ".mock"
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
-            buildConfigField("String", "WS_BASE", "\"ws://10.0.2.2:8765\"")
-            buildConfigField("String", "HTTP_BASE", "\"http://10.0.2.2:8765\"")
+            buildConfigField("String", "WS_BASE", "\"ws://127.0.0.1:8765\"")
+            buildConfigField("String", "HTTP_BASE", "\"http://127.0.0.1:8765\"")
         }
     }
 

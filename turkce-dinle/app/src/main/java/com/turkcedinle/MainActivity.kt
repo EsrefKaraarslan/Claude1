@@ -21,7 +21,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.turkcedinle.core.KeyCheck
-import com.turkcedinle.core.Problem
+import com.turkcedinle.core.Trouble
 import com.turkcedinle.ui.AppTheme
 import com.turkcedinle.ui.HomeScreen
 import com.turkcedinle.ui.SetupScreen
@@ -41,22 +41,22 @@ class MainActivity : ComponentActivity() {
                 var editingKey by rememberSaveable { mutableStateOf(settings.apiKey.isEmpty()) }
                 if (editingKey) {
                     var checking by remember { mutableStateOf(false) }
-                    var problem by remember { mutableStateOf<Problem?>(null) }
+                    var trouble by remember { mutableStateOf<Trouble?>(null) }
                     val scope = rememberCoroutineScope()
                     SetupScreen(
                         checking = checking,
-                        problem = problem,
+                        trouble = trouble,
                         canCancel = settings.apiKey.isNotEmpty(),
                         onCancel = { editingKey = false },
                         onGetKey = { open(KEY_PAGE) },
                         onPaste = ::clipboardText,
                         onSave = { key ->
                             checking = true
-                            problem = null
+                            trouble = null
                             scope.launch {
                                 val found = withContext(Dispatchers.IO) { KeyCheck(BuildConfig.HTTP_BASE).run(key) }
                                 checking = false
-                                problem = found
+                                trouble = found
                                 if (found == null) {
                                     settings.apiKey = key
                                     editingKey = false

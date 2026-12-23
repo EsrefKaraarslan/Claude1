@@ -12,7 +12,7 @@
     <string name="setup_get">Google\'da anahtar al</string>
     <string name="setup_paste">Yapıştır</string>
     <string name="setup_field">Anahtar</string>
-    <string name="setup_save">Anahtarı dene ve kaydet</string>
+    <string name="setup_save">Dene ve kaydet</string>
     <string name="setup_checking">Deneniyor…</string>
     <string name="setup_note">Google hesabınızın yaşı 18 veya üstü olmalı.</string>
     <string name="clipboard_empty">Panoda metin yok. Önce anahtarı kopyalayın.</string>
@@ -21,7 +21,7 @@
     <string name="start">Başlat</string>
     <string name="stop">Durdur</string>
     <string name="cancel">Vazgeç</string>
-    <string name="status_off">Başlat\'a dokunun ve çıkan soruda ekran paylaşımına izin verin. Ardından YouTube açılır. Görüntü kaydedilmez, yalnızca çalan ses alınır.</string>
+    <string name="status_off">Başlat\'a dokunun, çıkan sorulara izin verin, YouTube açılsın. Android ses kaydı ve ekran paylaşımı izni ister ama mikrofon dinlenmez, görüntü alınmaz. Yalnızca çalan ses kullanılır.</string>
     <string name="status_waiting">Hazır. Bir video oynatın.</string>
     <string name="status_connecting">Google\'a bağlanıyor…</string>
     <string name="status_live">Dinliyor. Yabancı konuşma duyunca birkaç saniye içinde Türkçesini söyler.</string>
@@ -34,7 +34,7 @@
     <!-- Ayarlar -->
     <string name="settings_title">Ses</string>
     <string name="duck_title">Videonun sesini kıs</string>
-    <string name="duck_body">Türkçe konuşurken orijinal ses arkada kısık kalır. Video kendiliğinden duraklıyorsa kapatın.</string>
+    <string name="duck_body">Türkçe konuşurken orijinal ses arkada kısık kalır. Podcast gibi bazı videolarda kısılamaz.</string>
     <string name="voice_title">Türkçe ses</string>
     <string name="voice_note">Ses değişikliği bir sonraki başlatmada geçerli olur.</string>
     <string name="voice_speaker">Konuşana benzer</string>
@@ -44,7 +44,7 @@
 
     <!-- Bilgi -->
     <string name="info_title">Bilmeniz gerekenler</string>
-    <string name="info_privacy">Açık olduğu sürece telefonda çalan sesler, sesli mesajlar dahil, çeviri için Google\'a gönderilir. İşiniz bitince durdurun. Mikrofon dinlenmez. Ücretsiz kullanımda Google bu sesleri ürünlerini geliştirmek için kullanabilir.</string>
+    <string name="info_privacy">Açık olduğu sürece telefonda çalan sesler, sesli mesajlar dahil, çeviri için Google\'a gönderilir. İşiniz bitince durdurun. 10 dakika ses gelmezse kendiliğinden kapanır. Mikrofon dinlenmez. Ücretsiz kullanımda Google bu sesleri ürünlerini geliştirmek için kullanabilir.</string>
     <string name="info_data">Saatte en fazla 400 MB internet harcar. Wi-Fi ile kullanmanız iyi olur.</string>
     <string name="info_free">Google hesabınızda faturalandırmayı (billing) açmayın. Açmadığınız sürece ücret çıkmaz.</string>
 
@@ -58,7 +58,11 @@
     <string name="problem_quota">Ücretsiz kullanım sınırına ulaşıldı. Biraz sonra kendiliğinden yeniden denenecek.</string>
     <string name="problem_server">Google şu an yanıt vermiyor. Yeniden deneniyor.</string>
     <string name="problem_network">İnternet bağlantısı yok ya da çok yavaş. Yeniden deneniyor.</string>
+    <string name="problem_screen_locked">Telefon kilitlenince Android çeviriyi durdurdu. Devam etmek için yeniden başlatın.</string>
+    <string name="problem_long_silence">10 dakikadır ses gelmediği için kapandı. Devam etmek için yeniden başlatın.</string>
     <string name="problem_network_check">İnternete bağlanılamadı. Bağlantınızı kontrol edip yeniden deneyin.</string>
+
+    <string name="google_reply">Google\'ın yanıtı: %1$s</string>
 
     <!-- İzinler ve bildirim -->
     <string name="need_audio_permission">Videonun sesini alabilmek için Mikrofon izni gerekiyor. Mikrofonunuz dinlenmez.</string>
