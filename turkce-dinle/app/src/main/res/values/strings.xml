@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Türkçe Dinle</string>
+    <string name="tagline">Yabancı videoları Türkçe sesle dinleyin</string>
+
+    <!-- Kurulum -->
+    <string name="setup_title">Bir kez ücretsiz anahtar alın</string>
+    <string name="setup_body">Çeviriyi Google yapıyor. Bunun için Google hesabınızla ücretsiz bir anahtar almanız gerekiyor. Abonelik yok, kart eklemeyin.</string>
+    <string name="setup_step1">Aşağıdaki düğmeyle Google AI Studio\'yu açın, Google hesabınızla girin ve koşulları kabul edin.</string>
+    <string name="setup_step2">\"API anahtarı oluştur\" (Create API key) deyin ve çıkan anahtarı kopyalayın.</string>
+    <string name="setup_step3">Buraya dönüp Yapıştır\'a dokunun.</string>
+    <string name="setup_get">Google\'da anahtar al</string>
+    <string name="setup_paste">Yapıştır</string>
+    <string name="setup_field">Anahtar</string>
+    <string name="setup_save">Anahtarı dene ve kaydet</string>
+    <string name="setup_checking">Deneniyor…</string>
+    <string name="setup_note">Google hesabınızın yaşı 18 veya üstü olmalı.</string>
+    <string name="clipboard_empty">Panoda metin yok. Önce anahtarı kopyalayın.</string>
+
+    <!-- Ana ekran -->
+    <string name="start">Başlat</string>
+    <string name="stop">Durdur</string>
+    <string name="cancel">Vazgeç</string>
+    <string name="status_off">Başlat\'a dokunun ve çıkan soruda ekran paylaşımına izin verin. Ardından YouTube açılır. Görüntü kaydedilmez, yalnızca çalan ses alınır.</string>
+    <string name="status_waiting">Hazır. Bir video oynatın.</string>
+    <string name="status_connecting">Google\'a bağlanıyor…</string>
+    <string name="status_live">Dinliyor. Yabancı konuşma duyunca birkaç saniye içinde Türkçesini söyler.</string>
+    <string name="status_speaking">Türkçe çeviri çalıyor.</string>
+    <string name="status_blocked">Ses çalıyor ama bu uygulamaya ulaşmıyor. Çalan uygulama sesinin alınmasına izin vermiyor olabilir.</string>
+    <string name="tile_title">YouTube\'dan çıkmadan açıp kapatın</string>
+    <string name="tile_body">Bildirim perdesine bir düğme ekleyin.</string>
+    <string name="tile_add">Düğmeyi ekle</string>
+
+    <!-- Ayarlar -->
+    <string name="settings_title">Ses</string>
+    <string name="duck_title">Videonun sesini kıs</string>
+    <string name="duck_body">Türkçe konuşurken orijinal ses arkada kısık kalır. Video kendiliğinden duraklıyorsa kapatın.</string>
+    <string name="voice_title">Türkçe ses</string>
+    <string name="voice_note">Ses değişikliği bir sonraki başlatmada geçerli olur.</string>
+    <string name="voice_speaker">Konuşana benzer</string>
+    <string name="voice_female">Kadın</string>
+    <string name="voice_male">Erkek</string>
+    <string name="key_change">Anahtarı değiştir</string>
+
+    <!-- Bilgi -->
+    <string name="info_title">Bilmeniz gerekenler</string>
+    <string name="info_privacy">Açık olduğu sürece telefonda çalan sesler, sesli mesajlar dahil, çeviri için Google\'a gönderilir. İşiniz bitince durdurun. Mikrofon dinlenmez. Ücretsiz kullanımda Google bu sesleri ürünlerini geliştirmek için kullanabilir.</string>
+    <string name="info_data">Saatte en fazla 400 MB internet harcar. Wi-Fi ile kullanmanız iyi olur.</string>
+    <string name="info_free">Google hesabınızda faturalandırmayı (billing) açmayın. Açmadığınız sürece ücret çıkmaz.</string>
+
+    <!-- Sorunlar -->
+    <string name="problem_key_invalid">Google bu anahtarı kabul etmedi. Anahtarı baştan sona kopyaladığınızdan emin olun ya da yeni bir anahtar alın.</string>
+    <string name="problem_key_not_active">Yeni anahtarın açılması bir dakika sürebiliyor. Biraz bekleyip yeniden deneyin.</string>
+    <string name="problem_verification">Google, projenizi doğrulamanızı istiyor. AI Studio\'yu açıp \"Verification needed\" yazan adımı tamamlayın.</string>
+    <string name="problem_region">Google bu hizmeti bulunduğunuz konumda sunmuyor. VPN açıksa kapatıp yeniden deneyin.</string>
+    <string name="problem_model_gone">Google çeviri hizmetinin adını değiştirmiş. Uygulamanın güncellenmesi gerekiyor.</string>
+    <string name="problem_rejected">Çeviri başlatılamadı. Durdurup yeniden başlatın. Sürerse uygulamanın güncellenmesi gerekebilir.</string>
+    <string name="problem_quota">Ücretsiz kullanım sınırına ulaşıldı. Biraz sonra kendiliğinden yeniden denenecek.</string>
+    <string name="problem_server">Google şu an yanıt vermiyor. Yeniden deneniyor.</string>
+    <string name="problem_network">İnternet bağlantısı yok ya da çok yavaş. Yeniden deneniyor.</string>
+    <string name="problem_network_check">İnternete bağlanılamadı. Bağlantınızı kontrol edip yeniden deneyin.</string>
+
+    <!-- İzinler ve bildirim -->
+    <string name="need_audio_permission">Videonun sesini alabilmek için Mikrofon izni gerekiyor. Mikrofonunuz dinlenmez.</string>
+    <string name="need_capture_permission">Videonun sesini alabilmek için ekran paylaşımı izni gerekiyor.</string>
+    <string name="channel_name">Canlı çeviri</string>
+    <string name="running_title">Türkçe Dinle açık</string>
+    <string name="stopped_title">Türkçe Dinle durdu</string>
+</resources>
