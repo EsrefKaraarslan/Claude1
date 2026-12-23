@@ -13,7 +13,6 @@ enum class Problem(val fatal: Boolean) {
     QUOTA(false),
     SERVER(false),
     NETWORK(false),
-    SCREEN_LOCKED(true),
     LONG_SILENCE(true),
 }
 

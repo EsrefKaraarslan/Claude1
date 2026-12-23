@@ -1,7 +1,6 @@
 package com.turkcedinle
 
 import android.app.Activity
-import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -45,12 +44,8 @@ class ListenService : Service() {
     private var player: TurkishPlayer? = null
 
     private val projectionCallback = object : MediaProjection.Callback() {
-        // Yeni Android sürümleri ekran kilitlenince paylaşımı keser; kullanıcı nedenini bilsin.
-        // Kilitli değilse kendisi durum çubuğundan durdurmuştur.
-        override fun onStop() {
-            val locked = getSystemService(KeyguardManager::class.java).isKeyguardLocked
-            shutDown(if (locked) Trouble(Problem.SCREEN_LOCKED) else null)
-        }
+        // Kullanıcı paylaşımı Android'in kendi düğmesinden durdurdu.
+        override fun onStop() = shutDown(null)
     }
 
     override fun onBind(intent: Intent?): IBinder? = null

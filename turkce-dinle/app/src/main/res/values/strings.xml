@@ -26,7 +26,7 @@
     <string name="status_connecting">Google\'a bağlanıyor…</string>
     <string name="status_live">Dinliyor. Yabancı konuşma duyunca birkaç saniye içinde Türkçesini söyler.</string>
     <string name="status_speaking">Türkçe çeviri çalıyor.</string>
-    <string name="status_blocked">Ses çalıyor ama bu uygulamaya ulaşmıyor. Çalan uygulama sesinin alınmasına izin vermiyor olabilir.</string>
+    <string name="status_blocked">Ses çalıyor ama buraya ulaşmıyor. Çalan uygulama sesini paylaşmıyor olabilir. Videoyu YouTube uygulamasında açmayı deneyin.</string>
     <string name="tile_title">YouTube\'dan çıkmadan açıp kapatın</string>
     <string name="tile_body">Bildirim perdesine bir düğme ekleyin.</string>
     <string name="tile_add">Düğmeyi ekle</string>
@@ -58,7 +58,6 @@
     <string name="problem_quota">Ücretsiz kullanım sınırına ulaşıldı. Biraz sonra kendiliğinden yeniden denenecek.</string>
     <string name="problem_server">Google şu an yanıt vermiyor. Yeniden deneniyor.</string>
     <string name="problem_network">İnternet bağlantısı yok ya da çok yavaş. Yeniden deneniyor.</string>
-    <string name="problem_screen_locked">Telefon kilitlenince Android çeviriyi durdurdu. Devam etmek için yeniden başlatın.</string>
     <string name="problem_long_silence">10 dakikadır ses gelmediği için kapandı. Devam etmek için yeniden başlatın.</string>
     <string name="problem_network_check">İnternete bağlanılamadı. Bağlantınızı kontrol edip yeniden deneyin.</string>
 

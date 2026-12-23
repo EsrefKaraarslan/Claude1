@@ -175,6 +175,10 @@ class TranslatorTest {
         assertEquals("/v1beta/models/${Protocol.MODEL}", server.takeRequest().path)
         server.enqueue(MockResponse().setResponseCode(400).setBody("""{"error":{"message":"API key not valid."}}"""))
         assertEquals(Trouble(Problem.KEY_INVALID, "400 API key not valid."), check.run(KEY))
+        for (code in listOf(404, 429, 503)) {
+            server.enqueue(MockResponse().setResponseCode(code))
+            assertNull("$code anahtarla ilgili değil, kaydı engellememeli", check.run(KEY))
+        }
         assertEquals("panodan başka metin gelirse çökmemeli", Trouble(Problem.KEY_INVALID), check.run("bu bir anahtar değil ş"))
         server.shutdown()
         assertEquals(Trouble(Problem.NETWORK), check.run(KEY))

@@ -1,6 +1,6 @@
 # Türkçe Dinle
 
-Yabancı dildeki YouTube videolarını (ve ses çalan çoğu uygulamayı) izlerken konuşmayı
+Yabancı dildeki YouTube videolarını (ve sesini paylaşan başka uygulamaları) izlerken konuşmayı
 birkaç saniye geriden **Türkçe sesle** çeviren Android uygulaması. Altyazı göstermez,
 Türkçe konuşur. Abonelik gerektirmez.
 
@@ -19,7 +19,10 @@ Bildirim perdesine eklenebilen düğmeyle YouTube'dan çıkmadan da açılıp ka
 Android 10 veya üstü gerekir.
 
 1. `TurkceDinle.apk` dosyasını telefonda açın. Telefon sorarsa "bu kaynaktan yüklemeye"
-   izin verin.
+   izin verin. Yeni Samsung telefonlarda
+   [Otomatik Engelleyici](https://www.samsung.com/tr/support/mobile-devices/galaxy-cihazinizi-yeni-otomatik-engelleyici-ozelligi-ile-koruyun)
+   kurulumu engelliyorsa Ayarlar > Güvenlik ve Gizlilik > Otomatik Engelleyici'den kapatın,
+   kurduktan sonra yeniden açın.
 2. Uygulamadaki **Google'da anahtar al** düğmesiyle
    [Google AI Studio](https://aistudio.google.com/apikey)'yu açın, Google hesabınızla
    girin, bir API anahtarı oluşturup kopyalayın.
@@ -36,9 +39,22 @@ Google projenizde faturalandırmayı (billing) **açmayın**. Açılmadığı s�
   saklanır. 10 dakika ses gelmezse uygulama kendini kapatır.
 - **İnternet:** Kesintisiz konuşmada saatte en fazla 400 MB kadar harcar. Video
   duraklayınca gönderim durur.
-- **Sınırlar:** Sesinin alınmasına izin vermeyen uygulamalarda (Netflix gibi korumalı
-  yayınlar) çalışmaz. Yeni Android sürümleri ekran kilitlenince çeviriyi durdurur. Ücretsiz katmanın kullanım sınırları vardır ve Google bunları
+- **YouTube uygulamasında izleyin:** Bazı uygulamalar sesini başka uygulamalarla
+  paylaşmaz, onlarda çeviri çalışmaz. Netflix gibi korumalı yayınlar genelde böyledir.
+  Chrome da 149'dan (Haziran 2026) eski sürümlerinde sesini paylaşmaz.
+- **Sınırlar:** Ücretsiz katmanın kullanım sınırları vardır ve Google bunları
   değiştirebilir. Google hesabının yaşı 18 veya üstü olmalıdır.
+
+## Bir şey çalışmazsa
+
+Uygulama sorunu ana ekranda ve bildirimde yazar. Kırmızı kutudaki "Google'ın yanıtı"
+satırı nedeni bulmaya yarar; yardım isterken ekran görüntüsünü ekleyin.
+
+- **"Google bu anahtarı kabul etmedi":** Anahtarı baştan sona yeniden kopyalayın.
+- **Türkçe ses gelmiyor, uyarı da yok:** Video zaten Türkçe olabilir ya da konuşma
+  içermiyordur. Çeviri birkaç saniye geriden gelir.
+- **"Ses çalıyor ama buraya ulaşmıyor":** Çalan uygulama sesini paylaşmıyordur. Videoyu
+  YouTube uygulamasında açın.
 
 ## Geliştirme
 

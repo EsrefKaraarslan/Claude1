@@ -45,6 +45,5 @@ fun Problem.message(): Int = when (this) {
     Problem.QUOTA -> R.string.problem_quota
     Problem.SERVER -> R.string.problem_server
     Problem.NETWORK -> R.string.problem_network
-    Problem.SCREEN_LOCKED -> R.string.problem_screen_locked
     Problem.LONG_SILENCE -> R.string.problem_long_silence
 }
