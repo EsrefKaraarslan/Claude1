@@ -6,26 +6,29 @@ import android.media.AudioTrack
 import android.media.PlaybackParams
 import android.os.Build
 import android.os.Process
+import android.os.SystemClock
 import android.util.Log
-import com.turkcedinle.core.Pace
-import com.turkcedinle.core.Pcm
-import com.turkcedinle.core.Speaker
+import com.turkcedinle.core.PauseTrimmer
+import com.turkcedinle.core.PlaybackPace
+import com.turkcedinle.core.Protocol
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Gelen Türkçe sesi sırayla çalar, çalarken [ducker] ile videonun sesini kısar.
- * Hızı [pace] belirler: videodaki konuşma hızlandıkça ve geride kalındıkça artar.
+ * Türkçe geride kaldıkça [PlaybackPace] ile hızlanıp arayı kapatır.
  */
 class TurkishPlayer(
     private val ducker: Ducker,
-    private val pace: Pace,
     private val onSpeaking: (Boolean) -> Unit,
     private val onError: () -> Unit,
-) : Speaker {
+) {
     private val queue = LinkedBlockingQueue<ByteArray>()
     private val queuedBytes = AtomicInteger()
+
+    /** Son play()'den beri yazılan örnek sayısı. */
+    private var written = 0
 
     @Volatile
     private var running = false
@@ -36,9 +39,7 @@ class TurkishPlayer(
         thread = Thread(::run, "turkish-player").apply { start() }
     }
 
-    override val queuedMs: Int get() = queuedBytes.get() / BYTES_PER_MS
-
-    override fun play(pcm: ByteArray) {
+    fun play(pcm: ByteArray) {
         queuedBytes.addAndGet(pcm.size)
         queue += pcm
     }
@@ -69,9 +70,13 @@ class TurkishPlayer(
     }
 
     private fun loop(track: AudioTrack) {
+        val pace = PlaybackPace()
+        val pauses = PauseTrimmer(Protocol.OUTPUT_RATE)
         // Android, tampon bu kadar dolmadan çalmaya başlamıyor.
-        val enough = 2 * if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) track.startThresholdInFrames else track.bufferSizeInFrames
-        var fresh = 0 // Son boşluktan beri yazılan ses.
+        val startsAt =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) track.startThresholdInFrames else track.bufferSizeInFrames
+        var settled = 0 // Son boşluğa kadar yazılan
+        var endsAt = 0L // Yazılan sesin biteceği an
         var speaking = false
         var gaps = 0
         var speed = 1f
@@ -81,8 +86,9 @@ class TurkishPlayer(
                 gaps++
                 // "Evet" gibi kısa sözler takılı kalmasın diye eksik, sessizlikle tamamlanır.
                 // Gereğinden uzun sessizlik sıradaki cümleyi geciktirirdi.
-                if (fresh in 1 until enough) write(track, ByteArray(enough - fresh))
-                fresh = 0
+                val fresh = written - settled
+                if (fresh in 1 until startsAt) write(track, ByteArray((startsAt - fresh) * 2))
+                settled = written
                 if (gaps == GAPS_UNTIL_QUIET) {
                     speaking = false
                     track.pause()
@@ -95,40 +101,56 @@ class TurkishPlayer(
             gaps = 0
             if (!speaking) {
                 speaking = true
+                written = 0
+                settled = 0
+                pace.rest()
                 track.play()
                 onSpeaking(true)
             }
+            if (bufferedMs(track) < 30) {
+                val midWord = pauses.endsInSpeech && SystemClock.elapsedRealtime() - endsAt < 400
+                write(track, ByteArray(pace.headStartMs(queuedMs(), midWord) * BYTES_PER_MS))
+            }
             ducker.hold()
 
-            // Hız cümle ortasında da güncellensin diye ses küçük dilimlerle yazılır.
+            // Hız uzun bir parçanın ortasında da güncellensin diye küçük dilimlerle yazılır.
             for (from in pcm.indices step SLICE_BYTES) {
-                val wanted = pace.speedFor(queuedMs)
+                val waiting = queuedMs() + bufferedMs(track)
+                val wanted = pace.speedFor(waiting)
                 if (wanted != speed) {
-                    speed = wanted
-                    track.runCatching { playbackParams = PlaybackParams().setSpeed(speed).setPitch(1f) }
+                    // Kulaklık bağlanınca tampon bu hıza yetmeyebilir; eski hızda sürer, sonraki dilimde yine denenir.
+                    track.runCatching { playbackParams = PlaybackParams().setSpeed(wanted).setPitch(1f) }
+                        .onSuccess { speed = wanted }
                 }
                 val slice = pcm.copyOfRange(from, minOf(from + SLICE_BYTES, pcm.size))
-                write(track, slice)
-                fresh += slice.size
+                write(track, pauses.add(slice, pace.longestPauseMs(waiting)))
                 queuedBytes.addAndGet(-slice.size)
             }
+            endsAt = SystemClock.elapsedRealtime() + (bufferedMs(track) / speed).toLong()
         }
     }
+
+    private fun queuedMs() = queuedBytes.get() / BYTES_PER_MS
+
+    /** Android'e verilmiş ama henüz çalınmamış sesin doğal hızdaki süresi. */
+    private fun bufferedMs(track: AudioTrack) =
+        (written - track.playbackHeadPosition).coerceIn(0, track.bufferSizeInFrames) * 2 / BYTES_PER_MS
 
     /** Durdur'a basınca hemen susabilmek için küçük dilimler hâlinde yazar. */
     private fun write(track: AudioTrack, pcm: ByteArray) {
         var offset = 0
         while (running && offset < pcm.size) {
-            val written = track.write(pcm, offset, minOf(SLICE_BYTES, pcm.size - offset))
-            if (written <= 0) return
-            offset += written
+            val count = track.write(pcm, offset, minOf(SLICE_BYTES, pcm.size - offset))
+            if (count <= 0) return
+            offset += count
+            written += count / 2
         }
     }
 
     private fun createTrack(): AudioTrack {
         val format = AudioFormat.Builder()
             .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-            .setSampleRate(Pcm.PLAY_RATE)
+            .setSampleRate(Protocol.OUTPUT_RATE)
             .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
             .build()
         val attributes = AudioAttributes.Builder()
@@ -137,22 +159,23 @@ class TurkishPlayer(
             .setAllowedCapturePolicy(AudioAttributes.ALLOW_CAPTURE_BY_NONE)
             .build()
         val minimum = AudioTrack.getMinBufferSize(
-            Pcm.PLAY_RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT,
+            Protocol.OUTPUT_RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT,
         )
         val track = AudioTrack.Builder()
             .setAudioFormat(format)
             .setAudioAttributes(attributes)
             .setTransferMode(AudioTrack.MODE_STREAM)
-            .setBufferSizeInBytes(maxOf(minimum * 2, BYTES_PER_MS * 500))
+            // Hızlı çalarken tampon da o kadar çabuk boşalır; küçük tamponla Android hızlanmaya izin vermiyor.
+            .setBufferSizeInBytes(maxOf(minimum * 3, BYTES_PER_MS * 500))
             .build()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            track.setStartThresholdInFrames(Pcm.PLAY_RATE / 5) // 0,2 sn birikince başla
+            track.setStartThresholdInFrames(Protocol.OUTPUT_RATE / 5) // 0,2 sn birikince başla
         }
         return track
     }
 
     private companion object {
-        const val BYTES_PER_MS = Pcm.PLAY_RATE * 2 / 1000
+        const val BYTES_PER_MS = Protocol.OUTPUT_RATE * 2 / 1000
         const val SLICE_BYTES = BYTES_PER_MS * 100
         const val GAP_MS = 250L
         /** 2,5 saniye Türkçe ses gelmezse videonun sesini geri aç. Kısa tutulursa ses inip çıkar. */

@@ -20,15 +20,10 @@ import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
-import com.turkcedinle.core.Pace
 import com.turkcedinle.core.Pcm
-import com.turkcedinle.core.PhoneTranslator
-import com.turkcedinle.core.PhoneTranslator.Status
 import com.turkcedinle.core.Problem
-import com.turkcedinle.phone.OfflineInterpreter
-import com.turkcedinle.phone.SherpaEars
-import com.turkcedinle.phone.Models
-import com.turkcedinle.phone.SystemMouth
+import com.turkcedinle.core.Translator
+import com.turkcedinle.core.Trouble
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -45,7 +40,7 @@ class ListenService : Service() {
 
     private var projection: MediaProjection? = null
     private var capture: PlaybackCapture? = null
-    private var translator: PhoneTranslator? = null
+    private var translator: Translator? = null
     private var player: TurkishPlayer? = null
 
     private val projectionCallback = object : MediaProjection.Callback() {
@@ -65,7 +60,7 @@ class ListenService : Service() {
         // Siz YouTube'dayken bir sorun çıkarsa bildirim perdesinde görünsün.
         scope.launch {
             LiveState.flow
-                .map { it.warning()?.let(::getString) ?: it.copy(speaking = false).status(resources) }
+                .map { it.warning() ?: it.copy(speaking = false).status() }
                 .distinctUntilChanged()
                 .collect { if (projection != null) notifications.notify(RUNNING_ID, runningNotification(it)) }
         }
@@ -80,7 +75,7 @@ class ListenService : Service() {
         notifications.cancel(FAILED_ID)
         startForeground(
             RUNNING_ID,
-            runningNotification(getString(R.string.status_preparing)),
+            runningNotification(R.string.status_waiting),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION or ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK,
         )
         if (projection == null) begin(consent)
@@ -89,11 +84,6 @@ class ListenService : Service() {
 
     private fun begin(consent: Intent) {
         val settings = Settings(this)
-        val model = Models(this)
-        if (!model.installed) {
-            shutDown(Problem.MODEL_MISSING)
-            return
-        }
         val granted = getSystemService(MediaProjectionManager::class.java)
             .getMediaProjection(Activity.RESULT_OK, consent)
         if (granted == null) {
@@ -103,24 +93,18 @@ class ListenService : Service() {
         projection = granted
         granted.registerCallback(projectionCallback, main)
 
-        val pace = Pace()
         val player = TurkishPlayer(
             ducker = Ducker(audio, enabled = { settings.duck }),
-            pace = pace,
             onSpeaking = { speaking -> LiveState.flow.update { it.copy(speaking = speaking) } },
             onError = ::onAudioError,
         ).also { player = it }
 
-        val translator = PhoneTranslator(
-            openEars = { SherpaEars(model.folder, settings.threads) },
-            openInterpreter = {
-                OfflineInterpreter(model.packs, onPack = { pack -> LiveState.flow.update { it.copy(pack = pack) } })
-            },
-            openMouth = { SystemMouth(this) },
-            speaker = player,
-            pace = pace,
+        val translator = Translator(
+            wsBase = BuildConfig.WS_BASE,
+            apiKey = settings.apiKey,
+            voice = settings.voice.id,
+            onAudio = player::play,
             onStatus = ::onStatus,
-            onLine = { line -> LiveState.flow.update { it.copy(line = line) } },
         ).also { translator = it }
 
         val blocked = BlockedDetector()
@@ -132,9 +116,9 @@ class ListenService : Service() {
                 val now = SystemClock.elapsedRealtime()
                 if (!silent) lastSound = now
                 if (now - lastSound > FORGOTTEN_MS) {
-                    main.post { if (projection === granted) shutDown(Problem.LONG_SILENCE) }
+                    main.post { if (projection === granted) shutDown(Trouble(Problem.LONG_SILENCE)) }
                 }
-                translator.offer(Pcm.shorts(pcm), silent)
+                translator.offer(pcm, silent)
                 val othersPlaying = silent && !LiveState.flow.value.speaking && audio.isMusicActive
                 val isBlocked = blocked.update(silent, othersPlaying)
                 LiveState.flow.update { it.copy(level = Pcm.level(peak), blocked = isBlocked) }
@@ -142,41 +126,43 @@ class ListenService : Service() {
             onError = ::onAudioError,
         ).also { capture = it }
 
-        LiveState.flow.value = LiveState(phase = Phase.PREPARING)
+        LiveState.flow.value = LiveState(phase = Phase.WAITING)
         player.start()
-        translator.start()
         capture.start()
     }
 
     private fun onAudioError() {
         // Paylaşımı kullanıcı durdurduysa ses de kopar; onun haberi gelsin diye biraz beklenir.
         val failed = projection ?: return
-        main.postDelayed({ if (projection === failed) shutDown(Problem.AUDIO) }, 500)
+        main.postDelayed({ if (projection === failed) shutDown(Trouble(Problem.REJECTED)) }, 500)
     }
 
-    private fun onStatus(status: Status) {
-        val phase = when (status) {
-            Status.Preparing -> Phase.PREPARING
-            Status.Waiting -> Phase.WAITING
-            Status.Live -> Phase.LIVE
-            Status.TooSlow -> Phase.TOO_SLOW
-            is Status.Failed -> {
-                main.post { shutDown(status.problem) }
-                return
+    private fun onStatus(status: Translator.Status) {
+        if (status is Translator.Status.Failed) {
+            main.post { shutDown(status.trouble) }
+            return
+        }
+        LiveState.flow.update {
+            if (!it.running) return@update it
+            when (status) {
+                Translator.Status.Waiting -> it.copy(phase = Phase.WAITING, trouble = null)
+                Translator.Status.Connecting -> it.copy(phase = Phase.CONNECTING, trouble = null)
+                Translator.Status.Live -> it.copy(phase = Phase.LIVE, trouble = null)
+                is Translator.Status.Retrying -> it.copy(phase = Phase.RETRYING, trouble = status.trouble)
+                is Translator.Status.Failed -> it
             }
         }
-        LiveState.flow.update { if (it.running) it.copy(phase = phase) else it }
     }
 
-    /** [problem] doluysa çeviri kendiliğinden durmuştur; kullanıcıya nedeni söylenir. */
-    private fun shutDown(problem: Problem?) {
+    /** [trouble] doluysa çeviri kendiliğinden durmuştur; kullanıcıya nedeni söylenir. */
+    private fun shutDown(trouble: Trouble?) {
         release()
         stopForeground(STOP_FOREGROUND_REMOVE)
-        if (problem == null) {
+        if (trouble == null) {
             LiveState.flow.value = LiveState()
         } else {
-            LiveState.flow.value = LiveState(phase = Phase.FAILED, problem = problem)
-            notifications.notify(FAILED_ID, failedNotification(problem))
+            LiveState.flow.value = LiveState(phase = Phase.FAILED, trouble = trouble)
+            notifications.notify(FAILED_ID, failedNotification(trouble.problem))
             Toast.makeText(this, R.string.stopped_title, Toast.LENGTH_LONG).show()
         }
         stopSelf()
@@ -203,7 +189,7 @@ class ListenService : Service() {
         super.onDestroy()
     }
 
-    private fun runningNotification(text: String): Notification {
+    private fun runningNotification(text: Int): Notification {
         val stop = PendingIntent.getService(
             this, 1, Intent(this, ListenService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE,
         )
@@ -215,17 +201,17 @@ class ListenService : Service() {
     }
 
     private fun failedNotification(problem: Problem): Notification =
-        notification(R.string.stopped_title, getString(problem.message())).setAutoCancel(true).build()
+        notification(R.string.stopped_title, problem.message()).setAutoCancel(true).build()
 
-    private fun notification(title: Int, text: String): NotificationCompat.Builder {
+    private fun notification(title: Int, text: Int): NotificationCompat.Builder {
         val open = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
         )
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_tile)
             .setContentTitle(getString(title))
-            .setContentText(text)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentText(getString(text))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(getString(text)))
             .setContentIntent(open)
             .setOnlyAlertOnce(true)
     }
@@ -235,7 +221,7 @@ class ListenService : Service() {
         private const val RUNNING_ID = 1
         private const val FAILED_ID = 2
 
-        /** Açık unutulursa pil boşa harcanmasın. */
+        /** Açık unutulursa sonradan çalan sesler Google'a gitmesin, pil de boşa harcanmasın. */
         private const val FORGOTTEN_MS = 10 * 60_000L
         private const val ACTION_START = "com.turkcedinle.START"
         private const val ACTION_STOP = "com.turkcedinle.STOP"

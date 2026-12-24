@@ -7,23 +7,23 @@ import androidx.core.content.edit
 class Settings(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("ayarlar", Context.MODE_PRIVATE)
 
-    init {
-        // İlk sürüm Google anahtarı saklıyordu; artık gerekmiyor.
-        if (prefs.contains("anahtar")) prefs.edit { remove("anahtar").remove("ses") }
-    }
+    var apiKey: String
+        get() = prefs.getString("anahtar", "").orEmpty()
+        set(value) = prefs.edit { putString("anahtar", value) }
 
     /** Türkçe konuşurken videonun sesini kıs. */
     var duck: Boolean
         get() = prefs.getBoolean("kis", true)
         set(value) = prefs.edit { putBoolean("kis", value) }
 
-    /** Konuşma tanımanın kullanacağı işlemci çekirdeği. 0: kurulum bitmedi. */
-    var threads: Int
-        get() = prefs.getInt("cekirdek", 0)
-        set(value) = prefs.edit { putInt("cekirdek", value) }
+    var voice: Voice
+        get() = Voice.entries.firstOrNull { it.name == prefs.getString("ses", null) } ?: Voice.SPEAKER
+        set(value) = prefs.edit { putString("ses", value.name) }
+}
 
-    /** Bir saniyelik sesin kaç saniyede işlendiği. 1'e yaklaşırsa telefon yetişemez. */
-    var load: Float
-        get() = prefs.getFloat("yuk", 0f)
-        set(value) = prefs.edit { putFloat("yuk", value) }
+/** [id] null ise Google, konuşan kişinin kendi sesine benzeyen bir ses üretir. */
+enum class Voice(val id: String?, val label: Int) {
+    SPEAKER(null, R.string.voice_speaker),
+    KORE("Kore", R.string.voice_female),
+    CHARON("Charon", R.string.voice_male),
 }

@@ -1,14 +1,10 @@
 package com.turkcedinle
 
-import android.media.AudioFormat
 import com.turkcedinle.core.Pcm
-import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.sin
@@ -41,37 +37,6 @@ class AudioMathTest {
         // 15 kHz, 16 kHz örneklemede 1 kHz gibi duyulur; süzgeç bunu bastırmalı.
         val hiss = Pcm.stereo48kToMono16k(stereoTone(15_000))
         assertTrue("peak=${Pcm.peak(hiss)}", Pcm.peak(hiss) < 1_500)
-    }
-
-    @Test
-    fun `ses motorunun biçimi 16 bit tek kanala çevrilir`() {
-        val samples = shortArrayOf(0, 1_000, -1_000, 32_767, -32_768)
-        assertArrayEquals(samples, Pcm.shorts(Pcm.bytes(samples)))
-        assertArrayEquals(samples, Pcm.shorts(Pcm.bytes(samples), AudioFormat.ENCODING_PCM_16BIT, 1))
-        assertArrayEquals(
-            "stereo",
-            shortArrayOf(5, 7),
-            Pcm.shorts(Pcm.bytes(shortArrayOf(5, 6, 7, 8)), AudioFormat.ENCODING_PCM_16BIT, 2),
-        )
-        assertArrayEquals(
-            "8 bit",
-            shortArrayOf(0, -32_768, 32_512),
-            Pcm.shorts(byteArrayOf(-128, 0, -1), AudioFormat.ENCODING_PCM_8BIT, 1),
-        )
-        val floats = ByteBuffer.allocate(12).order(ByteOrder.LITTLE_ENDIAN).putFloat(0f).putFloat(1f).putFloat(-2f).array()
-        assertArrayEquals(
-            "ondalıklı",
-            shortArrayOf(0, 32_767, -32_768),
-            Pcm.shorts(floats, AudioFormat.ENCODING_PCM_FLOAT, 1),
-        )
-    }
-
-    @Test
-    fun `örnekleme hızı değişince ses incelip kalınlaşmaz`() {
-        val tone = ShortArray(22_050) { (10_000 * sin(2 * PI * 440 * it / 22_050)).toInt().toShort() }
-        val out = Pcm.resample(tone, 22_050, 24_000)
-        assertEquals(24_000, out.size)
-        assertEquals("ton", 440, frequency(Pcm.bytes(out), 24_000), 3)
     }
 
     @Test

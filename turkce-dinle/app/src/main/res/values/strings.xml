@@ -4,37 +4,29 @@
     <string name="tagline">Yabancı videoları Türkçe sesle dinleyin</string>
 
     <!-- Kurulum -->
-    <string name="setup_title">Bir kerelik kurulum</string>
-    <string name="setup_body">Çeviriyi telefonun kendisi yapacak. Bunun için gereken dosyalar bir kez iner: %1$d MB.</string>
-    <string name="setup_download">İndir</string>
-    <string name="setup_resume">Kaldığı yerden devam et</string>
-    <string name="setup_retry">Yeniden dene</string>
-    <string name="setup_pause">Duraklat</string>
-    <string name="setup_progress">%%%1$d · %2$d / %3$d MB</string>
-    <string name="setup_offline">Bağlantı koptu. Gelince kaldığı yerden sürecek.</string>
-    <string name="setup_keep_going">İnerken başka uygulamaya geçebilirsiniz.</string>
-    <string name="setup_metered">Mobil veri kullanıyorsunuz. İndirme, paketinizden %1$d MB harcar. Wi-Fi\'a bağlanmanız iyi olur.</string>
-    <string name="setup_low_memory">Bu telefonun belleği (RAM) az. Uygulama yavaş çalışabilir ya da kendiliğinden kapanabilir.</string>
-    <string name="setup_no_space">Telefonda yeterli yer yok. Yaklaşık 1 GB yer açıp yeniden deneyin.</string>
-    <string name="setup_failed">Dosyalar indirilemedi. İnternet bağlantınızı kontrol edip yeniden deneyin.</string>
-    <string name="setup_broken">İnen dosyalar bu telefonda açılamadı. Diğer uygulamaları kapatıp yeniden deneyin.</string>
-    <string name="prepare_channel">Kurulum</string>
-    <string name="prepare_tuning">Telefonunuza göre ayarlanıyor…</string>
+    <string name="setup_title">Bir kez ücretsiz anahtar alın</string>
+    <string name="setup_body">Çeviriyi Google yapıyor. Bunun için Google hesabınızla ücretsiz bir anahtar almanız gerekiyor. Abonelik yok, kart eklemeyin.</string>
+    <string name="setup_step1">Aşağıdaki düğmeyle Google AI Studio\'yu açın, Google hesabınızla girin ve koşulları kabul edin.</string>
+    <string name="setup_step2">\"API anahtarı oluştur\" (Create API key) deyin ve çıkan anahtarı kopyalayın.</string>
+    <string name="setup_step3">Buraya dönüp Yapıştır\'a dokunun.</string>
+    <string name="setup_get">Google\'da anahtar al</string>
+    <string name="setup_paste">Yapıştır</string>
+    <string name="setup_field">Anahtar</string>
+    <string name="setup_save">Dene ve kaydet</string>
+    <string name="setup_checking">Deneniyor…</string>
+    <string name="setup_note">Google hesabınızın yaşı 18 veya üstü olmalı.</string>
+    <string name="clipboard_empty">Panoda metin yok. Önce anahtarı kopyalayın.</string>
 
     <!-- Ana ekran -->
     <string name="start">Başlat</string>
     <string name="stop">Durdur</string>
+    <string name="cancel">Vazgeç</string>
     <string name="status_off">Başlat\'a dokunun, çıkan sorulara izin verin, YouTube açılsın. Android ses kaydı ve ekran paylaşımı izni ister ama mikrofon dinlenmez, görüntü alınmaz. Yalnızca çalan ses kullanılır.</string>
-    <string name="status_preparing">Hazırlanıyor… Birkaç saniye sürer.</string>
     <string name="status_waiting">Hazır. Bir video oynatın.</string>
-    <string name="status_pack">%1$s çeviri paketi iniyor. Bu dil için yalnızca bir kez iner, sonra çeviri başlar.</string>
-    <string name="status_live">Dinliyor. Yabancı konuşmanın birkaç saniye ardından Türkçesini söyler.</string>
+    <string name="status_connecting">Google\'a bağlanıyor…</string>
+    <string name="status_live">Dinliyor. Yabancı konuşma duyunca birkaç saniye içinde Türkçesini söyler.</string>
     <string name="status_speaking">Türkçe çeviri çalıyor.</string>
     <string name="status_blocked">Ses çalıyor ama buraya ulaşmıyor. Çalan uygulama sesini paylaşmıyor olabilir. Videoyu YouTube uygulamasında açmayı deneyin.</string>
-    <string name="status_too_slow">Telefon konuşmaya yetişemiyor, bazı cümleler atlanıyor. Açık diğer uygulamaları kapatın. Telefon ısındıysa biraz dinlendirin.</string>
-    <string name="slow_phone">Bu telefon çeviriye zor yetişiyor. Hızlı konuşmalarda bazı cümleler atlanabilir.</string>
-    <string name="line_title">Son çeviri</string>
-    <string name="line_lag">Videonun yaklaşık %1$d saniye gerisinden</string>
     <string name="tile_title">YouTube\'dan çıkmadan açıp kapatın</string>
     <string name="tile_body">Bildirim perdesine bir düğme ekleyin.</string>
     <string name="tile_add">Düğmeyi ekle</string>
@@ -43,27 +35,33 @@
     <string name="settings_title">Ses</string>
     <string name="duck_title">Videonun sesini kıs</string>
     <string name="duck_body">Türkçe konuşurken orijinal ses arkada kısık kalır. Podcast gibi bazı videolarda kısılamaz.</string>
-    <string name="voice_body">Türkçeyi telefonunuzun kendi sesi okur. Hızı videodaki konuşmaya göre kendiliğinden ayarlanır.</string>
-    <string name="voice_change">Sesi değiştir</string>
-    <string name="voice_install">Türkçe sesi yükle</string>
-    <string name="cannot_open">Bu ekran telefonunuzda açılamadı.</string>
+    <string name="voice_title">Türkçe ses</string>
+    <string name="voice_note">Ses değişikliği bir sonraki başlatmada geçerli olur.</string>
+    <string name="voice_speaker">Konuşana benzer</string>
+    <string name="voice_female">Kadın</string>
+    <string name="voice_male">Erkek</string>
+    <string name="key_change">Anahtarı değiştir</string>
 
     <!-- Bilgi -->
     <string name="info_title">Bilmeniz gerekenler</string>
-    <string name="info_free">Ücretsizdir. Hesap, anahtar ya da abonelik istemez.</string>
-    <string name="info_privacy">Videonun sesi telefonunuzdan çıkmaz, çeviri telefonun içinde yapılır. Mikrofon dinlenmez. 10 dakika ses gelmezse kendiliğinden kapanır.</string>
-    <string name="info_data">Yeni bir dil ilk kez duyulduğunda o dilin çeviri paketi iner (yaklaşık 25 MB). O sırada internet gerekir.</string>
-    <string name="info_battery">Uzun kullanımda telefon ısınabilir ve pil daha hızlı biter.</string>
-    <string name="info_accuracy">Çeviriyi makine yapar, yanlış olabilir. Şarkı, şiir ve Kur\'an tilavetinde çeviriye güvenmeyin.</string>
-    <string name="info_credits">Konuşmayı NVIDIA\'nın, çeviriyi Mozilla\'nın (Firefox) herkese açık modelleri yapar.</string>
+    <string name="info_privacy">Açık olduğu sürece telefonda çalan sesler, sesli mesajlar dahil, çeviri için Google\'a gönderilir. İşiniz bitince durdurun. 10 dakika ses gelmezse kendiliğinden kapanır. Mikrofon dinlenmez. Ücretsiz kullanımda Google bu sesleri ürünlerini geliştirmek için kullanabilir.</string>
+    <string name="info_data">Saatte en fazla 400 MB internet harcar. Wi-Fi ile kullanmanız iyi olur.</string>
+    <string name="info_free">Google hesabınızda faturalandırmayı (billing) açmayın. Açmadığınız sürece ücret çıkmaz.</string>
 
     <!-- Sorunlar -->
-    <string name="problem_model_missing">Kurulum tamamlanmamış. Uygulamayı açıp dosyaları indirin.</string>
-    <string name="problem_no_voice">Telefonda Türkçe ses yüklü değil ya da çalışmıyor. Uygulamadaki düğmeyle yükleyip yeniden başlatın.</string>
-    <string name="problem_language_pack">Bu dilin çeviri paketi indirilemedi. İnternet bağlantınızı kontrol edip yeniden başlatın.</string>
-    <string name="problem_audio">Ses alınamadı ya da çalınamadı. Yeniden başlatın.</string>
+    <string name="problem_key_invalid">Google bu anahtarı kabul etmedi. Anahtarı baştan sona kopyaladığınızdan emin olun ya da yeni bir anahtar alın.</string>
+    <string name="problem_key_not_active">Yeni anahtarın açılması bir dakika sürebiliyor. Biraz bekleyip yeniden deneyin.</string>
+    <string name="problem_verification">Google, projenizi doğrulamanızı istiyor. AI Studio\'yu açıp \"Verification needed\" yazan adımı tamamlayın.</string>
+    <string name="problem_region">Google bu hizmeti bulunduğunuz konumda sunmuyor. VPN açıksa kapatıp yeniden deneyin.</string>
+    <string name="problem_model_gone">Google çeviri hizmetinin adını değiştirmiş. Uygulamanın güncellenmesi gerekiyor.</string>
+    <string name="problem_rejected">Çeviri başlatılamadı. Durdurup yeniden başlatın. Sürerse uygulamanın güncellenmesi gerekebilir.</string>
+    <string name="problem_quota">Ücretsiz kullanım sınırına ulaşıldı. Biraz sonra kendiliğinden yeniden denenecek.</string>
+    <string name="problem_server">Google şu an yanıt vermiyor. Yeniden deneniyor.</string>
+    <string name="problem_network">İnternet bağlantısı yok ya da çok yavaş. Yeniden deneniyor.</string>
     <string name="problem_long_silence">10 dakikadır ses gelmediği için kapandı. Devam etmek için yeniden başlatın.</string>
-    <string name="problem_unexpected">Beklenmeyen bir sorun oldu. Yeniden başlatın. Sürerse telefonu kapatıp açın.</string>
+    <string name="problem_network_check">İnternete bağlanılamadı. Bağlantınızı kontrol edip yeniden deneyin.</string>
+
+    <string name="google_reply">Google\'ın yanıtı: %1$s</string>
 
     <!-- İzinler ve bildirim -->
     <string name="need_audio_permission">Videonun sesini alabilmek için Mikrofon izni gerekiyor. Mikrofonunuz dinlenmez.</string>

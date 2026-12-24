@@ -95,15 +95,12 @@ fun Panel(title: String?, content: @Composable ColumnScope.() -> Unit) {
     }
 }
 
-/** Bir sorunu anlatır. Ekranın altında kalmışsa görünecek yere kaydırılır. */
+/** Bir sorunu ve varsa Google'ın yanıtını anlatır. Ekranın altında kalmışsa görünecek yere kaydırılır. */
 @Composable
-fun ErrorNote(text: String) {
+fun ErrorNote(text: String, reply: String) {
     val position = remember { BringIntoViewRequester() }
     LaunchedEffect(text) { position.bringIntoView() }
-    Text(
-        text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onErrorContainer,
+    Column(
         modifier = Modifier
             .bringIntoViewRequester(position)
             .fillMaxWidth()
@@ -111,7 +108,14 @@ fun ErrorNote(text: String) {
             .background(MaterialTheme.colorScheme.errorContainer)
             .padding(14.dp)
             .semantics { liveRegion = LiveRegionMode.Polite },
-    )
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        val ink = MaterialTheme.colorScheme.onErrorContainer
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = ink)
+        if (reply.isNotEmpty()) {
+            Text(stringResource(R.string.google_reply, reply), style = MaterialTheme.typography.bodySmall, color = ink)
+        }
+    }
 }
 
 @Composable

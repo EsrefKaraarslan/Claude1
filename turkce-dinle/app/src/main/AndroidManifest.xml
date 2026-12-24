@@ -8,10 +8,6 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-    <!-- Bir kerelik kurulum: dosyalar ekran kapalıyken de insin. -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
-    <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <uses-feature
         android:name="android.hardware.microphone"
@@ -19,10 +15,6 @@
 
     <queries>
         <package android:name="com.google.android.youtube" />
-        <!-- Türkçe konuşan ses motorları. -->
-        <intent>
-            <action android:name="android.intent.action.TTS_SERVICE" />
-        </intent>
     </queries>
 
     <application
@@ -59,11 +51,6 @@
             android:name=".ListenService"
             android:exported="false"
             android:foregroundServiceType="mediaProjection|mediaPlayback" />
-
-        <service
-            android:name=".PrepareService"
-            android:exported="false"
-            android:foregroundServiceType="dataSync" />
 
         <service
             android:name=".ListenTile"
