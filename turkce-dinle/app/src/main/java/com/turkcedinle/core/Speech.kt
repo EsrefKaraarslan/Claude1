@@ -9,6 +9,7 @@ import java.util.Base64
 class Speech(
     private val google: Google,
     private val models: Models = Models("gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview"),
+    private val note: (String) -> Unit = {},
     /** Konuşan kişiye (m1, f1…) uygun sesin adı. */
     private val voice: (speaker: String) -> String,
 ) : Dubbing.Reader {
@@ -18,6 +19,7 @@ class Speech(
         google.stream(request(model, line)).collect { delta ->
             if (delta.optString("type") == "audio") pcm.write(Base64.getDecoder().decode(delta.getString("data")))
         }
+        note("hazır ses: $model")
         Pcm.trim(pcm.toByteArray(), SAMPLE_RATE).takeIf { it.isNotEmpty() }
     }
 

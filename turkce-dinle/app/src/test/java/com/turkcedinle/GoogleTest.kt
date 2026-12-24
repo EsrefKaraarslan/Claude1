@@ -3,6 +3,7 @@ package com.turkcedinle
 import com.turkcedinle.core.Google
 import com.turkcedinle.core.GoogleException
 import com.turkcedinle.core.Line
+import com.turkcedinle.core.Models
 import com.turkcedinle.core.Pcm
 import com.turkcedinle.core.Problem
 import com.turkcedinle.core.Script
@@ -28,8 +29,10 @@ class GoogleTest {
 
     private val server = MockWebServer()
     private val google = Google(server.url("/").toString().trimEnd('/'), "anahtar")
-    private val script = Script(google, "arj7oStGLkU") { "Başlık — Kanal" }
+    private var script = scriptWith("gemini-helium")
     private val speech = Speech(google) { if (it.startsWith("f")) "Kore" else "Charon" }
+
+    private fun scriptWith(vararg models: String) = Script(google, "arj7oStGLkU", Models(*models)) { "Başlık — Kanal" }
 
     @After
     fun stop() = server.shutdown()
@@ -76,6 +79,19 @@ class GoogleTest {
     }
 
     @Test
+    fun `dakikalı zamanlar anlaşılır, zamanı bölümün başından sayan yanıt düzeltilir`() {
+        server.enqueue(text("01:00.4|01:03|m1|Bir.\n1:01:01|1:01:02|m1|Sınırın dışında.\n", "STOP|01:58.5"))
+        val (lines, reached) = write()
+        assertEquals(listOf(Line(60.4, 63.0, "m1", "Bir.")), lines)
+        assertEquals(118.5, reached, 0.0)
+
+        server.enqueue(text("00:00.4|00:03|m1|Bir.\n00:40|00:43|m1|İki.\n", "STOP|00:58"))
+        val (shifted, end) = write()
+        assertEquals(listOf(60.4, 100.0), shifted.map { it.start })
+        assertEquals(118.0, end, 0.0)
+    }
+
+    @Test
     fun `istekte video, aralık ve önceki sözler vardır`() {
         server.enqueue(text("NONE"))
         write(listOf(Line(55.0, 59.0, "f1", "Az önceki söz.")))
@@ -88,7 +104,8 @@ class GoogleTest {
         assertEquals("60.0s", video.getJSONObject("processing").getString("start_offset"))
         assertEquals("120.0s", video.getJSONObject("processing").getString("end_offset"))
         val task = body.getJSONArray("input").getJSONObject(1).getString("text")
-        assertTrue(task, task.contains("Başlık — Kanal") && task.contains("Az önceki söz."))
+        assertTrue(task, listOf("Başlık — Kanal", "Az önceki söz.", "from 01:00.0 to 02:00.0").all { it in task })
+        assertTrue("talimat boş gitmesin", body.getString("system_instruction").contains("start|end|speaker|Turkish text"))
         assertEquals(true, body.getBoolean("stream"))
         assertEquals(false, body.getBoolean("store"))
     }
@@ -137,18 +154,39 @@ class GoogleTest {
 
     @Test
     fun `günlük sınırı dolan modelin yerine sıradaki geçer, hepsi dolunca haber verilir`() {
+        script = scriptWith("bir", "iki")
         val full = """{"error":{"code":"quota_exceeded","message":"You exceeded your current quota."}}"""
         server.enqueue(MockResponse().setResponseCode(429).setBody(full))
         server.enqueue(text("60|63|m1|Bir.\n"))
         assertEquals(1, write().first.size)
         server.enqueue(text("60|63|m1|İki.\n"))
         assertEquals(1, write().first.size)
-        val used = List(3) { JSONObject(server.takeRequest().body.readUtf8()).getString("model") }
-        assertEquals(2, used.distinct().size)
-        assertEquals("dolan model bir daha denenmez", used[1], used[2])
-        server.enqueue(MockResponse().setResponseCode(429).setBody(full))
+        assertEquals("dolan model bir daha denenmez", listOf("bir", "iki", "iki"), usedModels(3))
         assertEquals(Problem.QUOTA_TODAY, failure(MockResponse().setResponseCode(429).setBody(full)).trouble.problem)
     }
+
+    @Test
+    fun `yoğun model o istekte atlanır ama bırakılmaz`() {
+        script = scriptWith("bir", "iki")
+        val busy = MockResponse().setResponseCode(503).setBody("""{"error":{"code":"service_unavailable","message":"x"}}""")
+        server.enqueue(busy)
+        server.enqueue(text("60|63|m1|Bir.\n"))
+        assertEquals(1, write().first.size)
+        server.enqueue(text("60|63|m1|Bir.\n"))
+        assertEquals(1, write().first.size)
+        assertEquals(listOf("bir", "iki", "bir"), usedModels(3))
+    }
+
+    @Test
+    fun `yanıt yarıda kesilirse aynı bölüm başka modele baştan yazdırılmaz`() {
+        script = scriptWith("bir", "iki")
+        val quota = event("""{"event_type":"error","error":{"code":"quota_exceeded","message":"x"}}""")
+        val cut = failure(reply(delta("type" to "text", "text" to "60|63|m1|Bir.\n"), quota))
+        assertEquals("kalan modelle sürebilmek için geçici sayılır", false, cut.trouble.problem.fatal)
+        assertEquals(1, server.requestCount)
+    }
+
+    private fun usedModels(count: Int) = List(count) { JSONObject(server.takeRequest().body.readUtf8()).getString("model") }
 
     @Test
     fun `vazgeçilince istek de kesilir`() = runBlocking {

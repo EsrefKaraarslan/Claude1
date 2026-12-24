@@ -8,6 +8,8 @@ enum class Problem(val fatal: Boolean) {
     KEY_NOT_ACTIVE_YET(false),
     VERIFICATION_NEEDED(true),
     REGION(true),
+    /** Anahtar tanındı ama istenen şeye izin yok. Linkle izlerken nedeni çoğunlukla videodur. */
+    DENIED(true),
     MODEL_GONE(true),
     REJECTED(true),
     QUOTA(false),
@@ -32,7 +34,7 @@ object ProblemMapper {
         val problem = fromText(body) ?: when (code) {
             400 -> Problem.REJECTED
             401 -> Problem.KEY_NOT_ACTIVE_YET
-            403 -> Problem.KEY_INVALID
+            403 -> Problem.DENIED
             404 -> Problem.MODEL_GONE
             429 -> Problem.QUOTA
             else -> Problem.SERVER
@@ -64,7 +66,7 @@ object ProblemMapper {
             has("RESOURCE_EXHAUSTED", "quota", "rate limit", "rate_limit") -> Problem.QUOTA
             BLOCKED.any { has("\"code\":\"$it\"", "\"code\": \"$it\"") } -> Problem.BLOCKED
             has("is not found", "NOT_FOUND") -> Problem.MODEL_GONE
-            has("PERMISSION_DENIED", "Permission denied") -> Problem.KEY_INVALID
+            has("PERMISSION_DENIED", "Permission denied", "does not have permission") -> Problem.DENIED
             else -> null
         }
     }

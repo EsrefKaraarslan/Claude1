@@ -12,7 +12,7 @@ class ProblemMapperTest {
     @Test
     fun `gerçek sunucunun reddettiği anahtar`() {
         assertEquals(Problem.KEY_INVALID, ProblemMapper.fromClose(1007, "API key not valid. Please pass a valid API key.")?.problem)
-        assertEquals(Problem.KEY_INVALID, ProblemMapper.fromClose(1008, "Permission denied on the service.")?.problem)
+        assertEquals(Problem.DENIED, ProblemMapper.fromClose(1008, "Permission denied on the service.")?.problem)
     }
 
     @Test

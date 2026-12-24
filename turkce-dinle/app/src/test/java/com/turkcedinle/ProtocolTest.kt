@@ -60,4 +60,20 @@ class ProtocolTest {
         val other = Protocol.parse("""{"usageMetadata":{"totalTokenCount":5}}""")
         assertTrue(other.audio.isEmpty() && !other.ready && !other.goAway)
     }
+
+    @Test
+    fun `okutma mesajları belgedeki biçimde`() {
+        val setup = JSONObject(Protocol.readerSetup("Charon")).getJSONObject("setup")
+        assertEquals("models/gemini-4-live", setup.getString("model"))
+        assertTrue(setup.has("outputAudioTranscription"))
+        val speech = setup.getJSONObject("generationConfig").getJSONObject("speechConfig")
+        assertEquals("dil verilmezse ses İngilizceye göre ayarlanıyor", "tr-TR", speech.getString("languageCode"))
+        val voice = speech.getJSONObject("voiceConfig").getJSONObject("prebuiltVoiceConfig").getString("voiceName")
+        assertEquals("Charon", voice)
+        val content = JSONObject(Protocol.line("Nasılsınız?")).getJSONObject("clientContent")
+        assertTrue(content.getBoolean("turnComplete"))
+        val turn = content.getJSONArray("turns").getJSONObject(0)
+        assertEquals("user", turn.getString("role"))
+        assertEquals("Nasılsınız?", turn.getJSONArray("parts").getJSONObject(0).getString("text"))
+    }
 }

@@ -36,7 +36,7 @@ data class LiveState(
 }
 
 fun Problem.message(): Int = when (this) {
-    Problem.KEY_INVALID -> R.string.problem_key_invalid
+    Problem.KEY_INVALID, Problem.DENIED -> R.string.problem_key_invalid
     Problem.KEY_NOT_ACTIVE_YET -> R.string.problem_key_not_active
     Problem.VERIFICATION_NEEDED -> R.string.problem_verification
     Problem.REGION -> R.string.problem_region

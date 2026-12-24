@@ -44,6 +44,7 @@ fun WatchScreen(
     video: View?,
     fullScreen: View?,
     onOpenYoutube: () -> Unit,
+    onCopyReport: () -> Unit,
     onClose: () -> Unit,
 ) {
     Box(Modifier.fillMaxSize().background(if (wide) Color.Black else MaterialTheme.colorScheme.background)) {
@@ -56,7 +57,7 @@ fun WatchScreen(
                 }
                 Embedded(video, shape)
             }
-            if (!wide) Details(state, onOpenYoutube, onClose)
+            if (!wide) Details(state, onOpenYoutube, onCopyReport, onClose)
         }
         if (fullScreen != null) Embedded(fullScreen, Modifier.fillMaxSize().background(Color.Black))
     }
@@ -72,7 +73,7 @@ private fun Embedded(view: View, modifier: Modifier) = AndroidView(
 )
 
 @Composable
-private fun Details(state: WatchState, onOpenYoutube: () -> Unit, onClose: () -> Unit) {
+private fun Details(state: WatchState, onOpenYoutube: () -> Unit, onCopyReport: () -> Unit, onClose: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -96,6 +97,7 @@ private fun Details(state: WatchState, onOpenYoutube: () -> Unit, onClose: () ->
                 }
             }
             TextButton(onClick = onClose) { Text(stringResource(R.string.watch_close)) }
+            ReportButton(state.copied, onCopyReport)
             return@Column
         }
         Body(
@@ -108,7 +110,15 @@ private fun Details(state: WatchState, onOpenYoutube: () -> Unit, onClose: () ->
             if (state.prepared > 0) LinearProgressIndicator({ state.prepared }, bar) else LinearProgressIndicator(bar)
         }
         state.trouble?.takeIf { state.waiting || it.problem.fatal || it.problem == Problem.BLOCKED }?.let {
-            ErrorNote(stringResource(it.problem.message()), it.reply)
+            val text = if (it.problem == Problem.DENIED) R.string.watch_denied else it.problem.message()
+            ErrorNote(stringResource(text), it.reply)
         }
+        ReportButton(state.copied, onCopyReport)
     }
+}
+
+@Composable
+private fun ReportButton(copied: Boolean, onCopy: () -> Unit) {
+    TextButton(onClick = onCopy) { Text(stringResource(R.string.watch_report)) }
+    if (copied) Body(stringResource(R.string.watch_report_copied))
 }

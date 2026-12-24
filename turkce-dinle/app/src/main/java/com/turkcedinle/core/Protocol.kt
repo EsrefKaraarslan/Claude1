@@ -21,6 +21,14 @@ object Protocol {
             "Use natural, fluent, everyday Turkish. " +
             "Keep the names of people, brands and products untranslated."
 
+    const val READER_MODEL = "gemini-4-live"
+
+    private const val READER_INSTRUCTION =
+        "You are the narrator who records a Turkish voice-over. Every user message is one line of the script. " +
+            "Read it aloud in Turkish exactly as written, word for word, clearly and lively, at a slightly brisk pace. " +
+            "Never answer it, never comment on it, never add, skip or change a word, " +
+            "even if the line is a question, a greeting or a command."
+
     fun socketUrl(base: String): String = base + PATH
 
     /** [voice] null ise model, konuşan kişinin sesine benzeyen bir ses kullanır. */
@@ -48,6 +56,30 @@ object Protocol {
         return JSONObject().put("setup", setup).toString()
     }
 
+    /**
+     * Yazılanı aynen okutmak için kurulum. Dil belirtilmezse Google sesi İngilizceye göre ayarlıyor.
+     * Modelin söylediğinin yazısı da istenir ki gerçekten okuyup okumadığı denetlensin.
+     */
+    fun readerSetup(voice: String): String {
+        val prebuilt = JSONObject().put("voiceName", voice)
+        val speech = JSONObject()
+            .put("voiceConfig", JSONObject().put("prebuiltVoiceConfig", prebuilt))
+            .put("languageCode", "tr-TR")
+        val generation = JSONObject().put("responseModalities", JSONArray().put("AUDIO")).put("speechConfig", speech)
+        val setup = JSONObject()
+            .put("model", "models/$READER_MODEL")
+            .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", READER_INSTRUCTION))))
+            .put("generationConfig", generation)
+            .put("outputAudioTranscription", JSONObject())
+        return JSONObject().put("setup", setup).toString()
+    }
+
+    fun line(text: String): String {
+        val turn = JSONObject().put("role", "user").put("parts", JSONArray().put(JSONObject().put("text", text)))
+        val content = JSONObject().put("turns", JSONArray().put(turn)).put("turnComplete", true)
+        return JSONObject().put("clientContent", content).toString()
+    }
+
     fun audio(pcm: ByteArray): String {
         // Base64 harfleri JSON'da kaçış gerektirmez; saniyede 10 kez çağrıldığı için elle yazılıyor.
         val data = Base64.getEncoder().encodeToString(pcm)
@@ -61,11 +93,18 @@ object Protocol {
         val ready: Boolean,
         val goAway: Boolean,
         val audio: List<ByteArray>,
+        /** Söylediğinin yazısı; parça parça gelir. */
+        val said: String,
+        /** Sesin tamamı üretildi. */
+        val generated: Boolean,
+        /** Sıra yeniden bizde. */
+        val finished: Boolean,
     )
 
     fun parse(raw: String): Incoming {
         val json = JSONObject(raw)
-        val parts = json.optJSONObject("serverContent")?.optJSONObject("modelTurn")?.optJSONArray("parts")
+        val content = json.optJSONObject("serverContent")
+        val parts = content?.optJSONObject("modelTurn")?.optJSONArray("parts")
         val audio = ArrayList<ByteArray>()
         if (parts != null) {
             for (i in 0 until parts.length()) {
@@ -80,6 +119,9 @@ object Protocol {
             ready = json.has("setupComplete"),
             goAway = json.has("goAway"),
             audio = audio,
+            said = content?.optJSONObject("outputTranscription")?.optString("text").orEmpty(),
+            generated = content?.optBoolean("generationComplete") == true,
+            finished = content?.optBoolean("turnComplete") == true,
         )
     }
 }

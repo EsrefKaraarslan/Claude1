@@ -1,13 +1,17 @@
 package com.turkcedinle
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
+import android.webkit.WebView
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -24,8 +28,11 @@ import androidx.lifecycle.lifecycleScope
 import com.turkcedinle.core.Dubbing
 import com.turkcedinle.core.Google
 import com.turkcedinle.core.Line
+import com.turkcedinle.core.LiveSpeech
 import com.turkcedinle.core.Pcm
+import com.turkcedinle.core.Report
 import com.turkcedinle.core.Script
+import com.turkcedinle.core.SpareReader
 import com.turkcedinle.core.Speech
 import com.turkcedinle.core.Trouble
 import com.turkcedinle.core.VideoLink
@@ -47,6 +54,8 @@ data class WatchState(
     val trouble: Trouble? = null,
     /** Video hiç açılamıyorsa nedeni. */
     val refusal: Refusal? = null,
+    /** Sorun raporu panoya kopyalandı. */
+    val copied: Boolean = false,
 )
 
 /** [elsewhere]: video YouTube uygulamasında açılabilir. */
@@ -84,6 +93,7 @@ class WatchActivity : ComponentActivity(), Dubbing.Listener {
             return
         }
         crashes = savedInstanceState?.getInt(CRASHES) ?: 0
+        if (savedInstanceState == null) report = Report()
         clips = File(cacheDir, "ses").apply { deleteRecursively(); mkdirs() }
         val link = VideoLink.find(intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty())
         if (link == null) {
@@ -105,6 +115,7 @@ class WatchActivity : ComponentActivity(), Dubbing.Listener {
                     video = page?.view,
                     fullScreen = fullScreen,
                     onOpenYoutube = { link?.let(::openInYoutube) },
+                    onCopyReport = ::copyReport,
                     onClose = ::finish,
                 )
             }
@@ -115,12 +126,18 @@ class WatchActivity : ComponentActivity(), Dubbing.Listener {
         opened = at
         position = at
         state = state.copy(tall = link.tall)
+        val webView = WebView.getCurrentWebViewPackage()?.versionName
+        report.note("Türkçe Dinle ${BuildConfig.VERSION_NAME}, Android ${Build.VERSION.RELEASE}, WebView $webView, video ${link.id}, baş $at")
         val google = Google(BuildConfig.HTTP_BASE, settings.apiKey)
         val voice = settings.voice
         dubbing = Dubbing(
             scope = lifecycleScope,
-            writer = Script(google, link.id) { about },
-            reader = Speech(google) { voice.reader(it) },
+            writer = Script(google, link.id, note = report::note) { about },
+            reader = SpareReader(
+                main = LiveSpeech(BuildConfig.WS_BASE, settings.apiKey, note = report::note) { voice.reader(it) },
+                spare = Speech(google, note = report::note) { voice.reader(it) },
+                note = report::note,
+            ),
             listener = this,
         )
         page = VideoPage(this, ::clip, ::onPage) { fullScreen = it }.apply {
@@ -132,6 +149,7 @@ class WatchActivity : ComponentActivity(), Dubbing.Listener {
     // --- Oynatıcıdan gelenler ---
 
     private fun onPage(name: String, value: Any?) {
+        if (name != "time") report.note("oynatıcı: $name ${value ?: ""}")
         when (name) {
             "ready" -> {
                 val video = value as JSONObject
@@ -177,6 +195,7 @@ class WatchActivity : ComponentActivity(), Dubbing.Listener {
         File(clips, "$id.wav").writeBytes(Pcm.wav(pcm, Speech.SAMPLE_RATE))
         val spoken = JSONObject().put("id", id).put("start", line.start).put("end", line.end)
             .put("length", pcm.size / 2.0 / Speech.SAMPLE_RATE)
+        report.note("söz hazır: $id ${line.start}–${line.end} ses ${spoken.getDouble("length")}")
         runOnUiThread { page?.send("line", spoken) }
     }
 
@@ -199,6 +218,11 @@ class WatchActivity : ComponentActivity(), Dubbing.Listener {
     private fun orientation(): Int =
         if (fullScreen != null && !state.tall) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+
+    private fun copyReport() {
+        getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Türkçe Dinle", report.text()))
+        state = state.copy(copied = true)
+    }
 
     private fun openInYoutube(link: VideoLink) {
         val url = Uri.parse("https://www.youtube.com/watch?v=${link.id}&t=${position.roundToInt()}s")
@@ -241,6 +265,9 @@ class WatchActivity : ComponentActivity(), Dubbing.Listener {
         private const val QUIET = 15
         private const val POSITION = "konum"
         private const val CRASHES = "cokme"
+
+        /** Ekran yeniden kurulsa da sürer. */
+        private var report = Report()
 
         fun intent(context: Context, link: String): Intent =
             Intent(context, WatchActivity::class.java).putExtra(Intent.EXTRA_TEXT, link)

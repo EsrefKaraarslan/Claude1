@@ -35,6 +35,6 @@ class KeyCheck(
 
     private companion object {
         val ABOUT_KEY =
-            setOf(Problem.KEY_INVALID, Problem.KEY_NOT_ACTIVE_YET, Problem.VERIFICATION_NEEDED, Problem.REGION)
+            setOf(Problem.KEY_INVALID, Problem.KEY_NOT_ACTIVE_YET, Problem.VERIFICATION_NEEDED, Problem.REGION, Problem.DENIED)
     }
 }
