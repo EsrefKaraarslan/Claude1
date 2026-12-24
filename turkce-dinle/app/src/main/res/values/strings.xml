@@ -18,6 +18,13 @@
     <string name="clipboard_empty">Panoda metin yok. Önce anahtarı kopyalayın.</string>
 
     <!-- Ana ekran -->
+    <string name="link_title">Videoyu linkiyle açın</string>
+    <string name="link_body">YouTube\'da videonun altındaki Paylaş\'a, sonra Türkçe Dinle\'ye dokunun. Listede yoksa Diğer\'e bakın. İsterseniz linki kopyalayıp buraya da dönebilirsiniz.</string>
+    <string name="link_open">Kopyaladığım linki aç</string>
+    <string name="link_note">Önce ilk saniyelerin Türkçesi hazırlanır, sonra video Türkçe sesle başlar.</string>
+    <string name="link_missing">Kopyaladığınız yazıda YouTube linki yok. YouTube\'da Paylaş\'a, sonra Bağlantıyı kopyala\'ya dokunup yeniden deneyin.</string>
+    <string name="live_title">Link olmadan canlı çeviri</string>
+    <string name="live_body">Başka uygulamalar ve linkle açılamayan videolar için. Türkçesi birkaç saniye geriden gelir, çevirisi daha zayıftır.</string>
     <string name="start">Başlat</string>
     <string name="stop">Durdur</string>
     <string name="cancel">Vazgeç</string>
@@ -30,6 +37,17 @@
     <string name="tile_title">YouTube\'dan çıkmadan açıp kapatın</string>
     <string name="tile_body">Bildirim perdesine bir düğme ekleyin.</string>
     <string name="tile_add">Düğmeyi ekle</string>
+
+    <!-- İzleme ekranı -->
+    <string name="watch_preparing">Türkçesi hazırlanıyor. Video kendiliğinden başlayacak.</string>
+    <string name="watch_playing">Türkçe sesle oynuyor. Tam ekran için telefonu yan çevirin.</string>
+    <string name="watch_no_link">Bu paylaşımda YouTube videosunun linki yok.</string>
+    <string name="watch_gone">Bu video bulunamadı. Silinmiş ya da gizli olabilir.</string>
+    <string name="watch_embed">Sahibi bu videonun YouTube dışında oynatılmasına izin vermiyor. YouTube\'da açıp canlı çeviriyi kullanabilirsiniz.</string>
+    <string name="watch_live">Canlı yayınlar önceden hazırlanamıyor. YouTube\'da açıp canlı çeviriyi kullanabilirsiniz.</string>
+    <string name="watch_player">Video açılamadı. Kapatıp yeniden deneyin. Sürerse uygulamanın güncellenmesi gerekebilir.</string>
+    <string name="watch_open_youtube">YouTube\'da aç</string>
+    <string name="watch_close">Kapat</string>
 
     <!-- Ayarlar -->
     <string name="settings_title">Ses</string>
@@ -56,6 +74,8 @@
     <string name="problem_model_gone">Google çeviri hizmetinin adını değiştirmiş. Uygulamanın güncellenmesi gerekiyor.</string>
     <string name="problem_rejected">Çeviri başlatılamadı. Durdurup yeniden başlatın. Sürerse uygulamanın güncellenmesi gerekebilir.</string>
     <string name="problem_quota">Ücretsiz kullanım sınırına ulaşıldı. Biraz sonra kendiliğinden yeniden denenecek.</string>
+    <string name="problem_quota_today">Google\'ın bugünkü ücretsiz sınırı doldu. Yarın öğlene doğru yeniden açılır.</string>
+    <string name="problem_blocked">Google bu bölümün çevrilmesine izin vermedi. Video kendi sesiyle sürecek.</string>
     <string name="problem_server">Google şu an yanıt vermiyor. Yeniden deneniyor.</string>
     <string name="problem_network">İnternet bağlantısı yok ya da çok yavaş. Yeniden deneniyor.</string>
     <string name="problem_long_silence">10 dakikadır ses gelmediği için kapandı. Devam etmek için yeniden başlatın.</string>

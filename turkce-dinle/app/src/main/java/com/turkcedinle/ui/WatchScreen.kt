@@ -1,0 +1,112 @@
+package com.turkcedinle.ui
+
+import android.view.View
+import android.view.ViewGroup
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import com.turkcedinle.R
+import com.turkcedinle.WatchState
+import com.turkcedinle.message
+
+@Composable
+fun WatchScreen(
+    state: WatchState,
+    /** Telefon yan tutuluyor; ekranda yalnızca video kalır. */
+    wide: Boolean,
+    video: View?,
+    fullScreen: View?,
+    onOpenYoutube: () -> Unit,
+    onClose: () -> Unit,
+) {
+    Box(Modifier.fillMaxSize().background(if (wide) Color.Black else MaterialTheme.colorScheme.background)) {
+        Column(if (wide) Modifier.fillMaxSize() else Modifier.fillMaxSize().safeDrawingPadding()) {
+            if (video != null && state.refusal == null) {
+                val shape = when {
+                    wide -> Modifier.fillMaxSize()
+                    state.tall -> Modifier.fillMaxWidth().weight(1f)
+                    else -> Modifier.fillMaxWidth().aspectRatio(16f / 9)
+                }
+                Embedded(video, shape)
+            }
+            if (!wide) Details(state, onOpenYoutube, onClose)
+        }
+        if (fullScreen != null) Embedded(fullScreen, Modifier.fillMaxSize().background(Color.Black))
+    }
+}
+
+@Composable
+private fun Embedded(view: View, modifier: Modifier) = AndroidView(
+    factory = {
+        (view.parent as? ViewGroup)?.removeView(view)
+        view
+    },
+    modifier = modifier,
+)
+
+@Composable
+private fun Details(state: WatchState, onOpenYoutube: () -> Unit, onClose: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        if (state.title.isNotEmpty()) {
+            Text(
+                state.title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        val refusal = state.refusal
+        if (refusal != null) {
+            ErrorNote(stringResource(refusal.text), "")
+            if (refusal.elsewhere) {
+                Button(onClick = onOpenYoutube, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.watch_open_youtube))
+                }
+            }
+            TextButton(onClick = onClose) { Text(stringResource(R.string.watch_close)) }
+            return@Column
+        }
+        Body(
+            stringResource(if (state.waiting) R.string.watch_preparing else R.string.watch_playing),
+            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        if (state.waiting) {
+            val bar = Modifier.fillMaxWidth()
+            // Google'ın dinleyip ilk sözü yazması birkaç saniye sürer; o sırada oran belli değildir.
+            if (state.prepared > 0) LinearProgressIndicator({ state.prepared }, bar) else LinearProgressIndicator(bar)
+        }
+        state.trouble?.takeIf { state.waiting || it.problem.fatal }?.let {
+            ErrorNote(stringResource(it.problem.message()), it.reply)
+        }
+    }
+}

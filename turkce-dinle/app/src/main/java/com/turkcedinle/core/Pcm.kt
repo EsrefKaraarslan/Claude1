@@ -1,5 +1,7 @@
 package com.turkcedinle.core
 
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import kotlin.math.abs
 import kotlin.math.log10
 
@@ -45,6 +47,26 @@ object Pcm {
         return out
     }
 
+    /** Tek kanallı sesin başındaki ve sonundaki sessizliği atar; söz tam zamanında başlasın. */
+    fun trim(pcm: ByteArray, sampleRate: Int): ByteArray {
+        val count = pcm.size / 2
+        val first = (0 until count).firstOrNull { abs(sample(pcm, it)) > QUIET } ?: return ByteArray(0)
+        val last = (count - 1 downTo first).first { abs(sample(pcm, it)) > QUIET }
+        val from = (first - sampleRate / 50).coerceAtLeast(0) // 20 ms
+        val to = (last + sampleRate / 12).coerceAtMost(count) // 80 ms
+        return pcm.copyOfRange(from * 2, to * 2)
+    }
+
+    /** Tek kanallı 16 bit sese WAV başlığı ekler. */
+    fun wav(pcm: ByteArray, sampleRate: Int): ByteArray =
+        ByteBuffer.allocate(44 + pcm.size).order(ByteOrder.LITTLE_ENDIAN)
+            .put("RIFF".toByteArray()).putInt(36 + pcm.size).put("WAVEfmt ".toByteArray())
+            .putInt(16).putShort(1).putShort(1)
+            .putInt(sampleRate).putInt(sampleRate * 2).putShort(2).putShort(16)
+            .put("data".toByteArray()).putInt(pcm.size).put(pcm)
+            .array()
+
+    private const val QUIET = 330 // yaklaşık -40 dB
     private val WEIGHTS = intArrayOf(1, 2, 3, 2, 1)
     private const val WEIGHT_SUM = 9
 }

@@ -1,0 +1,174 @@
+package com.turkcedinle
+
+import com.turkcedinle.core.Dubbing
+import com.turkcedinle.core.GoogleException
+import com.turkcedinle.core.Line
+import com.turkcedinle.core.Problem
+import com.turkcedinle.core.Trouble
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class DubbingTest {
+
+    /** Her 5 saniyede bir söz olan video. Yazma ve okuma süreleri ayarlanabilir. */
+    private class Rig(scope: TestScope, val length: Double = 1000.0, var writeMs: Long = 4_000, var readMs: Long = 1_500) :
+        Dubbing.Writer, Dubbing.Reader, Dubbing.Listener {
+
+        val requests = ArrayList<Pair<Double, Double>>()
+        val contexts = ArrayList<List<Line>>()
+        val lines = LinkedHashMap<Int, Line>()
+        val readTexts = ArrayList<String>()
+        val spans = ArrayList<Pair<Double, Double>>()
+        val troubles = ArrayList<Trouble?>()
+        var writeFails = ArrayDeque<GoogleException>()
+        var readFails = ArrayDeque<GoogleException>()
+        var hold: CompletableDeferred<Unit>? = null
+        val dubbing = Dubbing(scope.backgroundScope, this, this, this, dispatcher = StandardTestDispatcher(scope.testScheduler))
+
+        override suspend fun write(from: Double, to: Double, before: List<Line>, emit: suspend (Line) -> Unit): Double {
+            requests += from to to
+            contexts += before
+            delay(writeMs / 2)
+            writeFails.removeFirstOrNull()?.let { throw it }
+            hold?.await()
+            val starts = generateSequence(1.0) { it + 5 }.dropWhile { it < from }.takeWhile { it < to }.toList()
+            for (s in starts) {
+                delay(writeMs / 2 / starts.size)
+                // Bölümün sonunda yarım kalan cümle yazılmaz.
+                if (s + 4 > to && to < length) return s
+                emit(Line(s, s + 4, "m1", "söz $s"))
+            }
+            return to
+        }
+
+        override suspend fun read(line: Line): ByteArray? {
+            delay(readMs)
+            readFails.removeFirstOrNull()?.let { throw it }
+            readTexts += line.text
+            return ByteArray(48_000)
+        }
+
+        override fun onLine(id: Int, line: Line, pcm: ByteArray) {
+            assertNull("aynı söz iki kez", lines.put(id, line))
+        }
+
+        override fun onReady(from: Double, to: Double) {
+            // Hazır denen aralıktaki her sözün sesi verilmiş olmalı.
+            val given = lines.values.map { it.start }.toSet()
+            generateSequence(1.0) { it + 5 }.takeWhile { it < minOf(to, length) }.filter { it >= from }
+                .forEach { assertTrue("$it hazır değil ama $from-$to hazır denildi", it in given) }
+            spans += from to to
+        }
+
+        override fun onTrouble(trouble: Trouble?) {
+            troubles += trouble
+        }
+
+        val readyTo get() = spans.lastOrNull()?.second ?: 0.0
+    }
+
+    @Test
+    fun `ilk bölüm kısa istenir ve sözler daha yazı bitmeden okunur`() = runTest {
+        val rig = Rig(this, writeMs = 10_000)
+        rig.dubbing.start(0.0)
+        advanceTimeBy(8_000)
+        assertEquals(0.0 to 60.0, rig.requests.single())
+        assertTrue(rig.lines.isNotEmpty())
+        assertTrue("${rig.readyTo}", rig.readyTo >= 6)
+    }
+
+    @Test
+    fun `hazırlık videonun önünde kalır, bölümler arasında söz atlanmaz`() = runTest {
+        val rig = Rig(this)
+        rig.dubbing.durationIs(rig.length)
+        rig.dubbing.start(0.0)
+        advanceTimeBy(15_000)
+        assertTrue("başlarken ${rig.readyTo}", rig.readyTo > 20)
+        var t = 0.0
+        while (t < rig.length) {
+            advanceTimeBy(500)
+            t += 0.5
+            rig.dubbing.at(t)
+            runCurrent()
+            assertTrue("$t anında hazır: ${rig.readyTo}", rig.readyTo > minOf(t + 20, rig.length - 0.6))
+        }
+        val starts = rig.lines.values.map { it.start }.sorted()
+        assertEquals(generateSequence(1.0) { it + 5 }.takeWhile { it < rig.length }.toList(), starts)
+        assertTrue("istek sayısı ${rig.requests.size}", rig.requests.size <= 8)
+        assertTrue("sonraki bölümlere öncesi de verilir", rig.contexts.drop(1).all { it.isNotEmpty() })
+    }
+
+    @Test
+    fun `atlayınca hazırlık yeni yere geçer, geri dönünce hazır olan yeniden istenmez`() = runTest {
+        val rig = Rig(this)
+        rig.dubbing.durationIs(rig.length)
+        rig.dubbing.start(0.0)
+        advanceTimeBy(30_000)
+        rig.dubbing.at(600.0)
+        advanceTimeBy(15_000)
+        assertTrue(rig.requests.any { it.first == 600.0 })
+        assertEquals(600.0, rig.spans.last().first, 0.01)
+        assertTrue(rig.readyTo > 620)
+        val before = rig.requests.size
+        rig.dubbing.at(10.0)
+        advanceTimeBy(1_000)
+        assertEquals(10.0, rig.spans.last().first, 0.01)
+        assertEquals(before, rig.requests.size)
+    }
+
+    @Test
+    fun `yazma sürerken uzağa atlanırsa istek bırakılır`() = runTest {
+        val rig = Rig(this, writeMs = 40_000)
+        rig.dubbing.start(0.0)
+        advanceTimeBy(1_000)
+        rig.dubbing.at(500.0)
+        advanceTimeBy(1_000)
+        assertEquals(listOf(0.0, 500.0), rig.requests.map { it.first })
+    }
+
+    @Test
+    fun `geçici sorunda yeniden denenir ve sorun geçince haber verilir`() = runTest {
+        val rig = Rig(this)
+        rig.writeFails += GoogleException(Trouble(Problem.QUOTA), 7_000)
+        rig.readFails += GoogleException(Trouble(Problem.SERVER))
+        rig.dubbing.start(0.0)
+        advanceTimeBy(8_000)
+        assertEquals(1, rig.requests.size)
+        assertEquals(Problem.QUOTA, rig.troubles.single()?.problem)
+        advanceTimeBy(15_000)
+        assertNull(rig.troubles.last())
+        assertTrue(rig.readyTo > 20)
+        assertTrue(1.0 in rig.lines.values.map { it.start })
+    }
+
+    @Test
+    fun `kalıcı sorunda durur`() = runTest {
+        val rig = Rig(this)
+        rig.writeFails += GoogleException(Trouble(Problem.KEY_INVALID))
+        rig.dubbing.start(0.0)
+        advanceTimeBy(120_000)
+        assertEquals(1, rig.requests.size)
+        assertEquals(Problem.KEY_INVALID, rig.troubles.last()?.problem)
+    }
+
+    @Test
+    fun `videonun sonuna gelince yeni istek yapılmaz`() = runTest {
+        val rig = Rig(this, length = 50.0)
+        rig.dubbing.durationIs(50.0)
+        rig.dubbing.start(0.0)
+        advanceTimeBy(60_000)
+        assertEquals(listOf(0.0 to 50.0), rig.requests)
+        assertEquals(50.0, rig.readyTo, 0.01)
+    }
+}

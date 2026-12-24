@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.turkcedinle.core.KeyCheck
 import com.turkcedinle.core.Trouble
+import com.turkcedinle.core.VideoLink
 import com.turkcedinle.ui.AppTheme
 import com.turkcedinle.ui.HomeScreen
 import com.turkcedinle.ui.SetupScreen
@@ -72,11 +73,18 @@ class MainActivity : ComponentActivity() {
                     val state by LiveState.flow.collectAsStateWithLifecycle()
                     var duck by remember { mutableStateOf(settings.duck) }
                     var voice by remember { mutableStateOf(settings.voice) }
+                    var linkMissing by remember { mutableStateOf(false) }
                     HomeScreen(
                         state = state,
                         duck = duck,
                         voice = voice,
                         canAddTile = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
+                        linkMissing = linkMissing,
+                        onOpenLink = {
+                            val text = copiedText().orEmpty()
+                            linkMissing = VideoLink.find(text) == null
+                            if (!linkMissing) startActivity(WatchActivity.intent(this, text))
+                        },
                         onToggle = {
                             if (state.running) ListenService.stop(this)
                             else startActivity(StartActivity.intent(this, openYoutube = true))
@@ -91,14 +99,13 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun clipboardText(): String? {
+    private fun copiedText(): String? {
         val clip = getSystemService(ClipboardManager::class.java).primaryClip
-        val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString()?.trim()
-        if (text.isNullOrEmpty()) {
-            Toast.makeText(this, R.string.clipboard_empty, Toast.LENGTH_LONG).show()
-            return null
-        }
-        return text
+        return clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString()?.trim()?.ifEmpty { null }
+    }
+
+    private fun clipboardText(): String? = copiedText().also {
+        if (it == null) Toast.makeText(this, R.string.clipboard_empty, Toast.LENGTH_LONG).show()
     }
 
     private fun open(url: String) {

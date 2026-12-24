@@ -43,6 +43,8 @@ fun Problem.message(): Int = when (this) {
     Problem.MODEL_GONE -> R.string.problem_model_gone
     Problem.REJECTED -> R.string.problem_rejected
     Problem.QUOTA -> R.string.problem_quota
+    Problem.QUOTA_TODAY -> R.string.problem_quota_today
+    Problem.BLOCKED -> R.string.problem_blocked
     Problem.SERVER -> R.string.problem_server
     Problem.NETWORK -> R.string.problem_network
     Problem.LONG_SILENCE -> R.string.problem_long_silence

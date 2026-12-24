@@ -25,5 +25,18 @@ class Settings(context: Context) {
 enum class Voice(val id: String?, val label: Int) {
     SPEAKER(null, R.string.voice_speaker),
     KORE("Kore", R.string.voice_female),
-    CHARON("Charon", R.string.voice_male),
+    CHARON("Charon", R.string.voice_male);
+
+    /** Linkle izlerken [speaker] (m1, f1…) için kullanılacak hazır ses. Aynı kişi hep aynı sesi alır. */
+    fun reader(speaker: String): String {
+        if (id != null) return id
+        val voices = if (speaker.startsWith("f")) WOMEN else MEN
+        val number = speaker.drop(1).toIntOrNull() ?: 1
+        return voices[Math.floorMod(number - 1, voices.size)]
+    }
+
+    private companion object {
+        val WOMEN = listOf("Kore", "Aoede", "Leda")
+        val MEN = listOf("Charon", "Orus", "Puck")
+    }
 }

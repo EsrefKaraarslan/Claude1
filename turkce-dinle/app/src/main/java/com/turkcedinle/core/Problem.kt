@@ -11,6 +11,8 @@ enum class Problem(val fatal: Boolean) {
     MODEL_GONE(true),
     REJECTED(true),
     QUOTA(false),
+    QUOTA_TODAY(true),
+    BLOCKED(false),
     SERVER(false),
     NETWORK(false),
     LONG_SILENCE(true),
@@ -55,6 +57,7 @@ object ProblemMapper {
             has("API key not valid", "API_KEY_INVALID", "API key expired", "reported as leaked") -> Problem.KEY_INVALID
             has("UNAUTHENTICATED") -> Problem.KEY_NOT_ACTIVE_YET
             has("location is not supported", "region") -> Problem.REGION
+            has("quota_exceeded", "PerDay", "per day") -> Problem.QUOTA_TODAY
             has("RESOURCE_EXHAUSTED", "quota", "rate limit") -> Problem.QUOTA
             has("is not found", "NOT_FOUND") -> Problem.MODEL_GONE
             has("PERMISSION_DENIED", "Permission denied") -> Problem.KEY_INVALID
