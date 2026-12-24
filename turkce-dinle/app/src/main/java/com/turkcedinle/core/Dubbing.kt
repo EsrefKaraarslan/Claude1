@@ -132,13 +132,17 @@ class Dubbing(
             writing = section
             try {
                 val reached = writer.write(section.from, section.until, linesBefore(from)) { add(section, it) }
-                section.to = reached.coerceIn(section.to, section.until)
+                section.to = maxOf(section.to, minOf(reached, section.until))
+                if (section.to < section.from + 1) section.to = section.until // Yoksa aynı yer sonsuza dek istenir.
                 failures = 0
                 listener.onTrouble(null)
             } catch (e: GoogleException) {
                 listener.onTrouble(e.trouble)
-                if (e.trouble.problem.fatal) return
-                delay(e.retryAfterMs ?: backoff(failures++))
+                when {
+                    e.trouble.problem.fatal -> return
+                    e.trouble.problem == Problem.BLOCKED -> section.to = section.until
+                    else -> delay(e.retryAfterMs ?: backoff(failures++))
+                }
             } finally {
                 writing = null
                 if (section.to <= section.from) sections -= section
@@ -152,7 +156,7 @@ class Dubbing(
         val start = maxOf(line.start, section.entries.lastOrNull()?.line?.start?.plus(0.1) ?: section.from)
         val placed = line.copy(start = start, end = maxOf(line.end, start + 0.3))
         section.entries += Entry(++lastId, placed)
-        section.to = maxOf(section.to, start)
+        section.to = maxOf(section.to, placed.end)
         report()
         unread.trySend(Unit)
     }

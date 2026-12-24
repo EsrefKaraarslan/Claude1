@@ -145,7 +145,7 @@ class Director {
   /** Video ya hazırlığı ya da uzun süren bir sözü bekler. */
   wait(state, t) {
     const until = this.readyUntil(t);
-    const end = this.video.duration() - 0.5;
+    const end = (this.video.duration() || Infinity) - 0.5; // Süre, video yüklenene kadar 0 görünür.
     const next = this.next();
     let reason = null;
     if (this.waiting === 'prepare' ? until < end && until - t < this.cushion : until < end && until - t < 0.3) {

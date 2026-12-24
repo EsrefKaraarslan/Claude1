@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -32,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.turkcedinle.R
 import com.turkcedinle.WatchState
+import com.turkcedinle.core.Problem
 import com.turkcedinle.message
 
 @Composable
@@ -66,7 +68,7 @@ private fun Embedded(view: View, modifier: Modifier) = AndroidView(
         (view.parent as? ViewGroup)?.removeView(view)
         view
     },
-    modifier = modifier,
+    modifier = modifier.clipToBounds(), // WebView zeminini kendi sınırlarının dışına da boyuyor.
 )
 
 @Composable
@@ -105,7 +107,7 @@ private fun Details(state: WatchState, onOpenYoutube: () -> Unit, onClose: () ->
             // Google'ın dinleyip ilk sözü yazması birkaç saniye sürer; o sırada oran belli değildir.
             if (state.prepared > 0) LinearProgressIndicator({ state.prepared }, bar) else LinearProgressIndicator(bar)
         }
-        state.trouble?.takeIf { state.waiting || it.problem.fatal }?.let {
+        state.trouble?.takeIf { state.waiting || it.problem.fatal || it.problem == Problem.BLOCKED }?.let {
             ErrorNote(stringResource(it.problem.message()), it.reply)
         }
     }

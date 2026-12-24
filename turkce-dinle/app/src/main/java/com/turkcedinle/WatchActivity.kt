@@ -2,6 +2,7 @@ package com.turkcedinle
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
@@ -56,6 +57,7 @@ enum class Refusal(val text: Int, val elsewhere: Boolean = false) {
     LIVE(R.string.watch_live, elsewhere = true),
     NETWORK(R.string.problem_network_check),
     PLAYER(R.string.watch_player, elsewhere = true),
+    WEBVIEW(R.string.watch_webview, elsewhere = true),
 }
 
 /** Linki verilen videonun önce ilk saniyelerinin Türkçesini hazırlar, sonra videoyu Türkçe sesle oynatır. */
@@ -65,7 +67,9 @@ class WatchActivity : ComponentActivity(), Dubbing.Listener {
     private var fullScreen by mutableStateOf<View?>(null)
     private var page: VideoPage? = null
     private var dubbing: Dubbing? = null
+    private var opened = 0.0
     private var position = 0.0
+    private var crashes = 0
     private var about = ""
     private lateinit var clips: File
 
@@ -79,18 +83,21 @@ class WatchActivity : ComponentActivity(), Dubbing.Listener {
             finish()
             return
         }
+        crashes = savedInstanceState?.getInt(CRASHES) ?: 0
         clips = File(cacheDir, "ses").apply { deleteRecursively(); mkdirs() }
         val link = VideoLink.find(intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty())
         if (link == null) {
             state = state.copy(refusal = Refusal.NO_LINK)
         } else {
-            open(link, savedInstanceState?.getDouble(POSITION) ?: link.start.toDouble(), settings)
+            val start = link.start.toDouble()
+            open(link, savedInstanceState?.getDouble(POSITION, start) ?: start, settings)
         }
 
         setContent {
             AppTheme {
                 val wide = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
                 LaunchedEffect(wide, fullScreen) { hideBars(wide || fullScreen != null) }
+                LaunchedEffect(fullScreen) { requestedOrientation = orientation() }
                 BackHandler(fullScreen != null) { page?.leaveFullScreen() }
                 WatchScreen(
                     state = state,
@@ -105,6 +112,7 @@ class WatchActivity : ComponentActivity(), Dubbing.Listener {
     }
 
     private fun open(link: VideoLink, at: Double, settings: Settings) {
+        opened = at
         position = at
         state = state.copy(tall = link.tall)
         val google = Google(BuildConfig.HTTP_BASE, settings.apiKey)
@@ -137,6 +145,7 @@ class WatchActivity : ComponentActivity(), Dubbing.Listener {
                 position = now.getDouble("t")
                 now.optDouble("duration").takeIf { it > 0 }?.let { dubbing?.durationIs(it) }
                 dubbing?.at(position)
+                if (position > opened + 30) crashes = 0
             }
 
             "seek" -> dubbing?.at((value as Number).toDouble())
@@ -150,7 +159,8 @@ class WatchActivity : ComponentActivity(), Dubbing.Listener {
                 },
             )
 
-            "gone" -> recreate()
+            // Sayfayı Android bellek açmak için kapatmış ya da eski bir WebView kaldıramamış olabilir.
+            "gone" -> if (++crashes > 1) refuse(Refusal.WEBVIEW) else recreate()
         }
     }
 
@@ -185,6 +195,11 @@ class WatchActivity : ComponentActivity(), Dubbing.Listener {
         if (hide) bars.hide(WindowInsetsCompat.Type.systemBars()) else bars.show(WindowInsetsCompat.Type.systemBars())
     }
 
+    /** Tam ekran düğmesine basınca, telefonun dönme kilidi açık olsa bile ekran yan döner. */
+    private fun orientation(): Int =
+        if (fullScreen != null && !state.tall) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+
     private fun openInYoutube(link: VideoLink) {
         val url = Uri.parse("https://www.youtube.com/watch?v=${link.id}&t=${position.roundToInt()}s")
         runCatching { startActivity(Intent(Intent.ACTION_VIEW, url)) }
@@ -193,6 +208,7 @@ class WatchActivity : ComponentActivity(), Dubbing.Listener {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         position = 0.0
+        crashes = 0
         setIntent(intent)
         recreate()
     }
@@ -200,6 +216,7 @@ class WatchActivity : ComponentActivity(), Dubbing.Listener {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         if (position > 0) outState.putDouble(POSITION, position)
+        outState.putInt(CRASHES, crashes)
     }
 
     override fun onStart() {
@@ -223,6 +240,7 @@ class WatchActivity : ComponentActivity(), Dubbing.Listener {
         private const val CUSHION = 15
         private const val QUIET = 15
         private const val POSITION = "konum"
+        private const val CRASHES = "cokme"
 
         fun intent(context: Context, link: String): Intent =
             Intent(context, WatchActivity::class.java).putExtra(Intent.EXTRA_TEXT, link)

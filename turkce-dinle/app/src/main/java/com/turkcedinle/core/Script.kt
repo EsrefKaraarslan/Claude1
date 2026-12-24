@@ -7,7 +7,7 @@ import org.json.JSONObject
 class Script(
     private val google: Google,
     private val videoId: String,
-    private val model: String = MODEL,
+    private val models: Models = Models("gemini-helium", "gemini-3.8-flash", "gemini-3.5-flash-lite"),
     /** Videonun adı ve kanalı; konuyu baştan bilmek terimlerin doğru çevrilmesine yarar. */
     private val about: () -> String,
 ) : Dubbing.Writer {
@@ -17,7 +17,7 @@ class Script(
         to: Double,
         before: List<Line>,
         emit: suspend (Line) -> Unit,
-    ): Double {
+    ): Double = models.use { model ->
         val text = StringBuilder()
         var reached = to
         suspend fun take(raw: String) {
@@ -26,7 +26,7 @@ class Script(
             val line = parse(parts) ?: return
             if (line.start < to) emit(line)
         }
-        google.stream(request(from, to, before)).collect { delta ->
+        google.stream(request(model, from, to, before)).collect { delta ->
             if (delta.optString("type") != "text") return@collect
             text.append(delta.getString("text"))
             while (true) {
@@ -36,7 +36,7 @@ class Script(
             }
         }
         take(text.toString())
-        return reached
+        reached
     }
 
     private fun parse(parts: List<String>): Line? {
@@ -46,7 +46,7 @@ class Script(
         return Line(start, end, parts[2].trim(), parts[3].trim())
     }
 
-    private fun request(from: Double, to: Double, before: List<Line>): JSONObject {
+    private fun request(model: String, from: Double, to: Double, before: List<Line>): JSONObject {
         val clip = JSONObject()
             .put("type", "static")
             .put("start_offset", "${from}s")
@@ -61,7 +61,7 @@ class Script(
             about().takeIf { it.isNotBlank() }?.let { append("\nThe video: ").append(it) }
             if (before.isNotEmpty()) {
                 append("\nThe lines just before this part, already read aloud (do not repeat them):")
-                before.forEach { append("\n").append(it.text) }
+                before.forEach { append("\n").append(it.speaker).append('|').append(it.text) }
             }
         }
         return JSONObject()
@@ -72,7 +72,6 @@ class Script(
     }
 
     companion object {
-        const val MODEL = "gemini-helium"
         const val INSTRUCTION = "" // Denemelerden sonra yazılacak.
     }
 }

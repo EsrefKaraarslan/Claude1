@@ -203,6 +203,16 @@ test('oyna isteği boşa giderse yinelenir', () => {
   assert.ok(w.paused > 1.5 && w.paused < 3, `${w.paused}`);
 });
 
+test('videonun süresi henüz bilinmiyorken hazırlık yine beklenir', () => {
+  const w = new World({ length: 0 });
+  w.run(5);
+  assert.notEqual(w.state, PLAYING);
+  w.length = 600;
+  w.talk(Array.from({ length: 5 }, () => [4, 3.8, 0.4]));
+  w.run(30);
+  assert.equal(w.spoken.length, 5);
+});
+
 test('reklam sürerken söz okunmaz', () => {
   const w = new World({ frozen: 12 });
   w.talk(Array.from({ length: 5 }, () => [4, 3.8, 0.4]));

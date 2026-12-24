@@ -5,7 +5,6 @@ import com.turkcedinle.core.GoogleException
 import com.turkcedinle.core.Line
 import com.turkcedinle.core.Problem
 import com.turkcedinle.core.Trouble
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -33,7 +32,12 @@ class DubbingTest {
         val troubles = ArrayList<Trouble?>()
         var writeFails = ArrayDeque<GoogleException>()
         var readFails = ArrayDeque<GoogleException>()
-        var hold: CompletableDeferred<Unit>? = null
+        /** Bu kadar söz yazıldıktan sonra bağlantı bir kez kopar. */
+        var breakAfter = -1
+        /** Bölüm bilerek atlanacaksa söz eksikliği hata sayılmaz. */
+        var skips = false
+        /** Verilirse bütün istekler bu sonuçla, söz yazmadan biter. */
+        var reachedAlways: Double? = null
         val dubbing = Dubbing(scope.backgroundScope, this, this, this, dispatcher = StandardTestDispatcher(scope.testScheduler))
 
         override suspend fun write(from: Double, to: Double, before: List<Line>, emit: suspend (Line) -> Unit): Double {
@@ -41,9 +45,14 @@ class DubbingTest {
             contexts += before
             delay(writeMs / 2)
             writeFails.removeFirstOrNull()?.let { throw it }
-            hold?.await()
+            reachedAlways?.let { return it }
             val starts = generateSequence(1.0) { it + 5 }.dropWhile { it < from }.takeWhile { it < to }.toList()
             for (s in starts) {
+                if (breakAfter == 0) {
+                    breakAfter = -1
+                    throw GoogleException(Trouble(Problem.NETWORK))
+                }
+                breakAfter--
                 delay(writeMs / 2 / starts.size)
                 // Bölümün sonunda yarım kalan cümle yazılmaz.
                 if (s + 4 > to && to < length) return s
@@ -66,7 +75,7 @@ class DubbingTest {
         override fun onReady(from: Double, to: Double) {
             // Hazır denen aralıktaki her sözün sesi verilmiş olmalı.
             val given = lines.values.map { it.start }.toSet()
-            generateSequence(1.0) { it + 5 }.takeWhile { it < minOf(to, length) }.filter { it >= from }
+            if (!skips) generateSequence(1.0) { it + 5 }.takeWhile { it < minOf(to, length) }.filter { it >= from }
                 .forEach { assertTrue("$it hazır değil ama $from-$to hazır denildi", it in given) }
             spans += from to to
         }
@@ -150,6 +159,40 @@ class DubbingTest {
         assertNull(rig.troubles.last())
         assertTrue(rig.readyTo > 20)
         assertTrue(1.0 in rig.lines.values.map { it.start })
+    }
+
+    @Test
+    fun `yazı yarıda kesilirse kaldığı yerden sürer, söz yinelenmez`() = runTest {
+        val rig = Rig(this)
+        rig.breakAfter = 4
+        rig.dubbing.start(0.0)
+        advanceTimeBy(30_000)
+        assertEquals(listOf(0.0, 20.0), rig.requests.map { it.first }.take(2))
+        val starts = rig.lines.values.map { it.start }.sorted()
+        assertEquals(starts.distinct(), starts)
+        assertEquals(listOf(1.0, 6.0, 11.0, 16.0, 21.0, 26.0), starts.take(6))
+    }
+
+    @Test
+    fun `hiç ilerlemeyen bölüm atlanır`() = runTest {
+        val rig = Rig(this)
+        rig.reachedAlways = 0.0
+        rig.skips = true
+        rig.dubbing.start(0.0)
+        advanceTimeBy(60_000)
+        assertTrue("${rig.requests}", rig.requests.zipWithNext().all { (a, b) -> b.first >= a.second })
+    }
+
+    @Test
+    fun `çevrilmesine izin verilmeyen bölüm atlanır, sonrası çevrilir`() = runTest {
+        val rig = Rig(this)
+        rig.writeFails += GoogleException(Trouble(Problem.BLOCKED))
+        rig.skips = true
+        rig.dubbing.start(0.0)
+        advanceTimeBy(20_000)
+        assertEquals(listOf(0.0, 60.0), rig.requests.map { it.first }.take(2))
+        assertTrue(rig.troubles.any { it?.problem == Problem.BLOCKED })
+        assertTrue(rig.readyTo > 60)
     }
 
     @Test

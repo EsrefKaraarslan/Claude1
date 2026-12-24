@@ -125,14 +125,29 @@ class GoogleTest {
         val minute = failure(MockResponse().setResponseCode(429).setBody(body("rate_limit_exceeded", "Please retry in 12.5s.")))
         assertEquals(Problem.QUOTA, minute.trouble.problem)
         assertEquals(13_000L, minute.retryAfterMs)
-        val day = failure(MockResponse().setResponseCode(429).setBody(body("quota_exceeded", "You exceeded your current quota.")))
-        assertEquals(Problem.QUOTA_TODAY, day.trouble.problem)
+        val blocked = failure(reply(event("""{"event_type":"error","error":{"code":"recitation","message":"x"}}""")))
+        assertEquals(Problem.BLOCKED, blocked.trouble.problem)
         val busy = failure(MockResponse().setResponseCode(503).setBody(body("service_unavailable", "Overloaded")))
         assertEquals(Problem.SERVER, busy.trouble.problem)
         val late = failure(reply(event("""{"event_type":"error","error":{"code":"api_error","message":"Internal"}}""")))
         assertEquals(Problem.SERVER, late.trouble.problem)
         val cut = failure(text("60|63|m1|Bir.\n").setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY))
         assertEquals(Problem.NETWORK, cut.trouble.problem)
+    }
+
+    @Test
+    fun `günlük sınırı dolan modelin yerine sıradaki geçer, hepsi dolunca haber verilir`() {
+        val full = """{"error":{"code":"quota_exceeded","message":"You exceeded your current quota."}}"""
+        server.enqueue(MockResponse().setResponseCode(429).setBody(full))
+        server.enqueue(text("60|63|m1|Bir.\n"))
+        assertEquals(1, write().first.size)
+        server.enqueue(text("60|63|m1|İki.\n"))
+        assertEquals(1, write().first.size)
+        val used = List(3) { JSONObject(server.takeRequest().body.readUtf8()).getString("model") }
+        assertEquals(2, used.distinct().size)
+        assertEquals("dolan model bir daha denenmez", used[1], used[2])
+        server.enqueue(MockResponse().setResponseCode(429).setBody(full))
+        assertEquals(Problem.QUOTA_TODAY, failure(MockResponse().setResponseCode(429).setBody(full)).trouble.problem)
     }
 
     @Test

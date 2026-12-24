@@ -23,6 +23,9 @@ data class Trouble(val problem: Problem, val reply: String = "")
 
 /** Google'ın hata kodlarını ve mesajlarını [Problem] türüne çevirir. */
 object ProblemMapper {
+    /** Google'ın içeriği uygun bulmayıp yanıt vermediği durumlar. */
+    private val BLOCKED =
+        listOf("safety", "recitation", "language", "prohibited_content", "spii", "blocklist", "content_blocked")
 
     /** HTTP yanıtları: anahtar denemesi ve WebSocket el sıkışması. */
     fun fromHttp(code: Int, body: String): Trouble {
@@ -58,7 +61,8 @@ object ProblemMapper {
             has("UNAUTHENTICATED") -> Problem.KEY_NOT_ACTIVE_YET
             has("location is not supported", "region") -> Problem.REGION
             has("quota_exceeded", "PerDay", "per day") -> Problem.QUOTA_TODAY
-            has("RESOURCE_EXHAUSTED", "quota", "rate limit") -> Problem.QUOTA
+            has("RESOURCE_EXHAUSTED", "quota", "rate limit", "rate_limit") -> Problem.QUOTA
+            BLOCKED.any { has("\"code\":\"$it\"", "\"code\": \"$it\"") } -> Problem.BLOCKED
             has("is not found", "NOT_FOUND") -> Problem.MODEL_GONE
             has("PERMISSION_DENIED", "Permission denied") -> Problem.KEY_INVALID
             else -> null

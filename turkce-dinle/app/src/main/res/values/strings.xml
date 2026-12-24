@@ -40,12 +40,13 @@
 
     <!-- İzleme ekranı -->
     <string name="watch_preparing">Türkçesi hazırlanıyor. Video kendiliğinden başlayacak.</string>
-    <string name="watch_playing">Türkçe sesle oynuyor. Tam ekran için telefonu yan çevirin.</string>
+    <string name="watch_playing">Türkçe sesle oynuyor. Tam ekran için videonun köşesindeki düğmeye dokunun.</string>
     <string name="watch_no_link">Bu paylaşımda YouTube videosunun linki yok.</string>
     <string name="watch_gone">Bu video bulunamadı. Silinmiş ya da gizli olabilir.</string>
     <string name="watch_embed">Sahibi bu videonun YouTube dışında oynatılmasına izin vermiyor. YouTube\'da açıp canlı çeviriyi kullanabilirsiniz.</string>
     <string name="watch_live">Canlı yayınlar önceden hazırlanamıyor. YouTube\'da açıp canlı çeviriyi kullanabilirsiniz.</string>
     <string name="watch_player">Video açılamadı. Kapatıp yeniden deneyin. Sürerse uygulamanın güncellenmesi gerekebilir.</string>
+    <string name="watch_webview">Telefondaki video oynatıcısı çöktü. Play Store\'dan Android System WebView ve Chrome\'u güncelleyip yeniden deneyin.</string>
     <string name="watch_open_youtube">YouTube\'da aç</string>
     <string name="watch_close">Kapat</string>
 
