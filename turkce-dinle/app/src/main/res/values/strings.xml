@@ -40,6 +40,8 @@
 
     <!-- İzleme ekranı -->
     <string name="watch_preparing">Türkçesi hazırlanıyor. Video kendiliğinden başlayacak.</string>
+    <string name="watch_loading">Türkçesi hazır. Video yükleniyor…</string>
+    <string name="watch_slow">Türkçesi hazır ama YouTube videoyu daha göndermedi. İnternetiniz yavaş olabilir. Biraz daha bekleyin ya da yeniden deneyin.</string>
     <string name="watch_playing">Türkçe sesle oynuyor. Tam ekran için videonun köşesindeki düğmeye dokunun.</string>
     <string name="watch_no_link">Bu paylaşımda YouTube videosunun linki yok.</string>
     <string name="watch_gone">Bu video bulunamadı. Silinmiş ya da gizli olabilir.</string>

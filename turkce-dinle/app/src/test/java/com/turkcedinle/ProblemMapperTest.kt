@@ -33,7 +33,7 @@ class ProblemMapperTest {
 
     @Test
     fun `anahtar, gösterilen yanıtta yer almaz`() {
-        for (key in listOf("AIzaSyA-uydurma_anahtar_0123456789abcde", "AQ.Ab8uydurma-anahtar_0123456789")) {
+        for (key in listOf("AIza-uydurma_anahtar", "AQ.uydurma-anahtar")) {
             val body = """{"error":{"code":403,"message":"Permission denied: Consumer 'api_key:$key' has been suspended."}}"""
             val trouble = ProblemMapper.fromHttp(403, body)
             assertEquals(Problem.DENIED, trouble.problem)

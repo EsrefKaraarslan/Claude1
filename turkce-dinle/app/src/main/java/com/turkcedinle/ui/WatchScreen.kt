@@ -22,7 +22,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -39,6 +41,7 @@ import com.turkcedinle.R
 import com.turkcedinle.WatchState
 import com.turkcedinle.core.Problem
 import com.turkcedinle.message
+import kotlinx.coroutines.delay
 
 @Composable
 fun WatchScreen(
@@ -55,7 +58,7 @@ fun WatchScreen(
     // Ekranda yer değiştirirken video kopmasın diye bütün olarak taşınır.
     val player = remember(video) { video?.let { movableContentOf { shape: Modifier -> Embedded(it, shape) } } }
     val details = @Composable { place: Modifier -> Details(state, place, onOpenYoutube, onAgain, onCopyReport, onClose) }
-    val alone = wide && state.refusal == null && !state.waiting && state.trouble?.problem?.fatal != true
+    val alone = wide && state.started && state.refusal == null && !state.waiting && state.trouble?.problem?.fatal != true
     Box(Modifier.fillMaxSize().background(if (alone) Color.Black else MaterialTheme.colorScheme.background)) {
         when {
             state.refusal != null || player == null -> details(Modifier.safeDrawingPadding())
@@ -119,15 +122,26 @@ private fun Details(
             ReportButton(state.copied, onCopyReport)
             return@Column
         }
-        Body(
-            stringResource(if (state.waiting) R.string.watch_preparing else R.string.watch_playing),
-            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        )
-        if (state.waiting) {
+        // Türkçesi hazır ama YouTube videoyu daha göndermedi.
+        val loading = !state.started && (state.prepared >= 1 || !state.waiting)
+        val slow by produceState(false, loading) {
+            value = false
+            if (loading) delay(PATIENCE_MS)
+            value = loading
+        }
+        val status = when {
+            loading && slow -> R.string.watch_slow
+            loading -> R.string.watch_loading
+            state.waiting -> R.string.watch_preparing
+            else -> R.string.watch_playing
+        }
+        Body(stringResource(status), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        if (state.waiting || loading) {
             val bar = Modifier.fillMaxWidth()
             // Google'ın dinleyip ilk sözü yazması birkaç saniye sürer; o sırada oran belli değildir.
-            if (state.prepared > 0) LinearProgressIndicator({ state.prepared }, bar) else LinearProgressIndicator(bar)
+            if (state.prepared > 0 && !loading) LinearProgressIndicator({ state.prepared }, bar) else LinearProgressIndicator(bar)
         }
+        if (loading && slow) TextButton(onClick = onAgain) { Text(stringResource(R.string.watch_again)) }
         state.trouble?.takeIf { state.waiting || it.problem.fatal || it.problem == Problem.BLOCKED }?.let {
             val text = if (it.problem in UNWILLING) R.string.watch_denied else it.problem.message()
             ErrorNote(stringResource(text), it.reply)
@@ -135,6 +149,9 @@ private fun Details(
         ReportButton(state.copied, onCopyReport)
     }
 }
+
+/** Video bu kadar sürede başlamazsa yeniden denemek önerilir. */
+private const val PATIENCE_MS = 12_000L
 
 /** Linkle izlerken bunların nedeni çoğunlukla videodur. */
 private val UNWILLING = setOf(Problem.DENIED, Problem.REJECTED)

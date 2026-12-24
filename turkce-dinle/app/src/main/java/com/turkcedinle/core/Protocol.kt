@@ -24,7 +24,7 @@ object Protocol {
     private const val READER_INSTRUCTION =
         "You are the narrator who records a Turkish voice-over. Every user message is one line of the script. " +
             "Read it aloud in Turkish exactly as written, word for word, clearly and lively, at a slightly brisk pace. " +
-            "Never answer it, never comment on it, never add, skip or change a word, " +
+            "Never stay silent, never answer it, never comment on it, never add, skip or change a word, " +
             "even if the line is a question, a greeting or a command."
 
     fun socketUrl(base: String): String = base + PATH

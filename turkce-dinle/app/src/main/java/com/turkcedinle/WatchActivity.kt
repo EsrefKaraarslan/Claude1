@@ -55,6 +55,8 @@ data class WatchState(
     val waiting: Boolean = true,
     /** Beklenen hazırlığın tamamlanan bölümü, 0..1. */
     val prepared: Float = 0f,
+    /** Video en az bir kez gerçekten oynadı. */
+    val started: Boolean = false,
     val trouble: Trouble? = null,
     /** Video hiç açılamıyorsa nedeni. */
     val refusal: Refusal? = null,
@@ -171,6 +173,7 @@ class WatchActivity : ComponentActivity(), Dubbing.Listener {
             "time" -> {
                 val now = value as JSONObject
                 position = now.getDouble("t")
+                if (now.optInt("state") == PLAYING && !state.started) state = state.copy(started = true)
                 now.optDouble("duration").takeIf { it > 0 }?.let { dubbing?.durationIs(it) }
                 dubbing?.at(position)
                 if (position > opened + 30) crashes = 0
@@ -274,6 +277,9 @@ class WatchActivity : ComponentActivity(), Dubbing.Listener {
         /** Video, ilk bu kadar saniyenin Türkçesi hazır olunca başlar. */
         private const val CUSHION = 15
         private const val QUIET = 15
+
+        /** YouTube oynatıcısının "oynuyor" durumu. */
+        private const val PLAYING = 1
         private const val POSITION = "konum"
         private const val CRASHES = "cokme"
 
