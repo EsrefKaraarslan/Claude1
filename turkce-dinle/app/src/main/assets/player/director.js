@@ -17,7 +17,7 @@ const QUIET_GAP = 2.5;     // Bundan uzun aralarda videonun kendi sesi açılır
 const JUMP = 1.0;          // Atlayınca, başlayalı bundan az olmuş söz baştan okunur.
 const STALL = 0.4;         // Saat bu kadar durduysa video akmıyordur (reklam, takılma).
 
-const PLAYING = 1, PAUSED = 2, ENDED = 0;
+const PLAYING = 1, PAUSED = 2, BUFFERING = 3, ENDED = 0;
 
 /**
  * Sıradaki sözler zamanında bitsin diye gereken hızlar.
@@ -106,10 +106,10 @@ class Director {
     this.mix(state, t);
   }
 
-  /** "Oyna" isteği bazen boşa düşüyor; video başlayana kadar saniyede bir yinelenir. */
+  /** "Oyna" isteği bazen boşa düşüyor; video yüklenmeye başlayana kadar saniyede bir yinelenir. */
   insist(state, clock) {
     if (this.waiting || state === PLAYING) this.startedAt = null;
-    else if (this.startedAt !== null && clock - this.startedAt > 1) this.play(clock);
+    else if (state !== BUFFERING && this.startedAt !== null && clock - this.startedAt > 1) this.play(clock);
   }
 
   play(clock) {
@@ -176,7 +176,7 @@ class Director {
     this.now = { line, voice: this.voice(line), rate, paused: false };
     this.now.voice.start(rate);
     this.setSpeed(speed);
-    this.tell('line', line.id);
+    this.tell('line', `${line.id} aslından ${(t - line.start).toFixed(2)} sn sonra, hız ${rate}, video ${speed}`);
   }
 
   setSpeed(x) {
@@ -197,4 +197,4 @@ class Director {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = { Director, pace, PLAYING, PAUSED, ENDED };
+if (typeof module !== 'undefined') module.exports = { Director, pace, PLAYING, PAUSED, BUFFERING, ENDED };

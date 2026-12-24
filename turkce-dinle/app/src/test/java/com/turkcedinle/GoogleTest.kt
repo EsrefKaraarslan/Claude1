@@ -166,6 +166,16 @@ class GoogleTest {
     }
 
     @Test
+    fun `yalnız sesi incelemeyi kabul etmeyen model videoyu olduğu gibi inceler`() {
+        server.enqueue(MockResponse().setResponseCode(400).setBody("""{"error":{"code":"invalid_request","message":"content_layers"}}"""))
+        server.enqueue(text("60|63|m1|Bir.\n"))
+        server.enqueue(text("60|63|m1|Bir.\n"))
+        repeat(2) { assertEquals(1, write().first.size) }
+        val asked = List(3) { "content_layers" in server.takeRequest().body.readUtf8() }
+        assertEquals(listOf(true, false, false), asked)
+    }
+
+    @Test
     fun `yoğun model o istekte atlanır ama bırakılmaz`() {
         script = scriptWith("bir", "iki")
         val busy = MockResponse().setResponseCode(503).setBody("""{"error":{"code":"service_unavailable","message":"x"}}""")

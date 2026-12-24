@@ -15,6 +15,11 @@ class Script(
     /** Videonun adı ve kanalı; konuyu baştan bilmek terimlerin doğru çevrilmesine yarar. */
     private val about: () -> String,
 ) : Dubbing.Writer {
+    /**
+     * Modele görüntü değil, yalnızca ses ve videonun zamanlı yazısı verilir; böylesi daha hızlı.
+     * Bunu kabul etmeyen bir model çıkarsa video olduğu gibi verilir.
+     */
+    private var soundOnly = true
 
     override suspend fun write(
         from: Double,
@@ -26,15 +31,17 @@ class Script(
         return models.use(begun = { count > 0 }) { model ->
             val begin = System.nanoTime()
             fun elapsed() = String.format(Locale.ROOT, "%.1f sn", (System.nanoTime() - begin) / 1e9)
-            note("yazı istendi: ${clock(from)}–${clock(to)} $model")
             var reached = to
             var shift: Double? = null
             suspend fun take(raw: String) {
+                if (raw.isBlank()) return
+                if (count == 0 && shift == null) note("ilk satır ${elapsed()} sonra geldi")
+                note(raw.trim())
                 val parts = raw.trim().split('|', limit = 4)
                 val stop = parts[0] == "STOP"
                 val first = seconds(parts.getOrNull(if (stop) 1 else 0)) ?: return
-                // Model zamanı bazen videonun değil, kendisine verilen bölümün başından sayıyor.
-                val late = shift ?: (if (first < from / 2) from else 0.0).also { shift = it }
+                // Model zamanı videonun değil, kendisine verilen bölümün başından sayıyor olabilir.
+                val late = shift ?: (if (first < from - 5) from else 0.0).also { shift = it }
                 if (stop) {
                     reached = first + late
                     return
@@ -42,11 +49,11 @@ class Script(
                 val end = seconds(parts.getOrNull(1)) ?: return
                 val text = parts.getOrNull(3)?.trim().orEmpty()
                 if (text.isEmpty() || first + late >= to) return
-                if (count++ == 0) note("ilk söz ${elapsed()} sonra geldi, kayma $late")
-                note(raw.trim())
+                count++
                 emit(Line(first + late, end + late, parts[2].trim(), text))
             }
-            try {
+            suspend fun ask() {
+                note("yazı istendi: ${clock(from)}–${clock(to)} $model")
                 val text = StringBuilder()
                 google.stream(request(model, from, to, before)).collect { delta ->
                     if (delta.optString("type") != "text") return@collect
@@ -58,7 +65,17 @@ class Script(
                     }
                 }
                 take(text.toString())
-                note("yazı bitti: $count söz, ${elapsed()}, ulaştığı yer ${clock(reached)}")
+                note("yazı bitti: $count söz, ${elapsed()}, ulaştığı yer ${clock(reached)}, kayma ${shift ?: 0.0}")
+            }
+            try {
+                try {
+                    ask()
+                } catch (e: GoogleException) {
+                    if (e.trouble.problem != Problem.REJECTED || !soundOnly) throw e
+                    note("yalnız sesle olmadı: ${e.trouble.reply}")
+                    soundOnly = false
+                    ask()
+                }
             } catch (e: GoogleException) {
                 note("yazı gelmedi: ${elapsed()}, ${e.trouble.problem} ${e.trouble.reply}")
                 throw e
@@ -72,7 +89,7 @@ class Script(
             .put("type", "static")
             .put("start_offset", "${from}s")
             .put("end_offset", "${to}s")
-            .put("content_layers", JSONArray().put("audio").put("transcript"))
+        if (soundOnly) clip.put("content_layers", JSONArray().put("audio").put("transcript"))
         val video = JSONObject()
             .put("type", "video")
             .put("uri", "https://www.youtube.com/watch?v=$videoId")

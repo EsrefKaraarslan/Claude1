@@ -72,7 +72,8 @@ class Dubbing(
         val entries = ArrayList<Entry>()
     }
 
-    private val scope = CoroutineScope(scope.coroutineContext + dispatcher.limitedParallelism(1))
+    private val job = Job(scope.coroutineContext[Job])
+    private val scope = CoroutineScope(scope.coroutineContext + dispatcher.limitedParallelism(1) + job)
     private val sections = ArrayList<Section>()
     private var position = 0.0
     private var duration = Double.MAX_VALUE
@@ -90,6 +91,9 @@ class Dubbing(
             repeat(limits.readers) { launch { readOn() } }
         }
     }
+
+    /** Hazırlığı bırakır; süren istekler kesilir. */
+    fun stop() = job.cancel()
 
     fun durationIs(seconds: Double) = launch { duration = seconds; report() }
 

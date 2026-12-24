@@ -2,21 +2,26 @@
 // Çalıştırmak için: node --test turkce-dinle/app/src/test/js/*.test.js
 const test = require('node:test');
 const assert = require('node:assert');
-const { Director, pace, PLAYING, PAUSED } = require('../../main/assets/player/director.js');
+const { Director, pace, PLAYING, PAUSED, BUFFERING } = require('../../main/assets/player/director.js');
 
 /** Gerçek zamanı taklit eden video, ses ve saat. */
 class World {
   constructor(options = {}) {
     this.clock = 0; this.t = 0; this.state = 5; this.speed = 1; this.length = options.length ?? 600;
     this.volume = 100; this.spoken = []; this.said = []; this.paused = 0; this.active = null;
-    this.deaf = options.deaf ?? 0; this.frozen = options.frozen ?? 0;
+    this.deaf = options.deaf ?? 0; this.frozen = options.frozen ?? 0; this.loading = options.loading ?? 0;
     const world = this;
     this.director = new Director({
       cushion: options.cushion ?? 15,
       tell: (name, value) => world.said.push([name, value]),
       video: {
         time: () => world.t, state: () => world.state, duration: () => world.length,
-        play: () => { if (world.deaf-- <= 0) world.state = PLAYING; }, pause: () => { world.state = PAUSED; },
+        play: () => {
+          if (world.deaf-- > 0) return;
+          world.state = world.loading ? BUFFERING : PLAYING;
+          world.unloaded = world.loading; // Yüklenirken yeniden "oyna" demek yüklemeyi baştan başlatır.
+        },
+        pause: () => { world.state = PAUSED; },
         rate: x => { world.speed = x; }, volume: v => { world.volume = v; },
       },
       voice: line => {
@@ -37,6 +42,7 @@ class World {
   run(seconds, each = () => {}) {
     for (let i = 0; i < seconds * 20; i++) {
       this.clock += 0.05;
+      if (this.state === BUFFERING && (this.unloaded -= 0.05) <= 0) this.state = PLAYING;
       if (this.state === PLAYING && (this.frozen -= 0.05) <= 0) this.t = Math.min(this.length, this.t + 0.05 * this.speed);
       else this.paused += 0.05;
       const c = this.active;
@@ -201,6 +207,13 @@ test('oyna isteği boşa giderse yinelenir', () => {
   w.run(30);
   assert.equal(w.spoken.length, 5);
   assert.ok(w.paused > 1.5 && w.paused < 3, `${w.paused}`);
+});
+
+test('yavaş yüklenen video, yeniden oyna denerek baştan başlatılmaz', () => {
+  const w = new World({ loading: 6 });
+  w.talk(Array.from({ length: 5 }, () => [4, 3.8, 0.4]));
+  w.run(35);
+  assert.equal(w.spoken.length, 5);
 });
 
 test('videonun süresi henüz bilinmiyorken hazırlık yine beklenir', () => {

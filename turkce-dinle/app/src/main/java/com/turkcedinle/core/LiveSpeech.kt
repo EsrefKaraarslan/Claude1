@@ -83,14 +83,16 @@ class LiveSpeech(
         // Ses tamam. Google sırayı, ses çalınmış olsaydı biteceği anda geri veriyor; o beklenmez.
         // Yazının sonu ise sesten biraz sonra gelebiliyor.
         withTimeoutOrNull(LATE_TEXT_MS) {
-            while (likeness(line, said, pcm.size()) < GOOD && !take().finished) Unit
+            while ((said.isBlank() || likeness(line, said, pcm.size()) < GOOD) && !take().finished) Unit
         }
     }
 
-    private fun likeness(line: Line, said: CharSequence, bytes: Int): Double = when {
-        bytes == 0 -> 0.0
-        said.isBlank() -> PASSABLE // Yazı gelmediyse ses var demek yeterli sayılır.
-        else -> Likeness.of(line.text, said.toString())
+    private fun likeness(line: Line, said: CharSequence, bytes: Int): Double {
+        if (bytes == 0) return 0.0
+        if (said.isNotBlank()) return Likeness.of(line.text, said.toString())
+        // Yazı hiç gelmediyse sesin uzunluğuna bakılır.
+        val pace = line.text.length / (bytes / 2.0 / Protocol.OUTPUT_RATE)
+        return if (pace in PACE) 1.0 else 0.0
     }
 
     private inner class Listener(
@@ -136,5 +138,8 @@ class LiveSpeech(
         /** Yeniden denenen sözün en iyisi bundan da az benziyorsa model okumamış, yanıt vermiştir. */
         const val PASSABLE = 0.45
         const val LATE_TEXT_MS = 700L
+
+        /** Okunan bir sözün saniyedeki harf sayısı bu aralıkta olur. */
+        val PACE = 6.0..30.0
     }
 }

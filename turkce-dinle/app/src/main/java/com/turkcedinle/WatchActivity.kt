@@ -35,9 +35,13 @@ import com.turkcedinle.core.Script
 import com.turkcedinle.core.SpareReader
 import com.turkcedinle.core.Speech
 import com.turkcedinle.core.Trouble
+import com.turkcedinle.core.VideoInfo
 import com.turkcedinle.core.VideoLink
 import com.turkcedinle.ui.AppTheme
 import com.turkcedinle.ui.WatchScreen
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -58,14 +62,14 @@ data class WatchState(
     val copied: Boolean = false,
 )
 
-/** [elsewhere]: video YouTube uygulamasında açılabilir. */
-enum class Refusal(val text: Int, val elsewhere: Boolean = false) {
+/** [elsewhere]: video YouTube uygulamasında açılabilir. [again]: yeniden denemek işe yarayabilir. */
+enum class Refusal(val text: Int, val elsewhere: Boolean = false, val again: Boolean = false) {
     NO_LINK(R.string.watch_no_link),
     GONE(R.string.watch_gone),
-    EMBED(R.string.watch_embed, elsewhere = true),
+    EMBED(R.string.watch_embed, elsewhere = true, again = true),
     LIVE(R.string.watch_live, elsewhere = true),
-    NETWORK(R.string.problem_network_check),
-    PLAYER(R.string.watch_player, elsewhere = true),
+    NETWORK(R.string.problem_network_check, again = true),
+    PLAYER(R.string.watch_player, elsewhere = true, again = true),
     WEBVIEW(R.string.watch_webview, elsewhere = true),
 }
 
@@ -79,7 +83,6 @@ class WatchActivity : ComponentActivity(), Dubbing.Listener {
     private var opened = 0.0
     private var position = 0.0
     private var crashes = 0
-    private var about = ""
     private lateinit var clips: File
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -115,6 +118,7 @@ class WatchActivity : ComponentActivity(), Dubbing.Listener {
                     video = page?.view,
                     fullScreen = fullScreen,
                     onOpenYoutube = { link?.let(::openInYoutube) },
+                    onAgain = ::recreate,
                     onCopyReport = ::copyReport,
                     onClose = ::finish,
                 )
@@ -130,7 +134,8 @@ class WatchActivity : ComponentActivity(), Dubbing.Listener {
         report.note("Türkçe Dinle ${BuildConfig.VERSION_NAME}, Android ${Build.VERSION.RELEASE}, WebView $webView, video ${link.id}, baş $at")
         val google = Google(BuildConfig.HTTP_BASE, settings.apiKey)
         val voice = settings.voice
-        dubbing = Dubbing(
+        var about = ""
+        val dubbing = Dubbing(
             scope = lifecycleScope,
             writer = Script(google, link.id, note = report::note) { about },
             reader = SpareReader(
@@ -140,6 +145,12 @@ class WatchActivity : ComponentActivity(), Dubbing.Listener {
             ),
             listener = this,
         )
+        this.dubbing = dubbing
+        lifecycleScope.launch {
+            about = withContext(Dispatchers.IO) { VideoInfo().about(link.id) }
+            report.note("video: $about")
+            dubbing.start(at)
+        }
         page = VideoPage(this, ::clip, ::onPage) { fullScreen = it }.apply {
             val duck = if (settings.duck) QUIET else 100
             send("load", JSONObject().put("id", link.id).put("start", at).put("cushion", CUSHION).put("duck", duck))
@@ -153,9 +164,8 @@ class WatchActivity : ComponentActivity(), Dubbing.Listener {
         when (name) {
             "ready" -> {
                 val video = value as JSONObject
-                about = listOf(video.optString("title"), video.optString("author")).filter { it.isNotEmpty() }.joinToString(" — ")
                 state = state.copy(title = video.optString("title"))
-                if (video.optBoolean("live")) refuse(Refusal.LIVE) else dubbing?.start(position)
+                if (video.optBoolean("live")) refuse(Refusal.LIVE)
             }
 
             "time" -> {
@@ -185,6 +195,7 @@ class WatchActivity : ComponentActivity(), Dubbing.Listener {
     private fun refuse(why: Refusal) {
         state = state.copy(refusal = why)
         page?.send("pause", null)
+        dubbing?.stop()
     }
 
     private fun clip(id: Int): ByteArray? = File(clips, "$id.wav").takeIf { it.exists() }?.readBytes()
@@ -193,9 +204,9 @@ class WatchActivity : ComponentActivity(), Dubbing.Listener {
 
     override fun onLine(id: Int, line: Line, pcm: ByteArray) {
         File(clips, "$id.wav").writeBytes(Pcm.wav(pcm, Speech.SAMPLE_RATE))
-        val spoken = JSONObject().put("id", id).put("start", line.start).put("end", line.end)
-            .put("length", pcm.size / 2.0 / Speech.SAMPLE_RATE)
-        report.note("söz hazır: $id ${line.start}–${line.end} ses ${spoken.getDouble("length")}")
+        val length = pcm.size / 2.0 / Speech.SAMPLE_RATE
+        report.note("söz hazır: $id ${line.start}–${line.end} ses ${(length * 10).roundToInt() / 10.0}")
+        val spoken = JSONObject().put("id", id).put("start", line.start).put("end", line.end).put("length", length)
         runOnUiThread { page?.send("line", spoken) }
     }
 

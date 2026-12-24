@@ -6,7 +6,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -20,6 +22,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
@@ -39,25 +43,32 @@ import com.turkcedinle.message
 @Composable
 fun WatchScreen(
     state: WatchState,
-    /** Telefon yan tutuluyor; ekranda yalnızca video kalır. */
+    /** Telefon yan tutuluyor; video oynarken ekranda yalnızca o kalır. */
     wide: Boolean,
     video: View?,
     fullScreen: View?,
     onOpenYoutube: () -> Unit,
+    onAgain: () -> Unit,
     onCopyReport: () -> Unit,
     onClose: () -> Unit,
 ) {
-    Box(Modifier.fillMaxSize().background(if (wide) Color.Black else MaterialTheme.colorScheme.background)) {
-        Column(if (wide) Modifier.fillMaxSize() else Modifier.fillMaxSize().safeDrawingPadding()) {
-            if (video != null && state.refusal == null) {
-                val shape = when {
-                    wide -> Modifier.fillMaxSize()
-                    state.tall -> Modifier.fillMaxWidth().weight(1f)
-                    else -> Modifier.fillMaxWidth().aspectRatio(16f / 9)
-                }
-                Embedded(video, shape)
+    // Ekranda yer değiştirirken video kopmasın diye bütün olarak taşınır.
+    val player = remember(video) { video?.let { movableContentOf { shape: Modifier -> Embedded(it, shape) } } }
+    val details = @Composable { place: Modifier -> Details(state, place, onOpenYoutube, onAgain, onCopyReport, onClose) }
+    val alone = wide && state.refusal == null && !state.waiting && state.trouble?.problem?.fatal != true
+    Box(Modifier.fillMaxSize().background(if (alone) Color.Black else MaterialTheme.colorScheme.background)) {
+        when {
+            state.refusal != null || player == null -> details(Modifier.safeDrawingPadding())
+            alone -> player(Modifier.fillMaxSize())
+            wide -> Row(Modifier.fillMaxSize().safeDrawingPadding()) {
+                player(Modifier.weight(2f).then(if (state.tall) Modifier.fillMaxHeight() else Modifier.aspectRatio(16f / 9)))
+                details(Modifier.weight(1f))
             }
-            if (!wide) Details(state, onOpenYoutube, onCopyReport, onClose)
+
+            else -> Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+                player(Modifier.fillMaxWidth().then(if (state.tall) Modifier.weight(1f) else Modifier.aspectRatio(16f / 9)))
+                details(Modifier)
+            }
         }
         if (fullScreen != null) Embedded(fullScreen, Modifier.fillMaxSize().background(Color.Black))
     }
@@ -73,9 +84,16 @@ private fun Embedded(view: View, modifier: Modifier) = AndroidView(
 )
 
 @Composable
-private fun Details(state: WatchState, onOpenYoutube: () -> Unit, onCopyReport: () -> Unit, onClose: () -> Unit) {
+private fun Details(
+    state: WatchState,
+    modifier: Modifier,
+    onOpenYoutube: () -> Unit,
+    onAgain: () -> Unit,
+    onCopyReport: () -> Unit,
+    onClose: () -> Unit,
+) {
     Column(
-        modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),
+        modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         if (state.title.isNotEmpty()) {
@@ -96,6 +114,7 @@ private fun Details(state: WatchState, onOpenYoutube: () -> Unit, onCopyReport: 
                     Text(stringResource(R.string.watch_open_youtube))
                 }
             }
+            if (refusal.again) TextButton(onClick = onAgain) { Text(stringResource(R.string.watch_again)) }
             TextButton(onClick = onClose) { Text(stringResource(R.string.watch_close)) }
             ReportButton(state.copied, onCopyReport)
             return@Column

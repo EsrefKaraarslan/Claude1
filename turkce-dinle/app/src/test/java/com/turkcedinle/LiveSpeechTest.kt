@@ -85,6 +85,14 @@ class LiveSpeechTest {
     }
 
     @Test
+    fun `yazısı gelmeyen ses, uzunluğu söze uyuyorsa kabul edilir`() {
+        connection { it.say() }
+        assertEquals(1.0, runBlocking { reader.read(line.copy(text = "On beş harfli bir söz.")) }!!.size / 48_000.0, 0.05)
+        repeat(2) { connection { it.say() } }
+        assertNull(runBlocking { reader.read(line.copy(text = "Çok uzun bir söz. ".repeat(20))) })
+    }
+
+    @Test
     fun `okumak yerine yanıt verirse yeniden denenir`() {
         connection { it.say("Elbette, size hemen yardımcı olayım.") }
         connection { it.say("Peki, bunu evde nasıl yaparsınız?") }

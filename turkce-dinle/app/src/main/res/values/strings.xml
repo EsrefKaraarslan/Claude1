@@ -43,14 +43,15 @@
     <string name="watch_playing">Türkçe sesle oynuyor. Tam ekran için videonun köşesindeki düğmeye dokunun.</string>
     <string name="watch_no_link">Bu paylaşımda YouTube videosunun linki yok.</string>
     <string name="watch_gone">Bu video bulunamadı. Silinmiş ya da gizli olabilir.</string>
-    <string name="watch_embed">Sahibi bu videonun YouTube dışında oynatılmasına izin vermiyor. YouTube\'da açıp canlı çeviriyi kullanabilirsiniz.</string>
+    <string name="watch_embed">YouTube bu videoyu burada oynatmadı. Bir kez daha deneyin. Yine açılmazsa sahibi YouTube dışında izlenmesine izin vermiyordur. O zaman YouTube\'da açıp canlı çeviriyi kullanabilirsiniz.</string>
     <string name="watch_live">Canlı yayınlar önceden hazırlanamıyor. YouTube\'da açıp canlı çeviriyi kullanabilirsiniz.</string>
-    <string name="watch_player">Video açılamadı. Kapatıp yeniden deneyin. Sürerse uygulamanın güncellenmesi gerekebilir.</string>
+    <string name="watch_player">Video açılamadı. Yeniden deneyin. Sürerse uygulamanın güncellenmesi gerekebilir.</string>
     <string name="watch_webview">Telefondaki video oynatıcısı çöktü. Play Store\'dan Android System WebView ve Chrome\'u güncelleyip yeniden deneyin.</string>
     <string name="watch_denied">Google bu videoyu açamadı. Gizli, yaş sınırlı ya da üyelere özel olabilir. YouTube\'da açıp canlı çeviriyi kullanabilirsiniz.</string>
     <string name="watch_report">Sorun raporunu kopyala</string>
     <string name="watch_report_copied">Rapor kopyalandı. Yardım istediğiniz sohbete yapıştırabilirsiniz.</string>
     <string name="watch_open_youtube">YouTube\'da aç</string>
+    <string name="watch_again">Yeniden dene</string>
     <string name="watch_close">Kapat</string>
 
     <!-- Ayarlar -->
@@ -66,8 +67,8 @@
 
     <!-- Bilgi -->
     <string name="info_title">Bilmeniz gerekenler</string>
-    <string name="info_privacy">Açık olduğu sürece telefonda çalan sesler, sesli mesajlar dahil, çeviri için Google\'a gönderilir. İşiniz bitince durdurun. 10 dakika ses gelmezse kendiliğinden kapanır. Mikrofon dinlenmez. Ücretsiz kullanımda Google bu sesleri ürünlerini geliştirmek için kullanabilir.</string>
-    <string name="info_data">Saatte en fazla 400 MB internet harcar. Wi-Fi ile kullanmanız iyi olur.</string>
+    <string name="info_privacy">Linkle izlerken Google\'a yalnızca videonun adresi ve adı gönderilir. Canlı çeviri açıkken ise telefonda çalan sesler, sesli mesajlar dahil, gönderilir. İşiniz bitince durdurun. 10 dakika ses gelmezse kendiliğinden kapanır. Mikrofon dinlenmez. Ücretsiz kullanımda Google gönderilenleri ürünlerini geliştirmek için kullanabilir.</string>
+    <string name="info_data">Videonun kendisine ek olarak saatte en fazla 400 MB internet harcar. Wi-Fi ile kullanmanız iyi olur.</string>
     <string name="info_free">Google hesabınızda faturalandırmayı (billing) açmayın. Açmadığınız sürece ücret çıkmaz.</string>
 
     <!-- Sorunlar -->
