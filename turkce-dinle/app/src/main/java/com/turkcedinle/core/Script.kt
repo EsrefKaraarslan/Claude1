@@ -52,10 +52,10 @@ class Script(
                 count++
                 emit(Line(first + late, end + late, parts[2].trim(), text))
             }
-            suspend fun ask() {
+            suspend fun ask(soundOnly: Boolean) {
                 note("yazı istendi: ${clock(from)}–${clock(to)} $model")
                 val text = StringBuilder()
-                google.stream(request(model, from, to, before)).collect { delta ->
+                google.stream(request(model, from, to, before, soundOnly)).collect { delta ->
                     if (delta.optString("type") != "text") return@collect
                     text.append(delta.getString("text"))
                     while (true) {
@@ -69,12 +69,12 @@ class Script(
             }
             try {
                 try {
-                    ask()
+                    ask(soundOnly)
                 } catch (e: GoogleException) {
                     if (e.trouble.problem != Problem.REJECTED || !soundOnly) throw e
                     note("yalnız sesle olmadı: ${e.trouble.reply}")
+                    ask(soundOnly = false)
                     soundOnly = false
-                    ask()
                 }
             } catch (e: GoogleException) {
                 note("yazı gelmedi: ${elapsed()}, ${e.trouble.problem} ${e.trouble.reply}")
@@ -84,7 +84,7 @@ class Script(
         }
     }
 
-    private fun request(model: String, from: Double, to: Double, before: List<Line>): JSONObject {
+    private fun request(model: String, from: Double, to: Double, before: List<Line>, soundOnly: Boolean): JSONObject {
         val clip = JSONObject()
             .put("type", "static")
             .put("start_offset", "${from}s")
@@ -116,9 +116,9 @@ class Script(
             return String.format(Locale.ROOT, "%02d:%02d.%d", tenths / 600, tenths / 10 % 60, tenths % 10)
         }
 
-        /** "01:15.5", "1:01:15.5" ya da "75.5" → saniye. */
+        /** "01:15.5", "1:01:15.5" ya da "75.5" → saniye. "[01:15,5]" gibi yazılmışı da anlaşılır. */
         fun seconds(text: String?): Double? =
-            text?.trim()?.split(':')?.fold(0.0 as Double?) { sum, part ->
+            text?.trim { !it.isLetterOrDigit() }?.replace(',', '.')?.split(':')?.fold(0.0 as Double?) { sum, part ->
                 part.toDoubleOrNull()?.let { value -> sum?.let { it * 60 + value } }
             }
 

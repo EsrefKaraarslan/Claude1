@@ -52,7 +52,8 @@ class Dubbing(
     class Limits(
         /** Video hemen başlayabilsin diye ilk bölüm kısa tutulur. */
         val firstSection: Double = 60.0,
-        val section: Double = 180.0,
+        /** Ücretsiz kullanımda günlük istek sayısı sınırlı olduğu için sonrakiler uzundur. */
+        val section: Double = 300.0,
         /** Yazı ve ses, oynayan yerin en çok bu kadar önüne geçer. */
         val writeAhead: Double = 240.0,
         val readAhead: Double = 90.0,
@@ -95,7 +96,11 @@ class Dubbing(
     /** Hazırlığı bırakır; süren istekler kesilir. */
     fun stop() = job.cancel()
 
-    fun durationIs(seconds: Double) = launch { duration = seconds; report() }
+    fun durationIs(seconds: Double) = launch {
+        duration = seconds
+        report()
+        moved.trySend(Unit)
+    }
 
     /** Video şu anda [t]'de. Normal oynarken de, atlayınca da çağrılır. */
     fun at(t: Double) = launch {
@@ -119,17 +124,19 @@ class Dubbing(
 
     private suspend fun writeOn() {
         var failures = 0
+        var blocks = 0
+        var carefulUntil = 0.0
         while (true) {
             val from = unwrittenAfter(position)
-            if (from >= duration - 0.5) {
+            val ahead = from - position
+            // Süre bilinmeden ileri gidilmez: videonun sonundan ötesi istenince Google hata veriyor.
+            val blind = duration == Double.MAX_VALUE && ahead >= limits.firstSection / 2
+            if (blind || ahead > limits.writeAhead || from >= duration - 0.5) {
                 moved.receive()
                 continue
             }
-            if (from > position + limits.writeAhead) {
-                moved.receive()
-                continue
-            }
-            val size = if (from - position < limits.firstSection) limits.firstSection else limits.section
+            val short = ahead < limits.firstSection / 2 || from < carefulUntil
+            val size = if (short) limits.firstSection else limits.section
             val next = sections.filter { it.from > from }.minOfOrNull { it.from } ?: Double.MAX_VALUE
             val section = Section(from, minOf(from + size, next, duration))
             sections += section
@@ -139,12 +146,18 @@ class Dubbing(
                 section.to = maxOf(section.to, minOf(reached, section.until))
                 if (section.to < section.from + 1) section.to = section.until // Yoksa aynı yer sonsuza dek istenir.
                 failures = 0
+                blocks = 0
                 listener.onTrouble(null)
             } catch (e: GoogleException) {
+                val blocked = e.trouble.problem == Problem.BLOCKED
+                if (blocked && ++blocks < GIVE_UP && !short) {
+                    carefulUntil = section.until // Yalnız takıldığı yer atlansın diye kalanı kısa kısa istenir.
+                    continue
+                }
                 listener.onTrouble(e.trouble)
                 when {
                     e.trouble.problem.fatal -> return
-                    e.trouble.problem == Problem.BLOCKED -> section.to = section.until
+                    blocked -> section.to = if (blocks < GIVE_UP) section.until else maxOf(section.until, carefulUntil)
                     else -> delay(e.retryAfterMs ?: backoff(failures++))
                 }
             } finally {
@@ -231,5 +244,8 @@ class Dubbing(
 
     private companion object {
         const val CONTEXT = 8
+
+        /** Art arda bu kadar bölümü geri çevrilen videoda istekler boşa harcanmaz. */
+        const val GIVE_UP = 3
     }
 }

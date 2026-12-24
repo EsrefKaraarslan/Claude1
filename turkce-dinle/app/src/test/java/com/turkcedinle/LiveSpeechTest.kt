@@ -5,6 +5,7 @@ import com.turkcedinle.core.GoogleException
 import com.turkcedinle.core.Likeness
 import com.turkcedinle.core.Line
 import com.turkcedinle.core.LiveSpeech
+import com.turkcedinle.core.Models
 import com.turkcedinle.core.Problem
 import com.turkcedinle.core.SpareReader
 import com.turkcedinle.core.Trouble
@@ -28,22 +29,29 @@ class LiveSpeechTest {
     private val server = MockWebServer()
     private val asked = ArrayList<String>()
     private val line = Line(0.0, 3.0, "f1", "Peki bunu evde nasıl yaparsınız?")
-    private val reader = LiveSpeech(server.url("").toString().trimEnd('/'), "anahtar", patienceMs = 1_000) {
-        if (it.startsWith("f")) "Kore" else "Charon"
-    }
+    private val reader = reader("ilk")
+
+    private fun reader(vararg models: String) =
+        LiveSpeech(server.url("").toString().trimEnd('/'), "anahtar", patienceMs = 1_000, models = Models(*models)) {
+            if (it.startsWith("f")) "Kore" else "Charon"
+        }
 
     @After
     fun stop() {
         runCatching { server.shutdown() }
     }
 
-    /** Söylenmesi istenen her sözde [act] çalışan bir bağlantı bekler. */
-    private fun connection(act: (WebSocket) -> Unit) {
+    /** Söylenmesi istenen her sözde [act] çalışan bir bağlantı bekler. [refusal], kurulumu reddetme nedeni. */
+    private fun connection(refusal: String? = null, act: (WebSocket) -> Unit = {}) {
         server.enqueue(
             MockResponse().withWebSocketUpgrade(object : WebSocketListener() {
                 override fun onMessage(webSocket: WebSocket, text: String) {
                     asked += text
-                    if (JSONObject(text).has("setup")) webSocket.send("""{"setupComplete":{}}""") else act(webSocket)
+                    when {
+                        !JSONObject(text).has("setup") -> act(webSocket)
+                        refusal != null -> webSocket.close(1007, refusal)
+                        else -> webSocket.send("""{"setupComplete":{}}""")
+                    }
                 }
 
                 override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
@@ -61,7 +69,7 @@ class LiveSpeechTest {
         send("""{"serverContent":{"$end":true}}""")
     }
 
-    private fun read(): Double? = runBlocking { reader.read(line) }?.let { it.size / 48_000.0 }
+    private fun read(reader: LiveSpeech = this.reader): Double? = runBlocking { reader.read(line) }?.let { it.size / 48_000.0 }
 
     @Test
     fun `aynen okunan söz kabul edilir`() {
@@ -104,6 +112,29 @@ class LiveSpeechTest {
     fun `iki kez de okumazsa söz okunmamış sayılır`() {
         repeat(2) { connection { it.say("Elbette, size hemen yardımcı olayım.") } }
         assertNull(read())
+    }
+
+    @Test
+    fun `dil ayarını kabul etmeyen modelden ayarsız okuması istenir`() {
+        connection(refusal = "Unsupported language code 'tr'")
+        repeat(2) { connection { it.say(line.text) } }
+        assertEquals(1.0, read()!!, 0.05)
+        assertEquals(1.0, read()!!, 0.05)
+        val setups = asked.filter { it.contains("setup") }
+        assertEquals(listOf(true, false, false), setups.map { it.contains("languageCode") })
+    }
+
+    @Test
+    fun `dolan ya da susan modelin yerine öteki okur`() {
+        val reader = reader("ilk", "ikinci")
+        connection { it.close(1011, "You exceeded your current quota") }
+        connection { it.say(line.text) }
+        assertEquals(1.0, read(reader)!!, 0.05)
+        connection { }
+        connection { it.say(line.text) }
+        assertEquals(1.0, read(reader)!!, 0.05)
+        val models = asked.filter { it.contains("setup") }.map { JSONObject(it).getJSONObject("setup").getString("model") }
+        assertEquals(listOf("models/ilk", "models/ikinci", "models/ilk", "models/ikinci"), models)
     }
 
     @Test

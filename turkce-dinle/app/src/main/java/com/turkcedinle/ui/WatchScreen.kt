@@ -129,12 +129,15 @@ private fun Details(
             if (state.prepared > 0) LinearProgressIndicator({ state.prepared }, bar) else LinearProgressIndicator(bar)
         }
         state.trouble?.takeIf { state.waiting || it.problem.fatal || it.problem == Problem.BLOCKED }?.let {
-            val text = if (it.problem == Problem.DENIED) R.string.watch_denied else it.problem.message()
+            val text = if (it.problem in UNWILLING) R.string.watch_denied else it.problem.message()
             ErrorNote(stringResource(text), it.reply)
         }
         ReportButton(state.copied, onCopyReport)
     }
 }
+
+/** Linkle izlerken bunların nedeni çoğunlukla videodur. */
+private val UNWILLING = setOf(Problem.DENIED, Problem.REJECTED)
 
 @Composable
 private fun ReportButton(copied: Boolean, onCopy: () -> Unit) {

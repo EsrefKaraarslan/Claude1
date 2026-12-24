@@ -20,8 +20,8 @@ android {
         applicationId = "com.turkcedinle"
         minSdk = 29 // Başka uygulamanın sesini almak Android 10 ile geldi.
         targetSdk = 36
-        versionCode = 3 // 2, vazgeçilen 2.0 sürümüydü.
-        versionName = "1.1"
+        versionCode = 4 // 2, vazgeçilen 2.0 sürümüydü.
+        versionName = "1.2"
         buildConfigField("String", "WS_BASE", "\"wss://generativelanguage.googleapis.com\"")
         buildConfigField("String", "HTTP_BASE", "\"https://generativelanguage.googleapis.com\"")
     }

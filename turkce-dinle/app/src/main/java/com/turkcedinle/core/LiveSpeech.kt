@@ -13,15 +13,17 @@ import java.io.ByteArrayOutputStream
 import java.util.Locale
 
 /**
- * Türkçe sözleri Google'ın canlı sohbet modeline okutur. Ücretsiz kullanımda günlük sınırı
- * olmayan tek Türkçe ses bu. Model bazen okumak yerine yanıt verebildiği için söylediğinin
- * yazısı sözle karşılaştırılır. Sözler birbirini etkilemesin diye her biri ayrı bağlantıda okunur.
+ * Türkçe sözleri Google'ın canlı sohbet modellerine okutur; hazır seslerin tersine bunların
+ * ücretsiz kullanımda günlük sınırı yok. Model bazen okumak yerine yanıt verebildiği için
+ * söylediğinin yazısı sözle karşılaştırılır. Sözler birbirini etkilemesin diye her biri ayrı
+ * bağlantıda okunur.
  */
 class LiveSpeech(
     private val wsBase: String,
     private val apiKey: String,
     private val http: Lazy<OkHttpClient> = lazy { Translator.defaultHttp() },
     private val patienceMs: Long = 15_000,
+    private val models: Models = Models("gemini-4-live", "gemini-3.8-live"),
     private val note: (String) -> Unit = {},
     /** Konuşan kişiye (m1, f1…) uygun sesin adı. */
     private val voice: (speaker: String) -> String,
@@ -29,21 +31,36 @@ class LiveSpeech(
 
     private class Take(val pcm: ByteArray, val likeness: Double)
 
+    /** Ses Türkçeye göre ayarlansın. Google bunu reddederse ayarsız sürdürülür: aksanlı ses, hiç olmamasından iyidir. */
+    private var accent = true
+
     override suspend fun read(line: Line): ByteArray? {
         var best: Take? = null
         repeat(TRIES) {
-            val take = record(line)
+            val take = models.use { model -> record(line, model) }
             if (best == null || take.likeness > best!!.likeness) best = take
             if (take.likeness >= GOOD) return take.pcm
         }
         return best?.pcm?.takeIf { best!!.likeness >= PASSABLE }
     }
 
-    private suspend fun record(line: Line): Take {
+    private suspend fun record(line: Line, model: String): Take {
+        val accented = accent
+        return try {
+            record(line, model, accented)
+        } catch (e: GoogleException) {
+            note("$model okuyamadı: ${e.trouble.problem} ${e.trouble.reply}")
+            if (!accented || e.trouble.problem != Problem.REJECTED) throw e
+            record(line, model, false).also { accent = false }
+        }
+    }
+
+    private suspend fun record(line: Line, model: String, accented: Boolean): Take {
         val begin = System.nanoTime()
         val inbox = Channel<Protocol.Incoming>(Channel.UNLIMITED)
         val request = Request.Builder().url(Protocol.socketUrl(wsBase)).header("x-goog-api-key", apiKey).build()
-        val socket = http.value.newWebSocket(request, Listener(line, inbox))
+        val setup = Protocol.readerSetup(model, voice(line.speaker), accented)
+        val socket = http.value.newWebSocket(request, Listener(setup, line, inbox))
         try {
             val pcm = ByteArrayOutputStream()
             val said = StringBuilder()
@@ -95,13 +112,14 @@ class LiveSpeech(
         return if (pace in PACE) 1.0 else 0.0
     }
 
-    private inner class Listener(
+    private class Listener(
+        private val setup: String,
         private val line: Line,
         private val inbox: Channel<Protocol.Incoming>,
     ) : WebSocketListener() {
 
         override fun onOpen(webSocket: WebSocket, response: Response) {
-            webSocket.send(Protocol.readerSetup(voice(line.speaker)))
+            webSocket.send(setup)
         }
 
         override fun onMessage(webSocket: WebSocket, bytes: ByteString) = onMessage(webSocket, bytes.utf8())

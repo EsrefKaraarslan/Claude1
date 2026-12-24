@@ -32,6 +32,16 @@ class ProblemMapperTest {
     }
 
     @Test
+    fun `anahtar, gösterilen yanıtta yer almaz`() {
+        for (key in listOf("AIzaSyA-uydurma_anahtar_0123456789abcde", "AQ.Ab8uydurma-anahtar_0123456789")) {
+            val body = """{"error":{"code":403,"message":"Permission denied: Consumer 'api_key:$key' has been suspended."}}"""
+            val trouble = ProblemMapper.fromHttp(403, body)
+            assertEquals(Problem.DENIED, trouble.problem)
+            assertEquals("403 Permission denied: Consumer 'api_key:(anahtar)' has been suspended.", trouble.reply)
+        }
+    }
+
+    @Test
     fun `http yanıtları`() {
         val body = """{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT"}}"""
         assertEquals(Problem.KEY_INVALID, ProblemMapper.fromHttp(400, body).problem)

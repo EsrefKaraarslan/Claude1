@@ -47,7 +47,7 @@
     <string name="watch_live">Canlı yayınlar önceden hazırlanamıyor. YouTube\'da açıp canlı çeviriyi kullanabilirsiniz.</string>
     <string name="watch_player">Video açılamadı. Yeniden deneyin. Sürerse uygulamanın güncellenmesi gerekebilir.</string>
     <string name="watch_webview">Telefondaki video oynatıcısı çöktü. Play Store\'dan Android System WebView ve Chrome\'u güncelleyip yeniden deneyin.</string>
-    <string name="watch_denied">Google bu videoyu açamadı. Gizli, yaş sınırlı ya da üyelere özel olabilir. YouTube\'da açıp canlı çeviriyi kullanabilirsiniz.</string>
+    <string name="watch_denied">Google bu videoyu çevirmeyi kabul etmedi. Video gizli, liste dışı, yaş sınırlı ya da üyelere özel olabilir. YouTube\'da açıp canlı çeviriyi kullanabilirsiniz.</string>
     <string name="watch_report">Sorun raporunu kopyala</string>
     <string name="watch_report_copied">Rapor kopyalandı. Yardım istediğiniz sohbete yapıştırabilirsiniz.</string>
     <string name="watch_open_youtube">YouTube\'da aç</string>

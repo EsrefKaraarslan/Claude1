@@ -92,6 +92,12 @@ class GoogleTest {
     }
 
     @Test
+    fun `istenenden biraz farklı yazılan zamanlar da anlaşılır`() {
+        server.enqueue(text("```\n- [01:00,4]|[01:03,2]|m1|Bir.\n 01:05.0 | 01:07.5 | f1 | İki.\n```\n"))
+        assertEquals(listOf(Line(60.4, 63.2, "m1", "Bir."), Line(65.0, 67.5, "f1", "İki.")), write().first)
+    }
+
+    @Test
     fun `istekte video, aralık ve önceki sözler vardır`() {
         server.enqueue(text("NONE"))
         write(listOf(Line(55.0, 59.0, "f1", "Az önceki söz.")))
@@ -173,6 +179,16 @@ class GoogleTest {
         repeat(2) { assertEquals(1, write().first.size) }
         val asked = List(3) { "content_layers" in server.takeRequest().body.readUtf8() }
         assertEquals(listOf(true, false, false), asked)
+    }
+
+    @Test
+    fun `isteği hiç kabul etmeyen model yüzünden öbürüne de görüntü verilmez`() {
+        script = scriptWith("bir", "iki")
+        repeat(2) { server.enqueue(MockResponse().setResponseCode(400).setBody("""{"error":{"code":"invalid_request","message":"x"}}""")) }
+        server.enqueue(text("60|63|m1|Bir.\n"))
+        assertEquals(1, write().first.size)
+        val asked = List(3) { server.takeRequest().body.readUtf8() }
+        assertEquals(listOf("bir" to true, "bir" to false, "iki" to true), asked.map { JSONObject(it).getString("model") to ("content_layers" in it) })
     }
 
     @Test

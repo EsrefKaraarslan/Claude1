@@ -63,11 +63,11 @@ class ProtocolTest {
 
     @Test
     fun `okutma mesajları belgedeki biçimde`() {
-        val setup = JSONObject(Protocol.readerSetup("Charon")).getJSONObject("setup")
+        val setup = JSONObject(Protocol.readerSetup("gemini-4-live", "Charon")).getJSONObject("setup")
         assertEquals("models/gemini-4-live", setup.getString("model"))
         assertTrue(setup.has("outputAudioTranscription"))
         val speech = setup.getJSONObject("generationConfig").getJSONObject("speechConfig")
-        assertEquals("dil verilmezse ses İngilizceye göre ayarlanıyor", "tr-TR", speech.getString("languageCode"))
+        assertEquals("dil verilmezse ses İngilizceye göre ayarlanıyor", "tr", speech.getString("languageCode"))
         val voice = speech.getJSONObject("voiceConfig").getJSONObject("prebuiltVoiceConfig").getString("voiceName")
         assertEquals("Charon", voice)
         val content = JSONObject(Protocol.line("Nasılsınız?")).getJSONObject("clientContent")

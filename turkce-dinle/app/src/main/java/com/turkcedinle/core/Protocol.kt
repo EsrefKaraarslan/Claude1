@@ -21,8 +21,6 @@ object Protocol {
             "Use natural, fluent, everyday Turkish. " +
             "Keep the names of people, brands and products untranslated."
 
-    const val READER_MODEL = "gemini-4-live"
-
     private const val READER_INSTRUCTION =
         "You are the narrator who records a Turkish voice-over. Every user message is one line of the script. " +
             "Read it aloud in Turkish exactly as written, word for word, clearly and lively, at a slightly brisk pace. " +
@@ -57,17 +55,16 @@ object Protocol {
     }
 
     /**
-     * Yazılanı aynen okutmak için kurulum. Dil belirtilmezse Google sesi İngilizceye göre ayarlıyor.
+     * Yazılanı aynen okutmak için kurulum. [accent] verilmezse Google sesi İngilizceye göre ayarlıyor.
      * Modelin söylediğinin yazısı da istenir ki gerçekten okuyup okumadığı denetlensin.
      */
-    fun readerSetup(voice: String): String {
+    fun readerSetup(model: String, voice: String, accent: Boolean = true): String {
         val prebuilt = JSONObject().put("voiceName", voice)
-        val speech = JSONObject()
-            .put("voiceConfig", JSONObject().put("prebuiltVoiceConfig", prebuilt))
-            .put("languageCode", "tr-TR")
+        val speech = JSONObject().put("voiceConfig", JSONObject().put("prebuiltVoiceConfig", prebuilt))
+        if (accent) speech.put("languageCode", "tr")
         val generation = JSONObject().put("responseModalities", JSONArray().put("AUDIO")).put("speechConfig", speech)
         val setup = JSONObject()
-            .put("model", "models/$READER_MODEL")
+            .put("model", "models/$model")
             .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", READER_INSTRUCTION))))
             .put("generationConfig", generation)
             .put("outputAudioTranscription", JSONObject())

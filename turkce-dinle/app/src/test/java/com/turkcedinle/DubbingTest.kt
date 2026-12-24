@@ -36,6 +36,8 @@ class DubbingTest {
         var breakAfter = -1
         /** Bölüm bilerek atlanacaksa söz eksikliği hata sayılmaz. */
         var skips = false
+        /** Google'ın bu andaki sözün çevrilmesine izin vermediği yer. */
+        var forbidden = -1.0
         /** Verilirse bütün istekler bu sonuçla, söz yazmadan biter. */
         var reachedAlways: Double? = null
         val dubbing = Dubbing(scope.backgroundScope, this, this, this, dispatcher = StandardTestDispatcher(scope.testScheduler))
@@ -46,8 +48,10 @@ class DubbingTest {
             delay(writeMs / 2)
             writeFails.removeFirstOrNull()?.let { throw it }
             reachedAlways?.let { return it }
-            val starts = generateSequence(1.0) { it + 5 }.dropWhile { it < from }.takeWhile { it < to }.toList()
+            if (from >= length) throw GoogleException(Trouble(Problem.REJECTED))
+            val starts = generateSequence(1.0) { it + 5 }.dropWhile { it < from }.takeWhile { it < minOf(to, length) }.toList()
             for (s in starts) {
+                if (s == forbidden) throw GoogleException(Trouble(Problem.BLOCKED))
                 if (breakAfter == 0) {
                     breakAfter = -1
                     throw GoogleException(Trouble(Problem.NETWORK))
@@ -114,7 +118,7 @@ class DubbingTest {
         }
         val starts = rig.lines.values.map { it.start }.sorted()
         assertEquals(generateSequence(1.0) { it + 5 }.takeWhile { it < rig.length }.toList(), starts)
-        assertTrue("istek sayısı ${rig.requests.size}", rig.requests.size <= 8)
+        assertTrue("${rig.requests}", rig.requests.size <= 5)
         assertTrue("sonraki bölümlere öncesi de verilir", rig.contexts.drop(1).all { it.isNotEmpty() })
     }
 
@@ -178,8 +182,10 @@ class DubbingTest {
         val rig = Rig(this)
         rig.reachedAlways = 0.0
         rig.skips = true
+        rig.dubbing.durationIs(rig.length)
         rig.dubbing.start(0.0)
         advanceTimeBy(60_000)
+        assertTrue("${rig.requests}", rig.requests.size > 1)
         assertTrue("${rig.requests}", rig.requests.zipWithNext().all { (a, b) -> b.first >= a.second })
     }
 
@@ -188,11 +194,69 @@ class DubbingTest {
         val rig = Rig(this)
         rig.writeFails += GoogleException(Trouble(Problem.BLOCKED))
         rig.skips = true
+        rig.dubbing.durationIs(rig.length)
         rig.dubbing.start(0.0)
         advanceTimeBy(20_000)
         assertEquals(listOf(0.0, 60.0), rig.requests.map { it.first }.take(2))
         assertTrue(rig.troubles.any { it?.problem == Problem.BLOCKED })
         assertTrue(rig.readyTo > 60)
+    }
+
+    private fun TestScope.play(rig: Rig) {
+        rig.dubbing.durationIs(rig.length)
+        rig.dubbing.start(0.0)
+        advanceTimeBy(15_000)
+        for (t in 0..rig.length.toInt()) {
+            advanceTimeBy(1_000)
+            rig.dubbing.at(t.toDouble())
+            runCurrent()
+        }
+    }
+
+    @Test
+    fun `uzun bölümün ortasındaki yasak yüzünden bütün bölüm yitirilmez`() = runTest {
+        val rig = Rig(this)
+        rig.forbidden = 201.0
+        rig.skips = true
+        play(rig)
+        val all = generateSequence(1.0) { it + 5 }.takeWhile { it < rig.length }.toSet()
+        val missing = (all - rig.lines.values.map { it.start }.toSet()).sorted()
+        assertTrue("$missing", missing.first() == 201.0 && missing.last() < 261)
+        assertTrue("${rig.requests}", rig.requests.size <= 9)
+    }
+
+    @Test
+    fun `hiçbir yerine izin verilmeyen videoda istekler tüketilmez`() = runTest {
+        val rig = Rig(this)
+        repeat(50) { rig.writeFails += GoogleException(Trouble(Problem.BLOCKED)) }
+        rig.skips = true
+        play(rig)
+        assertTrue("${rig.requests}", rig.requests.size <= 7)
+        assertEquals(rig.length, rig.requests.maxOf { it.second }, 0.0)
+    }
+
+    @Test
+    fun `videonun süresi bilinmeden ilk bölümden ötesi istenmez`() = runTest {
+        val rig = Rig(this, length = 30.0)
+        rig.dubbing.start(0.0)
+        advanceTimeBy(30_000)
+        assertTrue("${rig.readyTo}", rig.readyTo >= 30)
+        rig.dubbing.at(0.0)
+        rig.dubbing.durationIs(30.0)
+        advanceTimeBy(30_000)
+        assertEquals(listOf(0.0 to 60.0), rig.requests)
+        assertTrue(rig.troubles.all { it == null })
+    }
+
+    @Test
+    fun `süre öğrenilince hazırlık sürer`() = runTest {
+        val rig = Rig(this)
+        rig.dubbing.start(0.0)
+        advanceTimeBy(30_000)
+        assertEquals(1, rig.requests.size)
+        rig.dubbing.durationIs(rig.length)
+        advanceTimeBy(1_000)
+        assertEquals("ikincisi uzun", 300.0, rig.requests[1].let { it.second - it.first }, 0.01)
     }
 
     @Test

@@ -26,7 +26,7 @@ class Speech(
     private fun request(model: String, line: Line): JSONObject {
         val text = JSONObject().put("type", "text").put("text", line.text)
         val input = JSONObject().put("type", "user_input").put("content", JSONArray().put(text))
-        val speaker = JSONObject().put("voice", voice(line.speaker)).put("language", "tr-TR")
+        val speaker = JSONObject().put("voice", voice(line.speaker)) // Dili model kendisi tanıyor.
         return JSONObject()
             .put("model", model)
             .put("input", JSONArray().put(input))

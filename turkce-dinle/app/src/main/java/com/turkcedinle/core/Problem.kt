@@ -28,6 +28,7 @@ object ProblemMapper {
     /** Google'ın içeriği uygun bulmayıp yanıt vermediği durumlar. */
     private val BLOCKED =
         listOf("safety", "recitation", "language", "prohibited_content", "spii", "blocklist", "content_blocked")
+    private val KEY = Regex("""(AIza|AQ\.)[\w.-]{10,}""")
 
     /** HTTP yanıtları: anahtar denemesi ve WebSocket el sıkışması. */
     fun fromHttp(code: Int, body: String): Trouble {
@@ -53,7 +54,8 @@ object ProblemMapper {
         return Trouble(problem, reply(code, reason))
     }
 
-    fun reply(code: Int, text: String): String = "$code $text".trim().take(200)
+    /** Google bazı yanıtlara anahtarı da yazıyor. Yanıt başkalarına gösterilebileceği için anahtar silinir. */
+    fun reply(code: Int, text: String): String = "$code $text".trim().replace(KEY, "(anahtar)").take(200)
 
     private fun fromText(text: String): Problem? {
         fun has(vararg needles: String) = needles.any { text.contains(it, ignoreCase = true) }
