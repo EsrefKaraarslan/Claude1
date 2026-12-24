@@ -8,7 +8,6 @@ import android.media.projection.MediaProjection
 import android.os.Process
 import android.util.Log
 import com.turkcedinle.core.Pcm
-import com.turkcedinle.core.Protocol
 
 /**
  * Telefonda çalan sesi (mikrofonu değil) 100 ms'lik parçalar hâlinde alır.
@@ -37,7 +36,7 @@ class PlaybackCapture(
     private fun run() {
         Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO)
         // Çoğu telefon doğrudan 16 kHz verir. Vermeyenlerde 48 kHz alıp biz dönüştürüyoruz.
-        val direct = open(Protocol.INPUT_RATE, AudioFormat.CHANNEL_IN_MONO)
+        val direct = open(Pcm.LISTEN_RATE, AudioFormat.CHANNEL_IN_MONO)
         val record = direct ?: open(48_000, AudioFormat.CHANNEL_IN_STEREO)
         val finished = record != null && read(record, convert = direct == null)
         record?.runCatching { stop() }
@@ -47,7 +46,7 @@ class PlaybackCapture(
 
     /** Durdurulana kadar okur. Kayıt kendiliğinden koparsa false döner. */
     private fun read(record: AudioRecord, convert: Boolean): Boolean {
-        val raw = ByteArray(if (convert) 48_000 / 10 * 4 else Protocol.CHUNK_BYTES)
+        val raw = ByteArray(if (convert) 48_000 / 10 * 4 else Pcm.CHUNK_BYTES)
         while (true) {
             var filled = 0
             while (filled < raw.size) {

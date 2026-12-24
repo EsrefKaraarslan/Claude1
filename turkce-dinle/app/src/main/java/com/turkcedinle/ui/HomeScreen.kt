@@ -13,17 +13,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -32,6 +29,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -44,25 +42,27 @@ import androidx.compose.ui.unit.dp
 import com.turkcedinle.LiveState
 import com.turkcedinle.Phase
 import com.turkcedinle.R
-import com.turkcedinle.Voice
+import com.turkcedinle.core.PhoneTranslator.Line
+import com.turkcedinle.core.Problem
+import kotlin.math.roundToInt
 
 @Composable
 fun HomeScreen(
     state: LiveState,
     duck: Boolean,
-    voice: Voice,
+    slowPhone: Boolean,
     canAddTile: Boolean,
     onToggle: () -> Unit,
     onDuck: (Boolean) -> Unit,
-    onVoice: (Voice) -> Unit,
     onAddTile: () -> Unit,
-    onChangeKey: () -> Unit,
+    onVoiceSettings: () -> Unit,
+    onInstallVoice: () -> Unit,
 ) {
     Page {
         Title()
         ListenButton(state, onToggle)
         Text(
-            stringResource(state.status()),
+            state.status(LocalContext.current.resources),
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onBackground,
@@ -70,19 +70,18 @@ fun HomeScreen(
                 .fillMaxWidth()
                 .semantics { liveRegion = LiveRegionMode.Polite },
         )
-        state.warning()?.let { ErrorNote(stringResource(it), state.trouble?.reply.orEmpty()) }
+        state.warning()?.let { ErrorNote(stringResource(it)) }
+        if (state.problem == Problem.NO_TURKISH_VOICE) {
+            Button(onClick = onInstallVoice, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                Text(stringResource(R.string.voice_install))
+            }
+        }
+        if (slowPhone && state.phase != Phase.TOO_SLOW) Body(stringResource(R.string.slow_phone))
+        state.line?.let { LastLine(it) }
 
         if (canAddTile) {
             Panel(stringResource(R.string.tile_title)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Body(stringResource(R.string.tile_body), Modifier.weight(1f))
-                    FilledTonalButton(onClick = onAddTile, modifier = Modifier.heightIn(min = 48.dp)) {
-                        Text(stringResource(R.string.tile_add))
-                    }
-                }
+                Setting(stringResource(R.string.tile_body), stringResource(R.string.tile_add), onAddTile)
             }
         }
 
@@ -99,18 +98,40 @@ fun HomeScreen(
                 Switch(checked = duck, onCheckedChange = null)
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Label(stringResource(R.string.voice_title))
-            VoicePicker(voice, onVoice)
-            if (state.running) Body(stringResource(R.string.voice_note))
+            Setting(stringResource(R.string.voice_body), stringResource(R.string.voice_change), onVoiceSettings)
         }
 
         Panel(stringResource(R.string.info_title)) {
             Body(stringResource(R.string.info_privacy))
-            Body(stringResource(R.string.info_free))
             Body(stringResource(R.string.info_data))
+            Body(stringResource(R.string.info_battery))
+            Body(stringResource(R.string.info_accuracy))
+            Body(stringResource(R.string.info_credits))
         }
-        TextButton(onClick = onChangeKey) { Text(stringResource(R.string.key_change)) }
     }
+}
+
+/** Son çevrilen söz. Çevirinin videonun kaç saniye gerisinden geldiğini de gösterir. */
+@Composable
+private fun LastLine(line: Line) {
+    Panel(stringResource(R.string.line_title)) {
+        Text(line.turkish, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+        Body(line.original)
+        Text(
+            stringResource(R.string.line_lag, (line.lagMs / 1_000f).roundToInt()),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+        )
+    }
+}
+
+@Composable
+private fun Setting(text: String, button: String, onClick: () -> Unit) = Row(
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+) {
+    Body(text, Modifier.weight(1f))
+    FilledTonalButton(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp)) { Text(button) }
 }
 
 @Composable
@@ -178,34 +199,14 @@ private fun Bars(color: Color, level: Float) {
     }
 }
 
-@Composable
-private fun VoicePicker(selected: Voice, onVoice: (Voice) -> Unit) {
-    Column(Modifier.selectableGroup()) {
-        Voice.entries.forEach { voice ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .selectable(voice == selected, role = Role.RadioButton) { onVoice(voice) },
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                RadioButton(selected = voice == selected, onClick = null)
-                Text(
-                    stringResource(voice.label),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-        }
-    }
-}
-
 @Preview(showBackground = true, heightDp = 1200)
 @Composable
 private fun HomePreview() = AppTheme {
     HomeScreen(
-        LiveState(phase = Phase.LIVE, level = 0.7f, speaking = true),
-        duck = true, voice = Voice.SPEAKER, canAddTile = true, {}, {}, {}, {}, {},
+        LiveState(
+            phase = Phase.LIVE, level = 0.7f, speaking = true,
+            line = Line("The more choice people have,", "İnsanların ne kadar çok seçeneği varsa,", 3_400),
+        ),
+        duck = true, slowPhone = false, canAddTile = true, {}, {}, {}, {}, {},
     )
 }

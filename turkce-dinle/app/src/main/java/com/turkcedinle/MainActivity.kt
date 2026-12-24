@@ -2,13 +2,14 @@ package com.turkcedinle
 
 import android.app.StatusBarManager
 import android.content.ActivityNotFoundException
-import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Intent
 import android.graphics.drawable.Icon
+import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.speech.tts.TextToSpeech
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -16,18 +17,13 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.turkcedinle.core.KeyCheck
-import com.turkcedinle.core.Trouble
+import com.turkcedinle.phone.Models
+import com.turkcedinle.phone.SystemMouth
 import com.turkcedinle.ui.AppTheme
 import com.turkcedinle.ui.HomeScreen
 import com.turkcedinle.ui.SetupScreen
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
 
@@ -35,73 +31,56 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val settings = Settings(this)
+        val model = Models(this)
 
         setContent {
             AppTheme {
-                var editingKey by rememberSaveable { mutableStateOf(settings.apiKey.isEmpty()) }
-                if (editingKey) {
-                    var checking by remember { mutableStateOf(false) }
-                    var trouble by remember { mutableStateOf<Trouble?>(null) }
-                    val scope = rememberCoroutineScope()
+                val setup by Models.setup.collectAsStateWithLifecycle()
+                val installed = remember(setup) { model.installed }
+                if (!installed) {
                     SetupScreen(
-                        checking = checking,
-                        trouble = trouble,
-                        canCancel = settings.apiKey.isNotEmpty(),
-                        onCancel = { editingKey = false },
-                        onGetKey = { open(KEY_PAGE) },
-                        onPaste = ::clipboardText,
-                        onSave = { key ->
-                            checking = true
-                            trouble = null
-                            scope.launch {
-                                val found = withContext(Dispatchers.IO) { KeyCheck(BuildConfig.HTTP_BASE).run(key) }
-                                checking = false
-                                trouble = found
-                                if (found == null) {
-                                    settings.apiKey = key
-                                    editingKey = false
-                                }
-                            }
-                        },
+                        setup = setup,
+                        totalBytes = model.totalBytes,
+                        started = remember(setup) { model.folder.list().orEmpty().isNotEmpty() },
+                        metered = getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered,
+                        lowMemory = remember { model.memoryIsLow() },
+                        onDownload = { PrepareService.start(this) },
+                        onPause = { PrepareService.stop(this) },
                     )
                 } else {
                     val state by LiveState.flow.collectAsStateWithLifecycle()
                     var duck by remember { mutableStateOf(settings.duck) }
-                    var voice by remember { mutableStateOf(settings.voice) }
                     HomeScreen(
                         state = state,
                         duck = duck,
-                        voice = voice,
+                        slowPhone = settings.load > Models.SLOW_LOAD,
                         canAddTile = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
                         onToggle = {
                             if (state.running) ListenService.stop(this)
                             else startActivity(StartActivity.intent(this, openYoutube = true))
                         },
                         onDuck = { duck = it; settings.duck = it },
-                        onVoice = { voice = it; settings.voice = it },
                         onAddTile = ::addTile,
-                        onChangeKey = { editingKey = true },
+                        onVoiceSettings = { open(Intent(TTS_SETTINGS)) },
+                        onInstallVoice = ::installVoice,
                     )
                 }
             }
         }
     }
 
-    private fun clipboardText(): String? {
-        val clip = getSystemService(ClipboardManager::class.java).primaryClip
-        val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString()?.trim()
-        if (text.isNullOrEmpty()) {
-            Toast.makeText(this, R.string.clipboard_empty, Toast.LENGTH_LONG).show()
-            return null
-        }
-        return text
+    /** Google'ın ses motoru varsa Türkçe sesin indirileceği yeri, yoksa mağazadaki sayfasını açar. */
+    private fun installVoice() {
+        val voices = Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA).setPackage(SystemMouth.GOOGLE)
+        if (packageManager.resolveActivity(voices, 0) != null) open(voices)
+        else open(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${SystemMouth.GOOGLE}")))
     }
 
-    private fun open(url: String) {
+    private fun open(intent: Intent) {
         try {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            startActivity(intent)
         } catch (_: ActivityNotFoundException) {
-            Toast.makeText(this, url, Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.cannot_open, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -116,6 +95,6 @@ class MainActivity : ComponentActivity() {
     }
 
     private companion object {
-        const val KEY_PAGE = "https://aistudio.google.com/apikey"
+        const val TTS_SETTINGS = "com.android.settings.TTS_SETTINGS"
     }
 }

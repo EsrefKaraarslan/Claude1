@@ -15,6 +15,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.core.content.ContextCompat
+import com.turkcedinle.phone.Models
 
 /**
  * Görünmez ekran: izinleri sorar, dinlemeyi başlatır ve kapanır. Hem uygulamadaki
@@ -49,7 +50,7 @@ class StartActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState != null) return // Ekran döndü; sorular zaten açık.
-        if (Settings(this).apiKey.isEmpty()) {
+        if (!Models(this).installed) {
             startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             finish()
             return

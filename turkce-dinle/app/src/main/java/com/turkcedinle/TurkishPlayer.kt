@@ -7,18 +7,23 @@ import android.media.PlaybackParams
 import android.os.Build
 import android.os.Process
 import android.util.Log
-import com.turkcedinle.core.PlaybackPace
-import com.turkcedinle.core.Protocol
+import com.turkcedinle.core.Pace
+import com.turkcedinle.core.Pcm
+import com.turkcedinle.core.Speaker
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
-/** Gelen Türkçe sesi sırayla çalar, çalarken [ducker] ile videonun sesini kısar. */
+/**
+ * Gelen Türkçe sesi sırayla çalar, çalarken [ducker] ile videonun sesini kısar.
+ * Hızı [pace] belirler: videodaki konuşma hızlandıkça ve geride kalındıkça artar.
+ */
 class TurkishPlayer(
     private val ducker: Ducker,
+    private val pace: Pace,
     private val onSpeaking: (Boolean) -> Unit,
     private val onError: () -> Unit,
-) {
+) : Speaker {
     private val queue = LinkedBlockingQueue<ByteArray>()
     private val queuedBytes = AtomicInteger()
 
@@ -31,7 +36,9 @@ class TurkishPlayer(
         thread = Thread(::run, "turkish-player").apply { start() }
     }
 
-    fun play(pcm: ByteArray) {
+    override val queuedMs: Int get() = queuedBytes.get() / BYTES_PER_MS
+
+    override fun play(pcm: ByteArray) {
         queuedBytes.addAndGet(pcm.size)
         queue += pcm
     }
@@ -90,14 +97,17 @@ class TurkishPlayer(
             }
             ducker.hold()
 
-            // Türkçe çeviri çoğu zaman daha uzundur; geride kalınca biraz hızlan.
-            val wanted = PlaybackPace.speedFor(queuedBytes.get() / BYTES_PER_MS)
-            if (wanted != speed) {
-                speed = wanted
-                track.runCatching { playbackParams = PlaybackParams().setSpeed(speed).setPitch(1f) }
+            // Hız cümle ortasında da güncellensin diye ses küçük dilimlerle yazılır.
+            for (from in pcm.indices step SLICE_BYTES) {
+                val wanted = pace.speedFor(queuedMs)
+                if (wanted != speed) {
+                    speed = wanted
+                    track.runCatching { playbackParams = PlaybackParams().setSpeed(speed).setPitch(1f) }
+                }
+                val slice = pcm.copyOfRange(from, minOf(from + SLICE_BYTES, pcm.size))
+                write(track, slice)
+                queuedBytes.addAndGet(-slice.size)
             }
-            write(track, pcm)
-            queuedBytes.addAndGet(-pcm.size)
         }
     }
 
@@ -105,7 +115,7 @@ class TurkishPlayer(
     private fun write(track: AudioTrack, pcm: ByteArray) {
         var offset = 0
         while (running && offset < pcm.size) {
-            val written = track.write(pcm, offset, minOf(BYTES_PER_MS * 100, pcm.size - offset))
+            val written = track.write(pcm, offset, minOf(SLICE_BYTES, pcm.size - offset))
             if (written <= 0) return
             offset += written
         }
@@ -114,7 +124,7 @@ class TurkishPlayer(
     private fun createTrack(): AudioTrack {
         val format = AudioFormat.Builder()
             .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-            .setSampleRate(Protocol.OUTPUT_RATE)
+            .setSampleRate(Pcm.PLAY_RATE)
             .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
             .build()
         val attributes = AudioAttributes.Builder()
@@ -123,7 +133,7 @@ class TurkishPlayer(
             .setAllowedCapturePolicy(AudioAttributes.ALLOW_CAPTURE_BY_NONE)
             .build()
         val minimum = AudioTrack.getMinBufferSize(
-            Protocol.OUTPUT_RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT,
+            Pcm.PLAY_RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT,
         )
         val track = AudioTrack.Builder()
             .setAudioFormat(format)
@@ -132,13 +142,14 @@ class TurkishPlayer(
             .setBufferSizeInBytes(maxOf(minimum * 2, BYTES_PER_MS * 500))
             .build()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            track.setStartThresholdInFrames(Protocol.OUTPUT_RATE / 5) // 0,2 sn birikince başla
+            track.setStartThresholdInFrames(Pcm.PLAY_RATE / 5) // 0,2 sn birikince başla
         }
         return track
     }
 
     private companion object {
-        const val BYTES_PER_MS = Protocol.OUTPUT_RATE * 2 / 1000
+        const val BYTES_PER_MS = Pcm.PLAY_RATE * 2 / 1000
+        const val SLICE_BYTES = BYTES_PER_MS * 100
         const val GAP_MS = 250L
         /** 2,5 saniye Türkçe ses gelmezse videonun sesini geri aç. Kısa tutulursa ses inip çıkar. */
         const val GAPS_UNTIL_QUIET = 10
