@@ -69,7 +69,9 @@ class TurkishPlayer(
     }
 
     private fun loop(track: AudioTrack) {
-        val silence = ByteArray(track.bufferSizeInFrames * 2)
+        // Android, tampon bu kadar dolmadan çalmaya başlamıyor.
+        val enough = 2 * if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) track.startThresholdInFrames else track.bufferSizeInFrames
+        var fresh = 0 // Son boşluktan beri yazılan ses.
         var speaking = false
         var gaps = 0
         var speed = 1f
@@ -77,9 +79,10 @@ class TurkishPlayer(
             val pcm = if (speaking) queue.poll(GAP_MS, TimeUnit.MILLISECONDS) else queue.take()
             if (pcm == null) {
                 gaps++
-                // Android tampon dolmadan çalmaya başlamıyor. "Evet" gibi kısa sözler
-                // takılı kalmasın diye arkasına sessizlik ekleniyor.
-                if (gaps == 1) write(track, silence)
+                // "Evet" gibi kısa sözler takılı kalmasın diye eksik, sessizlikle tamamlanır.
+                // Gereğinden uzun sessizlik sıradaki cümleyi geciktirirdi.
+                if (fresh in 1 until enough) write(track, ByteArray(enough - fresh))
+                fresh = 0
                 if (gaps == GAPS_UNTIL_QUIET) {
                     speaking = false
                     track.pause()
@@ -106,6 +109,7 @@ class TurkishPlayer(
                 }
                 val slice = pcm.copyOfRange(from, minOf(from + SLICE_BYTES, pcm.size))
                 write(track, slice)
+                fresh += slice.size
                 queuedBytes.addAndGet(-slice.size)
             }
         }

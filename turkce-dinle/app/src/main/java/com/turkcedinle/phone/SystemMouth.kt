@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
+import android.util.Log
 import com.turkcedinle.core.Mouth
 import com.turkcedinle.core.Pcm
 import com.turkcedinle.core.Problem
@@ -94,7 +95,12 @@ class SystemMouth(context: Context) : Mouth {
             sink(Pcm.bytes(Pcm.resample(sound, rate, Pcm.PLAY_RATE)))
         }
         while (true) {
-            val (owner, event) = events.poll(SYNTHESIS_S, TimeUnit.SECONDS) ?: break
+            val next = events.poll(SYNTHESIS_S, TimeUnit.SECONDS)
+            if (next == null) {
+                tts.stop() // Takılan söz sonrakileri de bekletmesin.
+                break
+            }
+            val (owner, event) = next
             if (owner != id) continue
             when (event) {
                 is Event.Format -> {
@@ -168,14 +174,19 @@ class SystemMouth(context: Context) : Mouth {
         fun works(context: Context, waitS: Int): Boolean {
             val until = System.nanoTime() + waitS * 1_000_000_000L
             while (true) {
-                try {
-                    SystemMouth(context).use { if (it.say("Merhaba") {} > 0) return true }
-                } catch (_: ProblemException) {
-                    // Türkçe bilen motor henüz yok.
-                }
+                if (speaks(context)) return true
                 if (System.nanoTime() >= until) return false
                 Thread.sleep(3_000)
             }
+        }
+
+        private fun speaks(context: Context): Boolean = try {
+            SystemMouth(context).use { it.say("Merhaba") {} > 0 }
+        } catch (_: ProblemException) {
+            false // Türkçe bilen motor yok.
+        } catch (e: RuntimeException) {
+            Log.w("SystemMouth", "ses motoru çalışmadı", e)
+            false
         }
     }
 }

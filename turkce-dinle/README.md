@@ -21,7 +21,8 @@ Bildirim perdesine eklenebilen düğmeyle YouTube'dan çıkmadan da açılıp ka
 
 ## Kurulum
 
-Android 10 veya üstü, 64 bit bir telefon ve yaklaşık 1 GB boş yer gerekir.
+Android 10 veya üstü, 64 bit bir telefon ve yaklaşık 1 GB boş yer gerekir. Çalışırken 1 GB'tan
+çok bellek (RAM) kullanır; belleği 4 GB'tan az olan telefonlara uygun değildir.
 
 1. `TurkceDinle.apk` dosyasını telefonda açın. Telefon sorarsa "bu kaynaktan yüklemeye"
    izin verin. Yeni Samsung telefonlarda
@@ -82,7 +83,8 @@ sürümün imzası farklıysa yenisini kurmadan önce eskisini kaldırmak gereki
 Büyük dosya isteyen testler ortam değişkenleriyle açılır, verilmezse atlanır. `LagTest` gecikmeyi
 gerçek konuşma tanıma ve çeviriyle ölçer: `MODEL` (model klasörü), `SES` (16 kHz tek kanal wav),
 `DIL` (sesin dili), `PAKETLER` (dil paketlerinin duracağı klasör) ve `SHERPA` (sherpa-onnx'in
-bilgisayar kitaplığının klasörü). `MarianTest` çeviriyi dener: `PAKETLER`; kendi metinleriniz
+bilgisayar kitaplığının klasörü). `YAVAS` ve `TAKILMA` ile yavaş bir telefon taklit edilir; ayrıntısı
+testin başında yazar. `MarianTest` çeviriyi dener: `PAKETLER`; kendi metinleriniz
 için `CEVRILECEK` (içinde `en.txt` gibi dosyalar olan klasör) ve `DILLER` (`en ar` gibi kodlar).
 
 | Dosya | Görevi |

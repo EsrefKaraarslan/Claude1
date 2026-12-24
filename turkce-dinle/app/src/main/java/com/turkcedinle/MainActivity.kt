@@ -42,7 +42,7 @@ class MainActivity : ComponentActivity() {
                         setup = setup,
                         totalBytes = model.totalBytes,
                         started = remember(setup) { model.folder.list().orEmpty().isNotEmpty() },
-                        metered = getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered,
+                        metered = getSystemService(ConnectivityManager::class.java).run { activeNetwork != null && isActiveNetworkMetered },
                         lowMemory = remember { model.memoryIsLow() },
                         onDownload = { PrepareService.start(this) },
                         onPause = { PrepareService.stop(this) },

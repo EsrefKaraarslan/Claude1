@@ -2,6 +2,7 @@ package com.turkcedinle.phone
 
 import android.app.ActivityManager
 import android.content.Context
+import android.os.Build
 import com.turkcedinle.BuildConfig
 import com.turkcedinle.Settings
 import com.turkcedinle.core.Part
@@ -27,11 +28,14 @@ class Models(private val context: Context) {
         get() = settings.threads > 0 && parts.all { File(folder, it.name).length() == it.bytes } &&
             packs.has(LanguagePack.ENGLISH_TO_TURKISH)
 
-    /** Konuşma tanıma tek başına 1 GB tutar; 4 GB'tan az belleği olan telefonda yer kalmayabilir. */
+    /**
+     * Konuşma tanıma tek başına 1 GB tutar; 4 GB'tan az belleği olan telefonda yer kalmayabilir.
+     * Android 17, 4 GB'lık telefonda da arka plandaki uygulamaya en çok 1 GB veriyor.
+     */
     fun memoryIsLow(): Boolean {
         val memory = ActivityManager.MemoryInfo()
         context.getSystemService(ActivityManager::class.java).getMemoryInfo(memory)
-        return memory.totalMem < ENOUGH_MEMORY
+        return memory.totalMem < if (Build.VERSION.SDK_INT >= 37) ENOUGH_MEMORY_17 else ENOUGH_MEMORY
     }
 
     /** Kurulumun hâli; ekran bunu izler. */
@@ -54,6 +58,10 @@ class Models(private val context: Context) {
 
         /** 4 GB'lık telefonlar bunun biraz üstünü bildirir. */
         private const val ENOUGH_MEMORY = 3_300_000_000L
+
+        /** Sınırın 2 GB'a çıktığı yer: source.android.com/docs/core/perf/memory-limiter */
+        private const val ENOUGH_MEMORY_17 = 4_800L * 1024 * 1024
+
         val setup = MutableStateFlow<Setup>(Setup.Needed)
     }
 }

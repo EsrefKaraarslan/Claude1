@@ -33,11 +33,11 @@ class MeaningJoiner(private val translate: (String) -> Translation?) {
         return finish(phrase, translate(phrase.text) ?: return null)
     }
 
-    /** Devamı gelmedi, saat [nowMs] oldu: çok geride kalınacaksa eldekini verir. */
-    fun giveUp(nowMs: Long): Translated? {
+    /** Video [heardMs]'ye kadar dinlendi, devamı gelmedi: çok geride kalınacaksa eldekini verir. */
+    fun giveUp(heardMs: Long): Translated? {
         val phrase = waiting ?: return null
         val translation = held ?: return null
-        if (nowMs - phrase.startMs < PATIENCE_MS || English.isCutOff(translation.english)) return null
+        if (heardMs - phrase.startMs < PATIENCE_MS || English.isCutOff(translation.english)) return null
         clear()
         return Translated(phrase, translation.turkish)
     }

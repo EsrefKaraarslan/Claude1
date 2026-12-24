@@ -85,6 +85,10 @@ class PhoneTranslator(
     private var status: Status? = null
     private var soundMs = 0L
 
+    /** Videonun buraya kadarı dinlendi ve parçaları [phrases]'a kondu. */
+    @Volatile
+    private var heardMs = 0L
+
     fun start() {
         running = true
         threads += thread(name = "dinleyen", isDaemon = true) { guarded(::listen) }
@@ -171,6 +175,7 @@ class PhoneTranslator(
                     val since = lastTokenMs + PhraseCutter.RECOGNITION_DELAY_MS
                     ears.replay(recent.filter { it.atMs > since })?.let { phrases += cutter.add(it, now) }
                 }
+                heardMs = now
             }
         }
     }
@@ -189,9 +194,11 @@ class PhoneTranslator(
                 while (running) {
                     // Sırada zaten yeterince Türkçe varsa bekle; geride kalınırsa atlanabilsin.
                     while (speaker.queuedMs > MAX_QUEUED_MS) Thread.sleep(50)
+                    // Saate değil, dinlenene bakılır: telefon geride kaldıysa sözün devamı daha yoldadır.
+                    val heardUntilMs = heardMs
                     val piece = phrases.poll(100, TimeUnit.MILLISECONDS)
                     val ready = if (piece == null) {
-                        joiner.giveUp(clock())
+                        joiner.giveUp(heardUntilMs)
                     } else if (piece.text.isNotEmpty() && clock() - piece.endMs > STALE_MS) {
                         joiner.clear()
                         null

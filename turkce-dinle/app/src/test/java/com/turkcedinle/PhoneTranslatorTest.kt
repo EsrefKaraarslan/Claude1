@@ -170,6 +170,28 @@ class PhoneTranslatorTest {
     }
 
     @Test
+    fun `telefon geride kaldıysa yarım parça, devamı yoldayken söylenmez`() {
+        val turkish = mapOf(
+            "making machines for difficult jobs" to "zor işler için makineler yapmak",
+            "making machines for difficult jobs is not easy" to "zor işler için makineler yapmak kolay değildir",
+        )
+        val words = "making machines for difficult jobs is not easy".split(" ")
+        val translator = start(
+            { FakeEars(words, slowMs = 25) },
+            interpreter = { FakeInterpreter { turkish[it] ?: "beklenmeyen: $it" } },
+        )
+        for (i in words.indices) {
+            if (i == 5) repeat(10) { translator.say(0) } // "jobs" ile "is" arasında soluklanıyor.
+            translator.say(i + 1)
+            repeat(2) { translator.say(0) }
+        }
+        repeat(12) { translator.say(0) }
+        now.addAndGet(5_000) // Saat ilerledi ama sesin çoğu daha dinlenmedi.
+        waitFor { lines.isNotEmpty() }
+        assertEquals("zor işler için makineler yapmak kolay değildir", lines.first().turkish)
+    }
+
+    @Test
     fun `Türkçe konuşma çevrilmez`() {
         val words = "Bu zaten Türkçe. This is not. End".split(" ")
         val translator = start(
