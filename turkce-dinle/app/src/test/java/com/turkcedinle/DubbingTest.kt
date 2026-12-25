@@ -24,10 +24,10 @@ class DubbingTest {
     private class Rig(scope: TestScope, val length: Double = 1000.0, var writeMs: Long = 4_000, var readMs: Long = 1_500) :
         Dubbing.Writer, Dubbing.Reader, Dubbing.Listener {
 
-        val requests = ArrayList<Pair<Double, Double>>()
-        val contexts = ArrayList<List<Line>>()
+        val parts = ArrayList<Dubbing.Part>()
+        val requests get() = parts.map { it.from to it.to }
         val lines = LinkedHashMap<Int, Line>()
-        val readTexts = ArrayList<String>()
+        val batches = ArrayList<List<Line>>()
         val spans = ArrayList<Pair<Double, Double>>()
         val troubles = ArrayList<Trouble?>()
         var writeFails = ArrayDeque<GoogleException>()
@@ -40,11 +40,14 @@ class DubbingTest {
         var forbidden = -1.0
         /** Verilirse bütün istekler bu sonuçla, söz yazmadan biter. */
         var reachedAlways: Double? = null
+        /** Seslerin okumayı geri çevirdiği söz. */
+        var unreadable = -1.0
+        var speaker = { _: Double -> "m1" }
         val dubbing = Dubbing(scope.backgroundScope, this, this, this, dispatcher = StandardTestDispatcher(scope.testScheduler))
 
-        override suspend fun write(from: Double, to: Double, before: List<Line>, emit: suspend (Line) -> Unit): Double {
-            requests += from to to
-            contexts += before
+        override suspend fun write(part: Dubbing.Part, emit: suspend (Line) -> Unit): Double {
+            parts += part
+            val (from, to) = part.from to part.to
             delay(writeMs / 2)
             writeFails.removeFirstOrNull()?.let { throw it }
             reachedAlways?.let { return it }
@@ -60,16 +63,17 @@ class DubbingTest {
                 delay(writeMs / 2 / starts.size)
                 // Bölümün sonunda yarım kalan cümle yazılmaz.
                 if (s + 4 > to && to < length) return s
-                emit(Line(s, s + 4, "m1", "söz $s"))
+                emit(Line(s, s + 4, speaker(s), "söz $s"))
             }
             return to
         }
 
-        override suspend fun read(line: Line): ByteArray? {
+        override suspend fun read(lines: List<Line>, give: (Line, ByteArray?) -> Unit) {
+            batches += lines
             delay(readMs)
             readFails.removeFirstOrNull()?.let { throw it }
-            readTexts += line.text
-            return ByteArray(48_000)
+            if (lines.any { it.start == unreadable }) throw GoogleException(Trouble(Problem.BLOCKED))
+            lines.forEach { give(it, ByteArray(48_000)) }
         }
 
         override fun onLine(id: Int, line: Line, pcm: ByteArray) {
@@ -93,10 +97,10 @@ class DubbingTest {
 
     @Test
     fun `ilk bölüm kısa istenir ve sözler daha yazı bitmeden okunur`() = runTest {
-        val rig = Rig(this, writeMs = 10_000)
+        val rig = Rig(this, writeMs = 20_000)
         rig.dubbing.start(0.0)
-        advanceTimeBy(8_000)
-        assertEquals(0.0 to 60.0, rig.requests.single())
+        advanceTimeBy(16_000)
+        assertEquals(0.0 to 80.0, rig.requests.single())
         assertTrue(rig.lines.isNotEmpty())
         assertTrue("${rig.readyTo}", rig.readyTo >= 6)
     }
@@ -119,7 +123,10 @@ class DubbingTest {
         val starts = rig.lines.values.map { it.start }.sorted()
         assertEquals(generateSequence(1.0) { it + 5 }.takeWhile { it < rig.length }.toList(), starts)
         assertTrue("${rig.requests}", rig.requests.size <= 5)
-        assertTrue("sonraki bölümlere öncesi de verilir", rig.contexts.drop(1).all { it.isNotEmpty() })
+        assertTrue("sonraki bölümlere öncesi de verilir", rig.parts.drop(1).all { it.before.isNotEmpty() })
+        assertEquals("yalnız sonuncusunda video biter", rig.parts.map { it == rig.parts.last() }, rig.parts.map { it.last })
+        assertEquals("ilki hemen gerekir", 0.0, rig.parts.first().ahead, 0.0)
+        assertTrue("sonrakilere vakit vardır", rig.parts.drop(1).all { it.ahead > 30 })
     }
 
     @Test
@@ -192,12 +199,12 @@ class DubbingTest {
     @Test
     fun `çevrilmesine izin verilmeyen bölüm atlanır, sonrası çevrilir`() = runTest {
         val rig = Rig(this)
-        rig.writeFails += GoogleException(Trouble(Problem.BLOCKED))
+        repeat(2) { rig.writeFails += GoogleException(Trouble(Problem.BLOCKED)) }
         rig.skips = true
         rig.dubbing.durationIs(rig.length)
         rig.dubbing.start(0.0)
         advanceTimeBy(20_000)
-        assertEquals(listOf(0.0, 60.0), rig.requests.map { it.first }.take(2))
+        assertEquals(listOf(0.0 to 80.0, 0.0 to 60.0, 60.0 to 120.0), rig.requests.take(3))
         assertTrue(rig.troubles.any { it?.problem == Problem.BLOCKED })
         assertTrue(rig.readyTo > 60)
     }
@@ -244,7 +251,7 @@ class DubbingTest {
         rig.dubbing.at(0.0)
         rig.dubbing.durationIs(30.0)
         advanceTimeBy(30_000)
-        assertEquals(listOf(0.0 to 60.0), rig.requests)
+        assertEquals(listOf(0.0 to 80.0), rig.requests)
         assertTrue(rig.troubles.all { it == null })
     }
 
@@ -257,6 +264,76 @@ class DubbingTest {
         rig.dubbing.durationIs(rig.length)
         advanceTimeBy(1_000)
         assertEquals("ikincisi uzun", 300.0, rig.requests[1].let { it.second - it.first }, 0.01)
+    }
+
+    @Test
+    fun `sözler toplu okutulur, video yaklaştıkça azıyla yetinilir`() = runTest {
+        val rig = Rig(this)
+        play(rig)
+        assertTrue("${rig.batches.map { it.first().start to it.last().end }}", rig.batches.size <= rig.length / 100 + 4)
+        assertTrue("ilki hemen hazır olsun", rig.batches.first().let { it.last().end - it.first().start } <= 30)
+        assertTrue(rig.batches.all { it.last().end - it.first().start <= 100 })
+        assertEquals(rig.lines.size, rig.batches.sumOf { it.size })
+    }
+
+    @Test
+    fun `kısa videonun bütün sözleri tek istekte okutulur`() = runTest {
+        val rig = Rig(this, length = 55.0)
+        rig.dubbing.durationIs(55.0)
+        rig.dubbing.start(0.0)
+        advanceTimeBy(20_000)
+        assertEquals(1, rig.batches.size)
+        assertEquals(55.0, rig.readyTo, 0.01)
+    }
+
+    @Test
+    fun `yazı ağır ağır gelirse eldeki söz bekletilmez`() = runTest {
+        val rig = Rig(this, writeMs = 100_000)
+        rig.dubbing.start(0.0)
+        advanceTimeBy(56_000)
+        assertEquals(listOf("söz 1.0"), rig.batches.first().map { it.text })
+        assertTrue("${rig.readyTo}", rig.readyTo >= 5)
+    }
+
+    @Test
+    fun `aynı istekte ikiden çok kişi olmaz`() = runTest {
+        val rig = Rig(this)
+        rig.speaker = { listOf("m1", "f1", "m1", "f1", "m2")[(it / 5).toInt() % 5] }
+        play(rig)
+        assertTrue(rig.batches.all { batch -> batch.map { it.speaker }.distinct().size <= 2 })
+        assertTrue("iki kişi birlikte okutulur", rig.batches.any { batch -> batch.size == 4 })
+    }
+
+    @Test
+    fun `okuma sorunu geçince haber verilir, kalıcıysa okuma durur`() = runTest {
+        val rig = Rig(this)
+        rig.dubbing.durationIs(rig.length)
+        rig.readFails += GoogleException(Trouble(Problem.QUOTA), 26_000)
+        rig.dubbing.start(0.0)
+        advanceTimeBy(60_000)
+        assertNull(rig.troubles.last())
+        assertTrue(1.0 in rig.lines.values.map { it.start })
+        repeat(9) { rig.readFails += GoogleException(Trouble(Problem.QUOTA_TODAY)) }
+        rig.dubbing.at(500.0)
+        advanceTimeBy(60_000)
+        assertEquals(Problem.QUOTA_TODAY, rig.troubles.last()?.problem)
+        val before = rig.batches.size
+        rig.dubbing.at(800.0)
+        advanceTimeBy(60_000)
+        assertEquals(before, rig.batches.size)
+    }
+
+    @Test
+    fun `okunması geri çevrilen söz bulunup yalnız o atlanır`() = runTest {
+        val rig = Rig(this, length = 400.0)
+        rig.unreadable = 201.0
+        rig.skips = true
+        play(rig)
+        val all = generateSequence(1.0) { it + 5 }.takeWhile { it < rig.length }.toList()
+        assertEquals(all - 201.0, rig.lines.values.map { it.start }.sorted())
+        assertTrue("${rig.batches.map { it.size }}", rig.batches.size <= 20)
+        assertTrue(rig.troubles.all { it == null })
+        assertEquals(rig.length, rig.readyTo, 0.01)
     }
 
     @Test

@@ -141,8 +141,8 @@ class WatchActivity : ComponentActivity(), Dubbing.Listener {
             scope = lifecycleScope,
             writer = Script(google, link.id, note = report::note) { about },
             reader = SpareReader(
-                main = LiveSpeech(BuildConfig.WS_BASE, settings.apiKey, note = report::note) { voice.reader(it) },
-                spare = Speech(google, note = report::note) { voice.reader(it) },
+                main = Speech(google, note = report::note) { voice.reader(it) },
+                spare = LiveSpeech(BuildConfig.WS_BASE, settings.apiKey, note = report::note) { voice.reader(it) },
                 note = report::note,
             ),
             listener = this,

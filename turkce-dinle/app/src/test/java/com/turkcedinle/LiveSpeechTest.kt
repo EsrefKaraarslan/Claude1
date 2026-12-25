@@ -24,10 +24,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Base64
 
+/** Tek sözü okutur. */
+internal suspend fun Dubbing.Reader.one(line: Line): ByteArray? {
+    var sound: ByteArray? = null
+    read(listOf(line)) { _, pcm -> sound = pcm }
+    return sound
+}
+
 /** Sözleri canlı bağlantıyla okutmak ve okuyamazsa yedek sese geçmek. */
 class LiveSpeechTest {
     private val server = MockWebServer()
-    private val asked = ArrayList<String>()
+    private val asked = java.util.Collections.synchronizedList(ArrayList<String>())
     private val line = Line(0.0, 3.0, "f1", "Peki bunu evde nasıl yaparsınız?")
     private val reader = reader("ilk")
 
@@ -69,7 +76,7 @@ class LiveSpeechTest {
         send("""{"serverContent":{"$end":true}}""")
     }
 
-    private fun read(reader: LiveSpeech = this.reader): Double? = runBlocking { reader.read(line) }?.let { it.size / 48_000.0 }
+    private fun read(reader: LiveSpeech = this.reader): Double? = runBlocking { reader.one(line) }?.let { it.size / 48_000.0 }
 
     @Test
     fun `aynen okunan söz kabul edilir`() {
@@ -95,9 +102,9 @@ class LiveSpeechTest {
     @Test
     fun `yazısı gelmeyen ses, uzunluğu söze uyuyorsa kabul edilir`() {
         connection { it.say() }
-        assertEquals(1.0, runBlocking { reader.read(line.copy(text = "On beş harfli bir söz.")) }!!.size / 48_000.0, 0.05)
+        assertEquals(1.0, runBlocking { reader.one(line.copy(text = "On beş harfli bir söz.")) }!!.size / 48_000.0, 0.05)
         repeat(2) { connection { it.say() } }
-        assertNull(runBlocking { reader.read(line.copy(text = "Çok uzun bir söz. ".repeat(20))) })
+        assertNull(runBlocking { reader.one(line.copy(text = "Çok uzun bir söz. ".repeat(20))) })
     }
 
     @Test
@@ -122,6 +129,15 @@ class LiveSpeechTest {
         assertEquals(1.0, read()!!, 0.05)
         val setups = asked.filter { it.contains("setup") }
         assertEquals(listOf(true, false, false), setups.map { it.contains("languageCode") })
+    }
+
+    @Test
+    fun `birden çok sözün her biri kendi bağlantısında okunur`() {
+        repeat(4) { connection { it.say(line.text) } }
+        val given = ArrayList<Double>()
+        runBlocking { reader.read(List(4) { line.copy(start = it * 3.0) }) { line, pcm -> given += line.start.takeIf { pcm != null }!! } }
+        assertEquals(listOf(0.0, 3.0, 6.0, 9.0), given.sorted())
+        assertEquals(4, asked.count { it.contains("setup") })
     }
 
     @Test
@@ -166,14 +182,25 @@ class LiveSpeechTest {
         var failure: GoogleException? = null
         var mute = false
         var calls = 0
-        override suspend fun read(line: Line): ByteArray? {
+
+        /** Sözleri okunamayan kişi. */
+        var deaf = ""
+        override suspend fun read(lines: List<Line>, give: (Line, ByteArray?) -> Unit) {
             calls++
             failure?.let { throw it }
-            return sound.takeUnless { mute }
+            for (line in lines) give(line, sound.takeUnless { mute || line.speaker == deaf })
         }
     }
 
-    private fun size() = runBlocking { both.read(line)?.size }
+    private fun size() = runBlocking { both.one(line)?.size }
+
+    @Test
+    fun `yedek yalnız asıl sesin okuyamadığı sözleri okur`() {
+        main.deaf = "m2"
+        val given = ArrayList<Pair<String, Int?>>()
+        runBlocking { both.read(listOf("m1", "m2", "f1").map { line.copy(speaker = it) }) { line, pcm -> given += line.speaker to pcm?.size } }
+        assertEquals(listOf("m1" to 2, "f1" to 2, "m2" to 4), given)
+    }
 
     @Test
     fun `asıl ses okuyamayınca yedek okur, kullanılamayan ses bir daha denenmez`() {
@@ -191,7 +218,7 @@ class LiveSpeechTest {
     }
 
     @Test
-    fun `ikisi de okuyamayınca geçici olan sorun bildirilir`() {
+    fun `ikisi de okuyamayınca doğru sorun bildirilir`() {
         val network = GoogleException(Trouble(Problem.NETWORK))
         val full = GoogleException(Trouble(Problem.QUOTA_TODAY))
         main.failure = network
@@ -202,8 +229,9 @@ class LiveSpeechTest {
         assertNull("yalnızca bu söz atlansın", size())
         spare.failure = network
         assertSame(network, assertThrows(GoogleException::class.java) { size() })
-        main.failure = GoogleException(Trouble(Problem.MODEL_GONE))
-        spare.failure = full
-        assertSame(full, assertThrows(GoogleException::class.java) { size() })
+        main.failure = full
+        assertSame("asıl ses bugünlük bittiyse yedek yeniden denensin", network, assertThrows(GoogleException::class.java) { size() })
+        spare.failure = GoogleException(Trouble(Problem.MODEL_GONE))
+        assertSame("ikisi de bittiyse asıl neden söylensin", full, assertThrows(GoogleException::class.java) { size() })
     }
 }

@@ -1,5 +1,6 @@
 package com.turkcedinle
 
+import com.turkcedinle.core.Dubbing
 import com.turkcedinle.core.Google
 import com.turkcedinle.core.GoogleException
 import com.turkcedinle.core.Line
@@ -8,6 +9,7 @@ import com.turkcedinle.core.Pcm
 import com.turkcedinle.core.Problem
 import com.turkcedinle.core.Script
 import com.turkcedinle.core.Speech
+import com.turkcedinle.core.within
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -32,7 +34,8 @@ class GoogleTest {
     private var script = scriptWith("gemini-helium")
     private val speech = Speech(google) { if (it.startsWith("f")) "Kore" else "Charon" }
 
-    private fun scriptWith(vararg models: String) = Script(google, "arj7oStGLkU", Models(*models)) { "Başlık — Kanal" }
+    private fun scriptWith(vararg good: String, quick: List<String> = emptyList(), limits: Script.Limits = Script.Limits()) =
+        Script(google, "arj7oStGLkU", good.toList(), quick, limits) { "Başlık — Kanal" }
 
     @After
     fun stop() = server.shutdown()
@@ -51,11 +54,14 @@ class GoogleTest {
 
     private fun text(vararg parts: String) = reply(*parts.map { delta("type" to "text", "text" to it) }.toTypedArray())
 
-    private fun write(before: List<Line> = emptyList()): Pair<List<Line>, Double> = runBlocking {
+    private fun write(part: Dubbing.Part): Pair<List<Line>, Double> = runBlocking {
         val lines = ArrayList<Line>()
-        val reached = script.write(60.0, 120.0, before) { lines += it }
+        val reached = script.write(part) { lines += it }
         lines to reached
     }
+
+    private fun write(before: List<Line> = emptyList(), last: Boolean = false) =
+        write(Dubbing.Part(60.0, 120.0, before, last, ahead = 60.0))
 
     @Test
     fun `yazı parça parça gelse de sözler ayrılır`() {
@@ -76,6 +82,85 @@ class GoogleTest {
     fun `yarım kalan cümle sonraki bölüme bırakılır`() {
         server.enqueue(text("60|63|m1|Bir.\n", "STOP|117.3"))
         assertEquals(117.3, write().second, 0.0)
+    }
+
+    @Test
+    fun `kesilen cümle yine de yazılmışsa okunmaz, baştan yazılır`() {
+        server.enqueue(text("60|63|m1|Bir.\n118|119.6|m1|Yarım kalan"))
+        assertEquals(listOf("Bir.") to 118.0, write().let { (lines, reached) -> lines.map { it.text } to reached })
+        server.enqueue(text("60|63|m1|Bir.\n117.5|119.5|m1|Yarım kalan...\nSTOP|117.5"))
+        assertEquals(listOf("Bir.") to 117.5, write().let { (lines, reached) -> lines.map { it.text } to reached })
+        server.enqueue(text("60|63|m1|Bir.\n118|119.6|m1|Hoşça kalın."))
+        val end = write(last = true)
+        assertEquals("video bitiyorsa son söz de verilir", listOf("Bir.", "Hoşça kalın."), end.first.map { it.text })
+        assertEquals(120.0, end.second, 0.0)
+    }
+
+    @Test
+    fun `söz gibi yazılmış STOP okunmaz`() {
+        server.enqueue(text("60|63|m1|Bir.\n88|90|m1|İki.\n104.2|116.5|m1|STOP|116.5"))
+        assertEquals(listOf("Bir.", "İki.") to 104.2, write().let { (lines, reached) -> lines.map { it.text } to reached })
+    }
+
+    private fun asked() = JSONObject(server.takeRequest().body.readUtf8()).let {
+        it.getString("model") to it.getJSONArray("input").getJSONObject(0).getJSONObject("processing").getString("end_offset")
+    }
+
+    @Test
+    fun `vakit darken hızlı model kısa bölüm yazar, vakit varken iyi model bölümün hepsini`() {
+        script = scriptWith("iyi", quick = listOf("hızlı"))
+        repeat(2) { server.enqueue(text("NONE")) }
+        assertEquals(120.0, write(Dubbing.Part(0.0, 300.0, ahead = 0.0)).second, 0.0)
+        assertEquals("hızlı" to "120.0s", asked())
+        assertEquals(300.0, write(Dubbing.Part(0.0, 300.0, ahead = 60.0)).second, 0.0)
+        assertEquals("iyi" to "300.0s", asked())
+    }
+
+    @Test
+    fun `iyi model gecikirse iş hızlı olana verilir`() {
+        script = scriptWith("iyi", "öbürü", quick = listOf("hızlı"), limits = Script.Limits(hurry = 0.0, reserve = 59.7))
+        server.enqueue(text("60|63|m1|Geç.\n").setBodyDelay(1, TimeUnit.SECONDS))
+        server.enqueue(text("60|63|m1|Hızlı.\n"))
+        assertEquals(listOf("Hızlı."), write().first.map { it.text })
+        assertEquals("vakit bitince öbür iyi modele de sorulmaz", listOf("iyi", "hızlı"), usedModels(2))
+    }
+
+    @Test
+    fun `yoğun olan hızlı model bir daha denenir, yine olmazsa iyi model yazar`() {
+        script = scriptWith("iyi", quick = listOf("hızlı"))
+        val busy = MockResponse().setResponseCode(503).setBody("""{"error":{"code":"service_unavailable","message":"x"}}""")
+        repeat(2) { server.enqueue(busy) }
+        server.enqueue(text("0|3|m1|Bir.\n"))
+        assertEquals(1, write(Dubbing.Part(0.0, 120.0)).first.size)
+        assertEquals(listOf("hızlı", "hızlı", "iyi"), usedModels(3))
+    }
+
+    @Test
+    fun `iki satıra bölünmüş cümle birleştirilir`() {
+        server.enqueue(text("60|63.8|f1|On beş yıl öncesine göre\n63.8|65|f1|daha az arkadaşı var.\n66|67|f1|Peki,\n67|68|m1|Neden?\n"))
+        val (lines, _) = write()
+        assertEquals(listOf("On beş yıl öncesine göre daha az arkadaşı var.", "Peki,", "Neden?"), lines.map { it.text })
+        assertEquals(60.0 to 65.0, lines[0].start to lines[0].end)
+    }
+
+    @Test
+    fun `dakikası geride kalan başlangıç düzeltilir`() {
+        server.enqueue(text("01:57.6|02:04.9|m1|Bir.\n01:06.8|02:11.7|m1|İki.\n"))
+        val (lines, _) = write(Dubbing.Part(60.0, 360.0, ahead = 60.0))
+        assertEquals(listOf(117.6, 126.8), lines.map { it.start })
+    }
+
+    @Test
+    fun `yanıtı yarıda susan model sonsuza dek beklenmez`() = runBlocking {
+        val parts = kotlinx.coroutines.flow.flow {
+            emit(1)
+            emit(2)
+            kotlinx.coroutines.awaitCancellation()
+        }
+        val seen = ArrayList<Int>()
+        val late = runCatching { parts.within(5_000, 100).collect { seen += it } }.exceptionOrNull() as GoogleException
+        assertEquals(Problem.SERVER, late.trouble.problem)
+        assertEquals(listOf(1, 2), seen)
     }
 
     @Test
@@ -116,25 +201,111 @@ class GoogleTest {
         assertEquals(false, body.getBoolean("store"))
     }
 
+    /** Saniye cinsinden sırayla ses, sessizlik, ses… Başında ve sonunda da biraz sessizlik olur. */
+    private fun sound(vararg seconds: Double): ByteArray =
+        doubleArrayOf(0.3, *seconds, 0.3).foldIndexed(ByteArray(0)) { i, all, length ->
+            all + ByteArray((length * 24_000).toInt() * 2) { if (i % 2 == 1 && it % 2 == 1) (if (it % 4 == 1) 32 else -32) else 0 }
+        }
+
+    private fun audio(vararg seconds: Double) =
+        delta("type" to "audio", "data" to Base64.getEncoder().encodeToString(sound(*seconds)))
+
+    private fun read(vararg lines: Line, by: Speech = speech): List<Pair<String, Double?>> = runBlocking {
+        val given = ArrayList<Pair<String, Double?>>()
+        by.read(lines.toList()) { line, pcm -> given += line.text to pcm?.let { Math.round(it.size / 4_800.0) / 10.0 } }
+        given
+    }
+
+    private val hello = Line(0.0, 1.0, "f1", "Merhaba, hoş geldiniz.")
+    private val long = Line(1.0, 4.0, "f1", "Bugün size yıldızların nasıl doğduğunu anlatacağız.")
+    private val answer = Line(4.0, 6.0, "m1", "Bunu çok merak ediyorum.")
+
     @Test
     fun `ses parçaları birleşir, kenardaki sessizlik atılır`() {
-        val quiet = ByteArray(24_000) // yarım saniye
-        val loud = ByteArray(48_000) { if (it % 2 == 1) 32 else 0 } // bir saniye
-        val all = quiet + loud + quiet
+        val all = sound(1.0)
         val parts = listOf(all.copyOfRange(0, 30_000), all.copyOfRange(30_000, all.size))
             .map { delta("type" to "audio", "data" to Base64.getEncoder().encodeToString(it)) }
         server.enqueue(reply(*parts.toTypedArray()))
-        val pcm = runBlocking { speech.read(Line(0.0, 1.0, "f1", "Merhaba.")) }!!
-        assertEquals(1.1, pcm.size / 48_000.0, 0.01)
+        assertEquals(listOf(hello.text to 1.1), read(hello))
         val body = JSONObject(server.takeRequest().body.readUtf8())
         val config = body.getJSONObject("generation_config").getJSONArray("speech_config").getJSONObject(0)
         assertEquals("Kore", config.getString("voice"))
+        assertEquals("audio/l16", body.getJSONObject("response_format").getString("mime_type"))
+        assertTrue("ses biraz hızlı istenir", "fast-paced" in body.toString())
+    }
+
+    @Test
+    fun `aynı kişinin sözleri tek istekte okutulur, ses sözlere bölünür`() {
+        server.enqueue(reply(audio(1.4, 0.7, 3.0)))
+        assertEquals(listOf(hello.text to 1.5, long.text to 3.1), read(hello, long))
+        val content = JSONObject(server.takeRequest().body.readUtf8()).getJSONArray("input").getJSONObject(0).getJSONArray("content")
+        assertEquals("${hello.text} <long pause> ${long.text}", content.getJSONObject(0).getString("text"))
+        assertEquals(1, content.length())
+    }
+
+    @Test
+    fun `iki kişinin sözleri tek istekte ayrı seslerle okutulur`() {
+        server.enqueue(reply(audio(1.4, 0.7, 1.5)))
+        assertEquals(2, read(hello, answer).count { it.second != null })
+        val body = JSONObject(server.takeRequest().body.readUtf8())
+        val content = body.getJSONArray("input").getJSONObject(0).getJSONArray("content")
+        val who = List(2) { content.getJSONObject(it).getJSONArray("annotations").getJSONObject(0).getString("speaker") }
+        assertEquals(listOf("f1", "m1"), who)
+        assertEquals(answer.text, content.getJSONObject(1).getString("text"))
+        val voices = body.getJSONObject("generation_config").getJSONObject("speech_config").getJSONArray("speakers")
+        assertEquals(listOf("f1" to "Kore", "m1" to "Charon"), List(2) { voices.getJSONObject(it) }.map { it.getString("speaker") to it.getString("voice") })
+    }
+
+    @Test
+    fun `sözlere bölünemeyen ses ikiye ayrılıp yeniden okutulur`() {
+        server.enqueue(reply(audio(4.4)))
+        server.enqueue(reply(audio(1.4)))
+        server.enqueue(reply(audio(3.0)))
+        assertEquals(listOf(hello.text to 1.5, long.text to 3.1), read(hello, long))
+        assertEquals(3, server.requestCount)
+    }
+
+    @Test
+    fun `eski ses modeli kendi biçimiyle istenir`() {
+        repeat(2) { server.enqueue(reply(audio(1.4, 0.7, 1.5))) }
+        val old = Speech(google, Models("gemini-3.1-flash-tts-preview")) { "Kore" }
+        read(hello, answer, by = old)
+        read(hello, answer.copy(speaker = "f1"), by = old)
+        val bodies = List(2) { JSONObject(server.takeRequest().body.readUtf8()) }
+        assertTrue(bodies.none { it.getJSONObject("response_format").has("mime_type") || "annotations" in it.toString() })
+        val texts = bodies.map { it.getJSONArray("input").getJSONObject(0).getJSONArray("content").getJSONObject(0).getString("text") }
+        assertEquals("f1: ${hello.text} [long pause]\nm1: ${answer.text}", texts[0])
+        assertEquals("${hello.text} [long pause] ${answer.text}", texts[1])
+    }
+
+    @Test
+    fun `geciken ses beklenmez, söze göre çok uzun süren ses kullanılmaz`() {
+        val hasty = Speech(google, Models("bir", "iki"), patienceMs = 300) { "Kore" }
+        server.enqueue(reply(audio(1.4)).setBodyDelay(1, TimeUnit.SECONDS))
+        server.enqueue(reply(audio(1.4)))
+        assertEquals(listOf(hello.text to 1.5), read(hello, by = hasty))
+        assertEquals(listOf("bir", "iki"), usedModels(2))
+        server.enqueue(reply(audio(9.0)))
+        assertEquals(listOf(hello.text to null), read(hello))
+    }
+
+    @Test
+    fun `bir sesin geri çevirdiğini öbürü okur, ikisi de çevirirse haber verilir`() {
+        val two = Speech(google, Models("bir", "iki")) { "Kore" }
+        val refusal = event("""{"event_type":"error","error":{"code":"content_blocked","message":"The audio stream could not be completed."}}""")
+        server.enqueue(reply(refusal))
+        server.enqueue(reply(audio(1.4)))
+        assertEquals(listOf(hello.text to 1.5), read(hello, by = two))
+        repeat(2) { server.enqueue(reply(refusal)) }
+        val e = assertThrows(GoogleException::class.java) { read(hello, by = two) }
+        assertEquals(Problem.BLOCKED, e.trouble.problem)
+        assertEquals("geri çeviren ses bırakılmaz", listOf("bir", "iki", "bir", "iki"), usedModels(4))
     }
 
     @Test
     fun `ses gelmezse söz atlanır`() {
         server.enqueue(reply())
-        assertEquals(null, runBlocking { speech.read(Line(0.0, 1.0, "m1", "…")) })
+        assertEquals(listOf(hello.text to null), read(hello))
     }
 
     private fun failure(response: MockResponse): GoogleException {
@@ -207,7 +378,7 @@ class GoogleTest {
     fun `yanıt yarıda kesilirse aynı bölüm başka modele baştan yazdırılmaz`() {
         script = scriptWith("bir", "iki")
         val quota = event("""{"event_type":"error","error":{"code":"quota_exceeded","message":"x"}}""")
-        val cut = failure(reply(delta("type" to "text", "text" to "60|63|m1|Bir.\n"), quota))
+        val cut = failure(reply(delta("type" to "text", "text" to "60|63|m1|Bir.\n64|67|m1|İki.\n"), quota))
         assertEquals("kalan modelle sürebilmek için geçici sayılır", false, cut.trouble.problem.fatal)
         assertEquals(1, server.requestCount)
     }
@@ -216,8 +387,8 @@ class GoogleTest {
 
     @Test
     fun `vazgeçilince istek de kesilir`() = runBlocking {
-        server.enqueue(text("60|63|m1|Bir.\n").setBodyDelay(3, TimeUnit.SECONDS))
-        val job = launch(Dispatchers.IO) { script.write(60.0, 120.0, emptyList()) { } }
+        server.enqueue(text("60|63|m1|Bir.\n").setBodyDelay(1, TimeUnit.SECONDS))
+        val job = launch(Dispatchers.IO) { script.write(Dubbing.Part(60.0, 120.0, ahead = 60.0)) { } }
         withContext(Dispatchers.IO) { server.takeRequest() }
         job.cancel()
         withTimeout(1_000) { job.join() }

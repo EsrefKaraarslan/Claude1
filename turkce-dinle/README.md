@@ -55,7 +55,10 @@ Google projenizde faturalandırmayı (billing) **açmayın**. Açılmadığı s�
 - **Sınırlar:** Ücretsiz katmanın kullanım sınırları vardır ve Google bunları
   değiştirebilir. Örneğin
   [günde en çok 8 saatlik YouTube videosu](https://ai.google.dev/gemini-api/docs/video-understanding)
-  verilebilir. Google hesabının yaşı 18 veya üstü olmalıdır.
+  verilebilir. Hazır Türkçe seslerin her biri günde yalnız 10 istek kabul ediyor. Uygulama
+  bu yüzden bir istekte 100 saniyeye kadar konuşma okutur; dört ses de dolunca Google'ın
+  canlı sohbet sesine geçer. Haklar her gün saat 11.00'de (yazın 10.00'da) yenilenir. Google
+  hesabının yaşı 18 veya üstü olmalıdır.
 
 ## Bir şey çalışmazsa
 
@@ -92,7 +95,8 @@ Linkle izleme:
 | `WatchActivity.kt` | İzleme ekranı; aşağıdakileri birbirine bağlar |
 | `core/Dubbing.kt` | Oynayan yerin önünden giderek Türkçesini hazırlatır |
 | `core/Script.kt` | Türkçe seslendirme metnini yazdırır |
-| `core/LiveSpeech.kt`, `core/Speech.kt` | Metni okuyan asıl ve yedek ses |
+| `core/Speech.kt`, `core/LiveSpeech.kt` | Metni okuyan asıl ve yedek ses |
+| `core/Pauses.kt` | Tek istekte okutulan sözleri aralarındaki sessizlikten böler |
 | `core/Google.kt`, `core/Models.kt` | Google'a istek; dolan ya da yanıt vermeyen modelden ötekine geçiş |
 | `VideoPage.kt`, `assets/player/page.js` | YouTube'un oynatıcısı ve ses parçaları |
 | `assets/player/director.js` | Hangi sözün ne zaman, hangi hızla çalınacağı |

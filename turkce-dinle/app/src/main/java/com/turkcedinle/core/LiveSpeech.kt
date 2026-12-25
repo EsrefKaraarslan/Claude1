@@ -2,6 +2,10 @@ package com.turkcedinle.core
 
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -33,8 +37,13 @@ class LiveSpeech(
 
     /** Ses Türkçeye göre ayarlansın. Google bunu reddederse ayarsız sürdürülür: aksanlı ses, hiç olmamasından iyidir. */
     private var accent = true
+    private val sockets = Semaphore(SOCKETS)
 
-    override suspend fun read(line: Line): ByteArray? {
+    override suspend fun read(lines: List<Line>, give: (Line, ByteArray?) -> Unit) = coroutineScope {
+        for (line in lines) launch { give(line, sockets.withPermit { read(line) }) }
+    }
+
+    private suspend fun read(line: Line): ByteArray? {
         var best: Take? = null
         repeat(TRIES) {
             val take = models.use { model -> record(line, model) }
@@ -149,6 +158,7 @@ class LiveSpeech(
     private companion object {
         const val NORMAL = 1000
         const val TRIES = 2
+        const val SOCKETS = 3
 
         /** Bu kadar benzeyen okuma hemen kabul edilir; ötekiler yeniden denenir. */
         const val GOOD = 0.75

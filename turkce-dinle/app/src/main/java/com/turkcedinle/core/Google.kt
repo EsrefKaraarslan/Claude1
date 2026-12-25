@@ -2,9 +2,13 @@ package com.turkcedinle.core
 
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.produceIn
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.MediaType.Companion.toMediaType
@@ -18,6 +22,21 @@ import java.util.concurrent.TimeUnit
 
 /** Google isteği yerine getirmedi. [retryAfterMs], Google'ın söylediği bekleme süresi. */
 class GoogleException(val trouble: Trouble, val retryAfterMs: Long? = null) : IOException(trouble.reply)
+
+/** İlk parça [firstMs], sonrakiler [nextMs] içinde gelmezse beklemeyi bırakır; istek de kesilir. */
+fun <T> Flow<T>.within(firstMs: Long, nextMs: Long): Flow<T> = flow {
+    coroutineScope {
+        val parts = produceIn(this)
+        var wait = firstMs
+        while (true) {
+            val part = withTimeoutOrNull(wait) { parts.receiveCatching() }
+                ?: throw GoogleException(Trouble(Problem.SERVER, "yanıt gecikti"))
+            if (part.isClosed) break
+            emit(part.getOrThrow())
+            wait = nextMs
+        }
+    }
+}
 
 /** Google'ın "Interactions" hizmetine istek gönderir ve yanıtı geldikçe okur. */
 class Google(
