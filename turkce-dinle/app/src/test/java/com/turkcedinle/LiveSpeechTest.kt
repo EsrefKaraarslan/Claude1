@@ -176,7 +176,9 @@ class LiveSpeechTest {
 
     private val main = Fake(ByteArray(2))
     private val spare = Fake(ByteArray(4))
-    private val both = SpareReader(main, spare)
+    private val phone = Fake(ByteArray(6))
+    private var phoneNoticed = 0
+    private val all = SpareReader(main, spare, phone) { phoneNoticed++ }
 
     private class Fake(private val sound: ByteArray) : Dubbing.Reader {
         var failure: GoogleException? = null
@@ -192,14 +194,23 @@ class LiveSpeechTest {
         }
     }
 
-    private fun size() = runBlocking { both.one(line)?.size }
+    private fun size() = runBlocking { all.one(line)?.size }
+
+    private fun failure() = assertThrows(GoogleException::class.java) { size() }
+
+    private val network = GoogleException(Trouble(Problem.NETWORK))
+    private val busy = GoogleException(Trouble(Problem.QUOTA))
+    private val full = GoogleException(Trouble(Problem.QUOTA_TODAY))
+    private val gone = GoogleException(Trouble(Problem.MODEL_GONE))
 
     @Test
-    fun `yedek yalnız asıl sesin okuyamadığı sözleri okur`() {
+    fun `yedekler yalnız öncekilerin okuyamadığı sözleri okur`() {
         main.deaf = "m2"
+        spare.deaf = "m2"
         val given = ArrayList<Pair<String, Int?>>()
-        runBlocking { both.read(listOf("m1", "m2", "f1").map { line.copy(speaker = it) }) { line, pcm -> given += line.speaker to pcm?.size } }
-        assertEquals(listOf("m1" to 2, "f1" to 2, "m2" to 4), given)
+        runBlocking { all.read(listOf("m1", "m2", "f1").map { line.copy(speaker = it) }) { line, pcm -> given += line.speaker to pcm?.size } }
+        assertEquals(listOf("m1" to 2, "f1" to 2, "m2" to 6), given)
+        assertEquals("birkaç söz için uyarı gerekmez", 0, phoneNoticed)
     }
 
     @Test
@@ -207,31 +218,60 @@ class LiveSpeechTest {
         assertEquals(2, size())
         main.mute = true
         assertEquals(4, size())
-        main.failure = GoogleException(Trouble(Problem.NETWORK))
+        main.failure = network
         assertEquals(4, size())
-        main.failure = GoogleException(Trouble(Problem.MODEL_GONE))
+        main.failure = gone
         assertEquals(4, size())
         main.failure = null
         main.mute = false
         assertEquals(4, size())
         assertEquals(4, main.calls)
+        assertEquals(0, phone.calls)
     }
 
     @Test
-    fun `ikisi de okuyamayınca doğru sorun bildirilir`() {
-        val network = GoogleException(Trouble(Problem.NETWORK))
-        val full = GoogleException(Trouble(Problem.QUOTA_TODAY))
-        main.failure = network
+    fun `Google'ın sesleri bitince telefon okur, yedek ses arada bir yoklanır`() {
+        main.failure = full
+        spare.failure = busy
+        repeat(5) { assertEquals(6, size()) }
+        assertEquals(5, phoneNoticed)
+        assertEquals("her söz için yeniden beklenmez", 2, spare.calls)
+        spare.failure = null
+        assertEquals("düzelince geri dönülür", listOf(6, 6, 6, 4, 4), List(5) { size() })
         spare.failure = full
-        assertSame("yeniden denensin", network, assertThrows(GoogleException::class.java) { size() })
-        main.failure = null
+        repeat(9) { assertEquals(6, size()) }
+        assertEquals("bugünlük bittiyse yoklanmaz", 5, spare.calls)
+    }
+
+    @Test
+    fun `asıl ses birazdan okuyabilecekse telefona geçilmez`() {
+        spare.failure = gone
+        for (e in listOf(busy, network)) {
+            main.failure = e
+            assertSame(e, failure())
+        }
+        main.failure = full
+        assertEquals(6, size())
+        assertEquals(1, phoneNoticed)
+    }
+
+    @Test
+    fun `internet yoksa beklenir`() {
+        spare.failure = network
+        main.mute = true
+        assertSame(network, failure())
+        main.failure = full
+        repeat(2) { assertSame(network, failure()) }
+        assertEquals(0, phone.calls)
+    }
+
+    @Test
+    fun `hiçbiri okuyamayınca doğru sorun bildirilir`() {
+        spare.failure = gone
+        phone.failure = gone
         main.mute = true
         assertNull("yalnızca bu söz atlansın", size())
-        spare.failure = network
-        assertSame(network, assertThrows(GoogleException::class.java) { size() })
         main.failure = full
-        assertSame("asıl ses bugünlük bittiyse yedek yeniden denensin", network, assertThrows(GoogleException::class.java) { size() })
-        spare.failure = GoogleException(Trouble(Problem.MODEL_GONE))
-        assertSame("ikisi de bittiyse asıl neden söylensin", full, assertThrows(GoogleException::class.java) { size() })
+        assertSame("asıl neden söylensin", full, failure())
     }
 }

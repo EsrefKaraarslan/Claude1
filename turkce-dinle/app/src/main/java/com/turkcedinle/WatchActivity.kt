@@ -58,6 +58,8 @@ data class WatchState(
     /** Video en az bir kez gerçekten oynadı. */
     val started: Boolean = false,
     val trouble: Trouble? = null,
+    /** Google'ın sesleri o gün bitti, telefonun kendi sesi okuyor. */
+    val phoneVoice: Boolean = false,
     /** Video hiç açılamıyorsa nedeni. */
     val refusal: Refusal? = null,
     /** Sorun raporu panoya kopyalandı. */
@@ -82,6 +84,7 @@ class WatchActivity : ComponentActivity(), Dubbing.Listener {
     private var fullScreen by mutableStateOf<View?>(null)
     private var page: VideoPage? = null
     private var dubbing: Dubbing? = null
+    private var phone: PhoneSpeech? = null
     private var opened = 0.0
     private var position = 0.0
     private var crashes = 0
@@ -136,6 +139,8 @@ class WatchActivity : ComponentActivity(), Dubbing.Listener {
         report.note("Türkçe Dinle ${BuildConfig.VERSION_NAME}, Android ${Build.VERSION.RELEASE}, WebView $webView, video ${link.id}, baş $at")
         val google = Google(BuildConfig.HTTP_BASE, settings.apiKey)
         val voice = settings.voice
+        val phone = PhoneSpeech(this, clips, report::note)
+        this.phone = phone
         var about = ""
         val dubbing = Dubbing(
             scope = lifecycleScope,
@@ -143,7 +148,9 @@ class WatchActivity : ComponentActivity(), Dubbing.Listener {
             reader = SpareReader(
                 main = Speech(google, note = report::note) { voice.reader(it) },
                 spare = LiveSpeech(BuildConfig.WS_BASE, settings.apiKey, note = report::note) { voice.reader(it) },
+                last = phone,
                 note = report::note,
+                onLast = { runOnUiThread { state = state.copy(phoneVoice = true) } },
             ),
             listener = this,
         )
@@ -270,6 +277,7 @@ class WatchActivity : ComponentActivity(), Dubbing.Listener {
 
     override fun onDestroy() {
         page?.close()
+        phone?.close()
         super.onDestroy()
     }
 

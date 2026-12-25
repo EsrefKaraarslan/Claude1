@@ -4,6 +4,7 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.abs
 import kotlin.math.log10
+import kotlin.math.roundToInt
 
 /** 16 bit little-endian ses üzerinde küçük hesaplar. */
 object Pcm {
@@ -65,6 +66,47 @@ object Pcm {
             .putInt(sampleRate).putInt(sampleRate * 2).putShort(2).putShort(16)
             .put("data".toByteArray()).putInt(pcm.size).put(pcm)
             .array()
+
+    /** WAV dosyasındaki ilk kanalı [rate] örnekleme hızıyla verir. Yalnız 16 bitlik dosyalar okunur. */
+    fun fromWav(wav: ByteArray, rate: Int): ByteArray? {
+        val data = ByteBuffer.wrap(wav).order(ByteOrder.LITTLE_ENDIAN)
+        var channels = 0
+        var from = 0
+        var at = 12
+        while (at + 8 <= wav.size) {
+            val name = String(wav, at, 4, Charsets.ISO_8859_1)
+            val size = data.getInt(at + 4)
+            at += 8
+            if (name == "data") {
+                if (channels < 1 || from < 1) return null
+                val end = if (size in 1..wav.size - at) at + size else wav.size // Kimi motor uzunluğu yazmıyor.
+                return resample(wav.copyOfRange(at, end), channels, from, rate)
+            }
+            if (name == "fmt " && at + 16 <= wav.size) {
+                if (data.getShort(at + 14).toInt() != 16) return null
+                channels = data.getShort(at + 2).toInt()
+                from = data.getInt(at + 4)
+            }
+            if (size !in 0..wav.size - at) return null
+            at += size + size % 2
+        }
+        return null
+    }
+
+    private fun resample(pcm: ByteArray, channels: Int, from: Int, to: Int): ByteArray {
+        val frames = pcm.size / 2 / channels
+        val out = ByteArray((frames.toLong() * to / from).toInt() * 2)
+        for (i in 0 until out.size / 2) {
+            val place = i.toDouble() * from / to
+            val at = place.toInt()
+            val a = sample(pcm, at * channels)
+            val b = sample(pcm, minOf(at + 1, frames - 1) * channels)
+            val v = (a + (b - a) * (place - at)).roundToInt()
+            out[i * 2] = v.toByte()
+            out[i * 2 + 1] = (v shr 8).toByte()
+        }
+        return out
+    }
 
     private const val QUIET = 330 // yaklaşık -40 dB
     private val WEIGHTS = intArrayOf(1, 2, 3, 2, 1)

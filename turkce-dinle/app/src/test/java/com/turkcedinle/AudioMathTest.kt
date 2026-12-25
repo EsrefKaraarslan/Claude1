@@ -40,6 +40,27 @@ class AudioMathTest {
     }
 
     @Test
+    fun `telefonun sesi hangi hızda gelirse gelsin 24 kHz'e çevrilir`() {
+        fun tone(rate: Int) = ByteArray(rate / 2 * 2).also {
+            for (i in 0 until it.size / 2) {
+                val v = (10_000 * sin(2 * PI * 440 * i / rate)).toInt()
+                it[i * 2] = v.toByte()
+                it[i * 2 + 1] = (v shr 8).toByte()
+            }
+        }
+        for (rate in listOf(16_000, 22_050, 24_000, 48_000)) {
+            val sound = Pcm.fromWav(Pcm.wav(tone(rate), rate), 24_000)!!
+            assertEquals("$rate", 12_000.0, sound.size / 2.0, 2.0)
+            assertEquals("$rate", 440, frequency(sound, 24_000), 6)
+        }
+        val whole = tone(24_000)
+        val unknownLength = Pcm.wav(whole, 24_000).also { for (i in 40..43) it[i] = 0 }
+        assertEquals("uzunluğu yazılmamış dosya", whole.size, Pcm.fromWav(unknownLength, 24_000)!!.size)
+        assertEquals("ses dosyası değil", null, Pcm.fromWav(ByteArray(100), 24_000))
+        assertEquals(null, Pcm.fromWav(ByteArray(0), 24_000))
+    }
+
+    @Test
     fun `sesini paylaşmayan uygulama fark edilir`() {
         val detector = BlockedDetector(limitChunks = 5)
         repeat(4) { assertFalse(detector.update(silent = true, othersPlaying = true)) }

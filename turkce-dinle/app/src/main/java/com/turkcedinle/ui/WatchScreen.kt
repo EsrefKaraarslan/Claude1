@@ -141,6 +141,7 @@ private fun Details(
             // Google'ın dinleyip ilk sözü yazması birkaç saniye sürer; o sırada oran belli değildir.
             if (state.prepared > 0 && !loading) LinearProgressIndicator({ state.prepared }, bar) else LinearProgressIndicator(bar)
         }
+        if (state.phoneVoice) Body(stringResource(R.string.watch_phone_voice))
         if (loading && slow) TextButton(onClick = onAgain) { Text(stringResource(R.string.watch_again)) }
         state.trouble?.takeIf { state.waiting || it.problem.fatal || it.problem == Problem.BLOCKED }?.let {
             val text = if (it.problem in UNWILLING) R.string.watch_denied else it.problem.message()
