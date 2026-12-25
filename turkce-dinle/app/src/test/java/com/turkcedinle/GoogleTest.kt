@@ -257,6 +257,15 @@ class GoogleTest {
     }
 
     @Test
+    fun `iki kişi aynı sesle okunacaksa tek kişi gibi istenir`() {
+        server.enqueue(reply(audio(1.4, 0.7, 1.5)))
+        assertEquals(2, read(hello, answer, by = Speech(google) { "Kore" }).count { it.second != null })
+        val body = JSONObject(server.takeRequest().body.readUtf8())
+        assertEquals(1, body.getJSONArray("input").getJSONObject(0).getJSONArray("content").length())
+        assertEquals("Kore", body.getJSONObject("generation_config").getJSONArray("speech_config").getJSONObject(0).getString("voice"))
+    }
+
+    @Test
     fun `sözlere bölünemeyen ses ikiye ayrılıp yeniden okutulur`() {
         server.enqueue(reply(audio(4.4)))
         server.enqueue(reply(audio(1.4)))
@@ -268,7 +277,7 @@ class GoogleTest {
     @Test
     fun `eski ses modeli kendi biçimiyle istenir`() {
         repeat(2) { server.enqueue(reply(audio(1.4, 0.7, 1.5))) }
-        val old = Speech(google, Models("gemini-3.1-flash-tts-preview")) { "Kore" }
+        val old = Speech(google, Models("gemini-3.1-flash-tts-preview")) { if (it == "f1") "Kore" else "Charon" }
         read(hello, answer, by = old)
         read(hello, answer.copy(speaker = "f1"), by = old)
         val bodies = List(2) { JSONObject(server.takeRequest().body.readUtf8()) }
@@ -296,7 +305,8 @@ class GoogleTest {
         server.enqueue(reply(refusal))
         server.enqueue(reply(audio(1.4)))
         assertEquals(listOf(hello.text to 1.5), read(hello, by = two))
-        repeat(2) { server.enqueue(reply(refusal)) }
+        server.enqueue(MockResponse().setResponseCode(400).setBody("""{"error":{"code":"invalid_request","message":"Model tried to generate text"}}"""))
+        server.enqueue(reply(refusal))
         val e = assertThrows(GoogleException::class.java) { read(hello, by = two) }
         assertEquals(Problem.BLOCKED, e.trouble.problem)
         assertEquals("geri çeviren ses bırakılmaz", listOf("bir", "iki", "bir", "iki"), usedModels(4))

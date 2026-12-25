@@ -27,7 +27,8 @@ class Speech(
                 record(model, lines)
             } catch (e: GoogleException) {
                 note("$model okuyamadı: ${e.trouble.problem} ${e.trouble.reply}")
-                throw e
+                // İsteğin biçimi hep aynı; kabul edilmemesi sözlerin içeriğindendir, model bırakılmaz.
+                throw if (e.trouble.problem == Problem.REJECTED) GoogleException(e.trouble.copy(problem = Problem.BLOCKED)) else e
             }
         }
         if (sounds == null && lines.size > 1) {
@@ -67,14 +68,15 @@ class Speech(
         val pause = if (old) " [long pause]" else " <long pause>"
         val texts = lines.mapIndexed { i, line -> if (i < lines.lastIndex) line.text + pause else line.text }
         val speakers = lines.map { it.speaker }.distinct()
+        val alike = speakers.distinctBy(voice).size == 1 // Ayarlardan tek ses seçilmiş olabilir.
         val content = JSONArray()
         when {
-            speakers.size == 1 -> content.put(text(texts.joinToString(" "), old))
+            alike -> content.put(text(texts.joinToString(" "), old))
             old -> content.put(text(lines.indices.joinToString("\n") { "${lines[it].speaker}: ${texts[it]}" }, true))
             else -> lines.forEachIndexed { i, line -> content.put(text(texts[i], false, line.speaker)) }
         }
         // Dili model kendisi tanıyor.
-        val voices: Any = if (speakers.size == 1) {
+        val voices: Any = if (alike) {
             JSONArray().put(JSONObject().put("voice", voice(speakers[0])))
         } else {
             JSONObject().put("speakers", JSONArray(speakers.map { JSONObject().put("speaker", it).put("voice", voice(it)) }))
